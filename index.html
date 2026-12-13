@@ -24,7 +24,8 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="320" height="176"></canvas></div>
-<p class="hint"><b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie · <b>P</b> pauză · <b>M</b> sunet</p>
+<p class="hint">Singur: <b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie (ține apăsat = laser) · <b>Shift</b> fugă · <b>P</b> pauză · <b>M</b> sunet<br>
+2 jucători: 🐱 Mițu <b>A D</b> mers · <b>W</b> săritură · <b>X</b> magie (ține = laser) · <b>Shift stânga</b> fugă &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> mers · <b>↑</b> săritură/zbor · <b>↓</b> pene (ține = fulgere) · <b>Shift dreapta</b> fugă</p>
 <div id="pad">
   <div><button class="btn" data-k="left" aria-label="Stânga">◀</button><button class="btn" data-k="right" aria-label="Dreapta">▶</button></div>
   <div><button class="btn m" data-k="magic" aria-label="Magie">✦</button><button class="btn a" data-k="jump" aria-label="Sari">A</button></div>
@@ -109,6 +110,7 @@ ctx.imageSmoothingEnabled = false;
 const PAL = {
   k:'#2b1d2e', o:'#ffa94d', p:'#ff7aa2', w:'#fff4e0', e:'#2b1d2e', y:'#ffd93d', Y:'#e8a317', r:'#ff3b3b', R:'#c9184a',
   q:'#6b5b73', v:'#7b4bd6', V:'#4b2a9a', F:'#5a9a3c', n:'#2e5e25', u:'#c9e07a', D:'#d94141', m:'#8e2a5a', b:'#ffcf70', h:'#ff4d6d',
+  G:'#9aa3b8', H:'#d6dbe6', j:'#5d6578', i:'#3fb59a', T:'#2fa38a', N:'#1d6b5a',
 };
 function sprite(rows) {
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
@@ -136,11 +138,111 @@ const wizTop = [
   "kvVvvvvyvvVk",
   ".kVVVVVVVVk.",
 ];
+// fețe pentru laser: ochi fericiți ^^ când se încarcă, ochi strânși și gura deschisă când trage
+const wizHappy = wizTop.map((r, i) => i === 8 ? "koooeooooeok" : i === 9 ? "kooeoeooeoek" : r);
+const wizBlast = wizTop.map((r, i) => i === 8 ? "kooeooooeook" : i === 9 ? "koooeooeoook" : i === 10 ? "koopwkkkkwpk" : i === 11 ? "kooowkrrkwok" : r);
 const CAT = {
   idle: sprite([...wizTop, "..kk....kk.."]),
   walk: sprite([...wizTop, "...kk..kk..."]),
   jump: sprite([...wizTop, ".kk......kk."]),
+  run1: sprite([...wizTop, "kk.......kk."]),
+  run2: sprite([...wizTop, "....kkkk...."]),
+  charge: sprite([...wizHappy, "..kk....kk.."]),
+  blast: sprite([...wizBlast, "kk........kk"]),
 };
+// Gugu porumbelul (jucătorul 2)
+const pigHead = [
+  "......kkkk..",
+  ".....kGGGGk.",
+  ".....kGGoGkk",
+  ".....kGGGGqk",
+];
+const pigBody = [
+  ".....kiiGkk.",
+  "..kkkkiviik.",
+  ".kjHHGGiiik.",
+  "kjHHGGGGGGk.",
+  "kjjHjGGGGGk.",
+  ".kkjjHjGGk..",
+  "...kkkkkk...",
+];
+const pigFly = [
+  "kk...kiiGkk.",
+  "kHk..kiviik.",
+  ".kHkkGGiiik.",
+  "kjkHGGGGGGk.",
+  "kjjGGGGGGGk.",
+  ".kkjjGGGGk..",
+  "...kkkkkk...",
+];
+const PIG = {
+  idle: sprite([...pigHead, ...pigBody, "....o..o...."]),
+  walk: sprite([...pigHead, ...pigBody, "...o....o..."]),
+  jump: sprite([...pigHead, ...pigBody, "....oo.oo..."]),
+  fly: sprite([...pigHead, ...pigFly, "....oo.oo..."]),
+  run1: sprite([...pigHead, ...pigBody, "..o......o.."]),
+  run2: sprite([...pigHead, ...pigFly, ".....oo....."]),
+};
+// ================== ACCESORII (se deblochează cu puncte strânse) ==================
+// fiecare accesoriu: nume, preț în puncte, și pixelii lui [x, y, lățime, înălțime, culoare] peste sprite
+const ACC = {
+  cat: [
+    { n: 'FĂRĂ ACCESORIU', c: 0, d: [] },
+    { n: 'OCHELARI DE SOARE', c: 500, d: [[3,8,3,2,'#2b1d2e'],[7,8,3,2,'#2b1d2e'],[6,8,1,1,'#2b1d2e'],[3,8,1,1,'#8fd3ff'],[7,8,1,1,'#8fd3ff']] },
+    { n: 'FUNDIȚĂ ROZ', c: 1500, d: [[2,3,2,2,'#ff7aa2'],[5,3,2,2,'#ff7aa2'],[4,3,1,2,'#c9184a'],[2,3,1,1,'#ffd1e8'],[5,3,1,1,'#ffd1e8']] },
+    { n: 'EȘARFĂ DE IARNĂ', c: 3000, d: [[1,11,10,2,'#d94141'],[3,11,1,2,'#fff4e0'],[7,11,1,2,'#fff4e0'],[8,13,2,3,'#d94141'],[8,14,2,1,'#fff4e0']] },
+    { n: 'COROANĂ DE AUR', c: 6000, d: [[3,-1,6,2,'#ffd93d'],[3,-3,1,2,'#ffd93d'],[5,-4,2,3,'#ffd93d'],[8,-3,1,2,'#ffd93d'],[5,-1,2,1,'#ff3b3b'],[3,1,6,1,'#e8a317']] },
+  ],
+  pigeon: [
+    { n: 'FĂRĂ ACCESORIU', c: 0, d: [] },
+    { n: 'ȘAPCĂ ROȘIE', c: 500, d: [[5,-1,5,2,'#d94141'],[9,0,3,1,'#a12a3a'],[6,-2,3,1,'#d94141'],[7,-1,1,1,'#ffffff']] },
+    { n: 'PAPION ALBASTRU', c: 1500, d: [[5,4,2,2,'#4b8bff'],[8,4,2,2,'#4b8bff'],[7,4,1,2,'#2b5bd6']] },
+    { n: 'OCHELARI DE AVIATOR', c: 3000, d: [[5,1,6,1,'#7a4a22'],[7,1,3,3,'#ffd93d'],[8,2,1,1,'#8fd3ff']] },
+    { n: 'COROANĂ DE AUR', c: 6000, d: [[5,-2,5,2,'#ffd93d'],[5,-4,1,2,'#ffd93d'],[7,-5,1,3,'#ffd93d'],[9,-4,1,2,'#ffd93d'],[7,-2,1,1,'#ff3b3b']] },
+  ],
+  frog: [
+    { n: 'FĂRĂ ACCESORIU', c: 0, d: [] },
+    { n: 'COIF DE VIKING', c: 800, d: [[3,-1,6,2,'#9aa3b8'],[2,0,8,1,'#5d6578'],[1,-3,1,2,'#fff0c8'],[0,-4,1,1,'#fff0c8'],[10,-3,1,2,'#fff0c8'],[11,-4,1,1,'#fff0c8']] },
+    { n: 'PĂLĂRIE DE PIRAT', c: 2000, d: [[2,-2,8,2,'#2b1d2e'],[3,-3,6,1,'#2b1d2e'],[5,-2,2,1,'#ffffff'],[1,0,10,1,'#2b1d2e']] },
+    { n: 'NUFĂR PE CAP', c: 4000, d: [[2,-2,8,2,'#5ccf5c'],[3,-3,6,1,'#2e7a3a'],[6,-2,1,1,'#4fa8e8'],[4,-5,3,2,'#ff7aa2'],[5,-6,1,1,'#ffffff']] },
+    { n: 'COROANĂ DE AUR', c: 8000, d: [[3,-2,6,2,'#ffd93d'],[3,-4,1,2,'#ffd93d'],[5,-5,2,3,'#ffd93d'],[8,-4,1,2,'#ffd93d'],[5,-2,2,1,'#ff3b3b']] },
+  ],
+};
+// bank = toate punctele strânse vreodată (deblochează accesorii); wallet = punctele de cheltuit (pentru broscoi)
+const FROG_PRICE = 1000;
+// broscoiul se va cumpăra cu bani reali, printr-un magazin care încă nu există; până atunci rămâne blocat.
+// pune true ca să poată fi cumpărat cu puncte (tasta C).
+const FROG_FOR_POINTS = false;
+let bank = 0, wallet = 0, frogOwned = false, p1Kind = 'cat', p1View = 'cat';
+let acc = { cat: 0, pigeon: 0, frog: 0 }, accView = { cat: 0, pigeon: 0, frog: 0 }, newUnlocks = [];
+const accUnlocked = (k, i) => (k !== 'frog' || frogOwned) && ACC[k][i].c <= bank;
+try {
+  bank = +localStorage.getItem('mitu_puncte') || 0;
+  const w = localStorage.getItem('mitu_portofel'); wallet = w === null ? bank : +w || 0;
+  frogOwned = localStorage.getItem('mitu_broscoi') === '1';
+  if (frogOwned && localStorage.getItem('mitu_personaj') === 'frog') p1Kind = 'frog';
+  const a = JSON.parse(localStorage.getItem('mitu_accesorii') || '{}');
+  for (const k in acc) if (ACC[k][a[k]] && accUnlocked(k, a[k])) acc[k] = a[k];
+} catch (e) {}
+accView = { ...acc }; p1View = p1Kind;
+function saveAcc() {
+  try {
+    localStorage.setItem('mitu_accesorii', JSON.stringify(acc)); localStorage.setItem('mitu_puncte', bank);
+    localStorage.setItem('mitu_portofel', wallet); localStorage.setItem('mitu_broscoi', frogOwned ? '1' : '0'); localStorage.setItem('mitu_personaj', p1Kind);
+  } catch (e) {}
+}
+// la final de joc, scorul se adaugă la punctele strânse
+function bankScore() {
+  const before = bank; bank += score; wallet += score; newUnlocks = [];
+  for (const k of ['cat', 'pigeon', 'frog']) if (k !== 'frog' || frogOwned) for (const a of ACC[k]) if (a.c > before && a.c <= bank) newUnlocks.push(NAMES[k] + ': ' + a.n);
+  saveAcc();
+}
+// desenează accesoriul peste sprite; (ox, oy) = colțul sprite-ului, sc = mărimea pixelului
+function drawAcc(c, kind, id, ox, oy, sc) {
+  const a = ACC[kind][id]; if (!a) return;
+  for (const [x, y, w, h, col] of a.d) { c.fillStyle = col; c.fillRect(ox + x * sc, oy + y * sc, w * sc, h * sc); }
+}
+const FEATHER = sprite(["......kk", "...kkHHk", ".kkHHHk.", "kjHHkk..", ".kk....."]);
 const frogTop = [
   ".kkk....kkk.",
   "kFrkk..kkrFk",
@@ -153,37 +255,155 @@ const frogTop = [
 ];
 const FROG = sprite([...frogTop, "kknnFFFFnnkk", "kkk......kkk"]);
 const FROG_J = sprite([...frogTop, ".knnFFFFnnk.", "k.k......k.k", "k..........k"]);
-const dragonRows = [
-  "..................kk............",
-  ".................kmmk...........",
-  "................kmmmmk..........",
-  "...............kmmmmmmk.........",
-  "..............kmmmmmmmmk........",
-  "..ww.........kmmmkmmmmmk........",
-  "...wk.......kmmmk.kmmmmk........",
-  "..kDDk.....kmmk....kmmmk........",
-  ".kDDDDk...kmmk......kmk.........",
-  "kDyDDDDk..kkk.......kk..........",
-  "kDDDDDDDkkkDDDDDDDDDk...........",
-  "kDDDDDDDDDDDDDDDDDDDDk..........",
-  ".kkkkDDDDDDDDDDDDDDDDDk.........",
-  "..kwkDDDbbbbbbbbbDDDDDDk......k.",
-  "....kDDbbbbbbbbbbbDDDDDDk....kDk",
-  "....kDbbbbbbbbbbbbbDDDDDDkkkkDDk",
-  "....kDbbbbbbbbbbbbbbDDDDDDDDDDk.",
-  "....kDDbbbbbbbbbbbbbDDDDDDDDkk..",
-  ".....kDDbbbbbbbbbbbDDDDDkkkk....",
-  "......kDDDDDDDDDDDDDDDDk........",
-  "......kDDk.kDDk..kDDk.kDDk......",
-  "......kDDk.kDDk..kDDk.kDDk......",
-  ".....kkkk.kkkk..kkkk.kkkk.......",
-];
-const DRAGON = sprite(dragonRows);
-const DRAGON_F = sprite(dragonRows.map(r => r.replace(/[Dmbyw]/g, 'w')));
+// broscoiul ca personaj: aceeași broască rea, întoarsă spre dreapta și puțin mai turcoaz ca să nu o confunzi cu dușmanii
+const toPlayerFrog = rows => rows.map(r => [...r].reverse().join('').replace(/F/g, 'T').replace(/n/g, 'N'));
+const FROGP = {
+  idle: sprite(toPlayerFrog([...frogTop, "kknnFFFFnnkk", "kkk......kkk"])),
+  walk: sprite(toPlayerFrog([...frogTop, "kknnFFFFnnkk", ".kk.....kk.."])),
+  jump: sprite(toPlayerFrog([...frogTop, ".knnFFFFnnk.", "k.k......k.k", "k..........k"])),
+};
+FROGP.run1 = FROGP.jump; FROGP.run2 = FROGP.walk; FROGP.charge = FROGP.idle; FROGP.blast = FROGP.idle; FROGP.fly = FROGP.jump;
+CAT.fly = CAT.charge;
+const SPR = { cat: CAT, pigeon: PIG, frog: FROGP };
+const NAMES = { cat: 'MIȚU', pigeon: 'GUGU', frog: 'BROSCOI' };
 const COIN = sprite(["..kkkk..", ".kyyyyk.", "kywyyyYk", "kywyyyYk", "kyyyyyYk", "kyyyyyYk", ".kyYYYk.", "..kkkk.."]);
 const heartRows = [".hh.hh.", "hwhhhhh", "hhhhhhR", ".hhhhR.", "..hhR..", "...R..."];
 const HEART = sprite(heartRows);
+const FLOWER = sprite([".p.p.", "ppypp", ".p.p.", "..F..", "FFF..", "..F.."]);
 const HEART_E = sprite(heartRows.map(r => r.replace(/[hwR]/g, 'q')));
+
+// ================== DRAGONUL (desenat din bucăți animate) ==================
+// aripi care bat pe rând, coadă care se unduiește, gât și cap care se leagănă,
+// falca se deschide înainte de foc, ochii clipesc. Totul pe un canvas mic, pixel cu pixel.
+const DW = 96, DH = 60;
+const DRC = document.createElement('canvas'); DRC.width = DW; DRC.height = DH;
+const dc = DRC.getContext('2d');
+const DCOL = {
+  k: '#2b1d2e', body: '#d94141', dark: '#a12a3a', light: '#ff7a6b', belly: '#ffcf70', bellyD: '#e8a33d',
+  wing: '#b8456e', wingFar: '#7a2a52', bone: '#5a1838', horn: '#fff0c8', hornD: '#d9c49a', mouth: '#5a1020',
+};
+function dDisc(x, y, rx, ry, col) {
+  dc.fillStyle = col; x = Math.round(x); y = Math.round(y);
+  for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2))); dc.fillRect(x - w, y + dy, w * 2 + 1, 1); }
+}
+function dPoly(pts, col) {
+  dc.fillStyle = col;
+  const ys = pts.map(p => p[1]), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  for (let y = y0; y <= y1; y++) {
+    const xs = [], yc = y + 0.5;
+    for (let i = 0; i < pts.length; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+      if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax));
+    }
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) dc.fillRect(a, y, b - a, 1); }
+  }
+}
+function dLine(x0, y0, x1, y1, col, th = 1) {
+  dc.fillStyle = col;
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let i = 0; i <= n; i++) dc.fillRect(Math.round(x0 + (x1 - x0) * i / n - th / 2 + 0.5), Math.round(y0 + (y1 - y0) * i / n - th / 2 + 0.5), th, th);
+}
+// desenează un grup de forme: întâi conturul negru (forma mutată cu 1px în 4 direcții), apoi culoarea
+function dGroup(ops, flash) {
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) for (const o of ops) o(ox, oy, DCOL.k);
+  for (const o of ops) o(0, 0, flash ? '#fff4e0' : null);
+}
+const lerpP = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function wingOps(sx, sy, v, mem, bone) {
+  const s = [sx, sy], e = [sx + 3, sy - 15 * v - 2], f1 = [sx - 11, sy - 19 * v - 4], f2 = [sx + 5, sy - 26 * v - 3], f3 = [sx + 20, sy - 19 * v - 1], b = [sx + 17, sy + 4];
+  const m12 = lerpP(lerpP(f1, f2, 0.5), e, 0.35), m23 = lerpP(lerpP(f2, f3, 0.5), e, 0.35), m3b = lerpP(lerpP(f3, b, 0.5), e, 0.3);
+  const mem1 = [s, f1, m12, f2, m23, f3, m3b, b];
+  return {
+    shape: [(ox, oy, c) => dPoly(mem1.map(([x, y]) => [x + ox, y + oy]), c || mem)],
+    detail: () => {
+      dLine(s[0], s[1], e[0], e[1], bone, 2);
+      for (const f of [f1, f2, f3]) dLine(e[0], e[1], f[0], f[1], bone, 1);
+      dc.fillStyle = DCOL.horn; dc.fillRect(Math.round(e[0]) - 1, Math.round(e[1]) - 2, 2, 2);
+    },
+  };
+}
+// o = { phase, t, open (0..5), blink, flash, glow }
+function renderDragon(o) {
+  dc.clearRect(0, 0, DW, DH);
+  const v = Math.sin(o.phase), bob = Math.round(Math.cos(o.phase) * 1.6), t = o.t;
+  const fl = o.flash;
+  // aripa din spate (mai închisă, puțin în urmă)
+  const far = wingOps(52, 29 + bob, Math.sin(o.phase - 0.35), DCOL.wingFar, DCOL.k);
+  dGroup(far.shape, fl); if (!fl) far.detail();
+  // corp: coadă, picioare, trup, gât, cap
+  const hb = bob + Math.round(Math.sin(t * 0.05) * 1.5), H = [17, 21 + hb];
+  const tail = [];
+  for (let i = 1; i <= 13; i++) tail.push([60 + i * 2.3, 40 + bob + i * 0.5 + Math.sin(t * 0.07 - i * 0.5) * i * 0.32, Math.max(1, Math.round(6 - i * 0.42))]);
+  const tip = tail[tail.length - 1];
+  const legSw = Math.sin(t * 0.06) * 1.5;
+  const neck = [[34, 33 + bob, 6], [29, 30 + bob + (hb - bob) * 0.3, 6], [25, 27 + bob + (hb - bob) * 0.6, 5], [21, 24 + hb, 5]];
+  const open = o.open || 0;
+  const body = [
+    ...tail.map(([x, y, r]) => (ox, oy, c) => dDisc(x + ox, y + oy, r, r, c || DCOL.body)),
+    (ox, oy, c) => dPoly([[tip[0] + ox, tip[1] - 5 + oy], [tip[0] + 8 + ox, tip[1] + oy], [tip[0] + ox, tip[1] + 5 + oy], [tip[0] + 2 + ox, tip[1] + oy]], c || DCOL.dark),
+    (ox, oy, c) => { dDisc(56 + ox, 46 + bob + oy, 4, 4, c || DCOL.dark); dDisc(57 + legSw + ox, 52 + bob + oy, 3, 2, c || DCOL.dark); },
+    (ox, oy, c) => dDisc(47 + ox, 39 + bob + oy, 16, 10, c || DCOL.body),
+    (ox, oy, c) => { dDisc(38 + ox, 46 + bob + oy, 4, 4, c || DCOL.body); dDisc(37 - legSw + ox, 52 + bob + oy, 3, 2, c || DCOL.body); },
+    ...neck.map(([x, y, r]) => (ox, oy, c) => dDisc(x + ox, y + oy, r, r, c || DCOL.body)),
+    // falca de jos (coboară când deschide gura)
+    (ox, oy, c) => dDisc(H[0] - 6 + ox, H[1] + 6 + open + oy, 7, 2, c || DCOL.dark),
+    (ox, oy, c) => dDisc(H[0] + 2 + ox, H[1] + oy, 8, 6, c || DCOL.body),
+    (ox, oy, c) => dDisc(H[0] - 6 + ox, H[1] + 2 + oy, 7, 4, c || DCOL.body),
+    // coarne
+    (ox, oy, c) => dLine(H[0] + 6 + ox, H[1] - 4 + oy, H[0] + 15 + ox, H[1] - 11 + oy, c || DCOL.horn, 2),
+    (ox, oy, c) => dLine(H[0] + 2 + ox, H[1] - 5 + oy, H[0] + 7 + ox, H[1] - 11 + oy, c || DCOL.hornD, 2),
+    // țepi pe spate
+    ...[34, 40, 46, 52, 58, 64].map((x, i) => (ox, oy, c) => { const y = i < 1 ? 27 + bob : 29 + bob + Math.max(0, i - 4) * 2; dPoly([[x - 2 + ox, y + 2 + oy], [x + ox, y - 3 + oy], [x + 2 + ox, y + 2 + oy]], c || DCOL.horn); }),
+  ];
+  dGroup(body, fl);
+  if (!fl) {
+    // umbre și lumini
+    dDisc(45, 34 + bob, 10, 3, DCOL.light);
+    dDisc(17 + 2, 17 + hb, 4, 1, DCOL.light);
+    for (const [x, y] of tail.slice(0, 8)) { dc.fillStyle = DCOL.light; dc.fillRect(Math.round(x), Math.round(y) - 3, 2, 1); }
+    // burta cu dungi
+    dDisc(43, 43 + bob, 11, 5, DCOL.belly);
+    dc.fillStyle = DCOL.bellyD;
+    for (const yy of [-3, 0, 3]) { const w = Math.round(11 * Math.sqrt(1 - (yy / 5.5) ** 2)); dc.fillRect(43 - w + 1, 43 + bob + yy, w * 2 - 1, 1); }
+    // gheare
+    dc.fillStyle = DCOL.horn;
+    for (const fx of [37 - legSw, 57 + legSw]) { const x = Math.round(fx); dc.fillRect(x - 3, 54 + bob, 1, 2); dc.fillRect(x - 1, 54 + bob, 1, 2); dc.fillRect(x + 1, 54 + bob, 1, 2); }
+    // gura deschisă: interior, dinți, strălucire de foc
+    if (open > 0.5) {
+      const my = H[1] + 4;
+      dc.fillStyle = DCOL.mouth; dc.fillRect(H[0] - 12, my, 12, Math.round(open));
+      if (o.glow) { dc.fillStyle = frame % 4 < 2 ? '#ffd93d' : '#ff8c1a'; dc.fillRect(H[0] - 10, my + 1, 6, Math.max(1, Math.round(open) - 2)); }
+      dc.fillStyle = '#ffffff';
+      for (let i = 0; i < 4; i++) { dc.fillRect(H[0] - 11 + i * 3, my, 1, 1); dc.fillRect(H[0] - 10 + i * 3, my + Math.round(open) - 1, 1, 1); }
+    }
+    // nară și fum
+    dc.fillStyle = DCOL.k; dc.fillRect(H[0] - 11, H[1] + 1, 2, 1);
+    // ochiul (clipește)
+    const ex = H[0] + 1, ey = H[1] - 3;
+    if (o.blink) { dc.fillStyle = DCOL.k; dc.fillRect(ex - 2, ey + 1, 5, 1); }
+    else {
+      dc.fillStyle = '#ffd93d'; dc.fillRect(ex - 2, ey, 5, 3);
+      dc.fillStyle = DCOL.k; dc.fillRect(ex - 1 - (o.look || 0), ey, 2, 3);
+      dc.fillStyle = '#ffffff'; dc.fillRect(ex + 1, ey, 1, 1);
+    }
+    dc.fillStyle = DCOL.k; dc.fillRect(ex - 3, ey - 2, 3, 1); dc.fillRect(ex, ey - 1, 3, 1); // sprânceană încruntată
+  }
+  // aripa din față
+  const near = wingOps(46, 31 + bob, v, DCOL.wing, DCOL.bone);
+  dGroup(near.shape, fl); if (!fl) near.detail();
+  return DRC;
+}
+// desenează dragonul pe ecran; (x,y) = colțul cutiei de 64x46, face -1 = spre stânga
+function drawDragonAt(x, y, face, scale, o) {
+  const img = renderDragon(o), w = Math.round(DW * scale), h = Math.round(DH * scale);
+  const ox = Math.round(8 * scale), oy = Math.round(10 * scale), bw = Math.round(64 * scale);
+  ctx.save();
+  if (face > 0) { ctx.translate(x + bw + ox, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, y - oy, w, h); }
+  else ctx.drawImage(img, x - ox, y - oy, w, h);
+  ctx.restore();
+}
+const blinkAt = t => (t % 170) < 7;
 
 // ================== FONT PIXEL 3x5 ==================
 const FONT = {
@@ -193,7 +413,7 @@ const FONT = {
   V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
   0:[7,5,5,5,7],1:[2,6,2,2,7],2:[6,1,2,4,7],3:[6,1,2,1,6],4:[5,5,7,1,1],5:[7,4,6,1,6],6:[3,4,6,5,2],
   7:[7,1,2,2,2],8:[2,5,2,5,2],9:[2,5,3,1,6],'!':[2,2,2,0,2],'.':[0,0,0,0,2],':':[0,2,0,2,0],
-  '-':[0,0,7,0,0],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],',':[0,0,0,2,4],
+  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],',':[0,0,0,2,4],
 };
 const DIAC = { 'Ă':['A','breve'], 'Â':['A','hat'], 'Î':['I','hat'], 'Ș':['S','dot'], 'Ş':['S','dot'], 'Ț':['T','dot'], 'Ţ':['T','dot'] };
 const MARKS = { breve:[[0,-2],[1,-1],[2,-2]], hat:[[0,-1],[1,-2],[2,-1]], dot:[[1,6]] };
@@ -232,6 +452,21 @@ function tone(f, d, type = 'square', vol = 0.06, slide = 0, delay = 0) {
 const seq = (notes, step, type = 'square', vol = 0.06, len = 0.15) => notes.forEach((f, i) => tone(f, len, type, vol, 0, i * step));
 const SFX = {
   jump: () => tone(320, 0.14, 'square', 0.05, 420),
+  flap: () => { tone(520, 0.06, 'triangle', 0.06, 300); tone(620, 0.06, 'triangle', 0.04, 300, 0.05); },
+  coo: () => { tone(330, 0.1, 'triangle', 0.07, -40); tone(300, 0.16, 'triangle', 0.07, -40, 0.12); },
+  feather: () => tone(1200, 0.12, 'triangle', 0.05, -500),
+  charged: () => seq([1319, 1760, 2093], 0.04, 'square', 0.04, 0.08),
+  laser: () => { tone(1400, 0.55, 'sawtooth', 0.045, -900); tone(2100, 0.5, 'square', 0.025, -1200, 0.02); tone(90, 0.5, 'sawtooth', 0.07, -30); },
+  buzz: () => tone(1600 + Math.random() * 400, 0.05, 'square', 0.015),
+  superMitu: () => { seq([523, 659, 784, 1047, 1319, 1568], 0.05, 'triangle', 0.07, 0.12); seq([784, 1047], 0.12, 'square', 0.03, 0.15); },
+  petal: () => tone(1800 + Math.random() * 600, 0.05, 'triangle', 0.02, 300),
+  step: () => tone(180, 0.03, 'triangle', 0.05, -60),
+  tongue: () => { tone(500, 0.08, 'square', 0.04, 600); tone(300, 0.06, 'square', 0.04, -100, 0.1); },
+  superFrog: () => { seq([196, 262, 330, 392, 523], 0.06, 'square', 0.06, 0.12); SFX.ribbit(); },
+  zap: () => { tone(900, 0.05, 'square', 0.02, 800); },
+  super: () => { seq([392, 523, 659, 784, 1047, 1319], 0.05, 'square', 0.05, 0.1); tone(330, 0.12, 'triangle', 0.08, -40, 0.35); tone(300, 0.2, 'triangle', 0.08, -40, 0.48); },
+  thunder: () => { tone(2600, 0.06, 'square', 0.05, -2200); tone(110, 0.6, 'sawtooth', 0.12, -60); tone(70, 0.7, 'triangle', 0.15, -30, 0.05); },
+  yay: () => seq([1047, 1319], 0.07, 'triangle', 0.06, 0.1),
   coin: () => { tone(988, 0.07, 'square', 0.05); tone(1319, 0.22, 'square', 0.05, 0, 0.07); },
   stomp: () => tone(220, 0.14, 'square', 0.08, -160),
   hurt: () => tone(420, 0.3, 'sawtooth', 0.06, -320),
@@ -269,7 +504,7 @@ function music(song) {
 
 // ================== INPUT ==================
 const keys = {}, pressed = {}, touch = { left: false, right: false, jump: false, magic: false };
-const GAME_KEYS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyZ','KeyX','KeyJ','KeyK','Enter','KeyP','Escape','KeyM'];
+const GAME_KEYS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyZ','KeyX','KeyJ','KeyK','KeyF','Enter','ShiftLeft','ShiftRight','KeyP','Escape','KeyM','Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','KeyS','KeyC'];
 addEventListener('keydown', e => {
   if (GAME_KEYS.includes(e.code)) e.preventDefault();
   if (!keys[e.code]) pressed[e.code] = true;
@@ -279,7 +514,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.querySelectorAll('#pad .btn').forEach(b => {
   const k = b.dataset.k;
-  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; touch[k] = true; b.classList.add('on'); };
+  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; touch[k] = true; b.classList.add('on'); };
   const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on);
   ['pointerup','pointerleave','pointercancel'].forEach(t => b.addEventListener(t, off));
@@ -291,13 +526,41 @@ const JH = () => keys.Space || keys.ArrowUp || keys.KeyW || keys.KeyZ || touch.j
 const JP = () => pressed.Space || pressed.ArrowUp || pressed.KeyW || pressed.KeyZ || (pressed.Touch && touch.jump);
 const MH = () => keys.KeyX || keys.KeyJ || keys.KeyK || touch.magic;
 const OK = () => pressed.Enter || pressed.Space || pressed.Touch;
+// Mițu: apasă scurt pentru o stea, ține apăsat ~1 secundă și dă drumul pentru LASER.
+// Comenzi pe jucător. Singur: Mițu folosește toate tastele.
+// Doi jucători: Mițu = A D W/Spațiu X/F, Shift stânga fuge · Gugu porumbelul = ← → ↑ ↓/Enter, Shift dreapta fuge
+// Gugu: ține ↓ ~1 secundă și dă drumul = SUPER GUGU, fulgere din cer pe inamicii apropiați
+const CTL_SOLO = { L, R, JH, JP, RUN: () => keys.ShiftLeft || keys.ShiftRight, MH, MP: () => pressed.KeyX || pressed.KeyJ || pressed.KeyK || pressed.TouchMagic };
+const CTL_P1 = {
+  L: () => keys.KeyA || touch.left, R: () => keys.KeyD || touch.right, RUN: () => keys.ShiftLeft,
+  JH: () => keys.KeyW || keys.Space || keys.KeyZ || touch.jump,
+  JP: () => pressed.KeyW || pressed.Space || pressed.KeyZ || (pressed.Touch && touch.jump),
+  MH: () => keys.KeyX || keys.KeyF || touch.magic,
+  MP: () => pressed.KeyX || pressed.KeyF || pressed.TouchMagic,
+};
+const CTL_P2 = {
+  L: () => keys.ArrowLeft, R: () => keys.ArrowRight, RUN: () => keys.ShiftRight, JH: () => keys.ArrowUp, JP: () => pressed.ArrowUp,
+  MH: () => keys.ArrowDown || keys.Enter, MP: () => pressed.ArrowDown || pressed.Enter,
+};
+const TWO_KEY = () => pressed.Digit2 || pressed.Numpad2;
+const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
 
 // ================== STARE JOC ==================
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
-let player, enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, camX = 0, shake = 0, timer = 0, banner = 0;
-let score = 0, lives = 3, coinCount = 0, best = 0;
+let players = [], twoP = false, menuSel = 0;
+let enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, camX = 0, shake = 0, timer = 0, banner = 0;
+let sky = { x: 400, y: 26, dir: -1, t: 0, wait: 120 }; // dragonul de pe cer (doar decor)
+let superT = 0, superP = null, strikes = [], flashT = 0, petals = [], petalGen = 0, petalP = null; // atacul încărcat al lui Gugu
+const SUPER_T = 80;
+let score = 0, lives = [3, 3], coinCount = 0, best = 0; // vieți separate: [Mițu, Gugu]
+let ghosts = [], winners = ['cat'];
 const floats = [];
 try { best = +localStorage.getItem('mitu_record') || 0; } catch (e) {}
+const maxLives = () => 5;
+const totalLives = () => twoP ? lives[0] + lives[1] : lives[0];
+const MAXSPAN = W - 44;
+const CHARGE_FULL = 55; // cadre de ținut apăsat pentru laser (~1 secundă)
+const LASER_T = 34;     // cât ține raza laser // cât de departe pot fi cei doi jucători unul de altul
 
 function loadLevel(i) {
   const lv = LEVELS[i];
@@ -306,7 +569,13 @@ function loadLevel(i) {
   enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; flag = null; floats.length = 0;
   for (let y = 0; y < tiles.length; y++) for (let x = 0; x < LW; x++) {
     const c = tiles[y][x];
-    if (c === 'P') player = newPlayer(x * T + 3, y * T + 2);
+    if (c === 'P') {
+      players = [newPlayer(x * T + 3, y * T + (p1Kind === 'frog' ? 6 : 2), p1Kind, twoP ? CTL_P1 : CTL_SOLO, 0)];
+      if (twoP) players.push(newPlayer(x * T - 12, y * T + 4, 'pigeon', CTL_P2, 1));
+      // cine a rămas fără vieți revine la nivelul următor cu o viață
+      if (twoP) for (const q of players) if (lives[q.slot] <= 0) lives[q.slot] = 1;
+      ghosts = [];
+    }
     else if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4, ph: x * 0.7 });
     else if (c === 'g') enemies.push({ x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 });
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
@@ -315,10 +584,11 @@ function loadLevel(i) {
     if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D') tiles[y][x] = '.';
   }
   prerender();
-  camX = 0; banner = 130; musStep = 0;
+  camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
 }
-function newPlayer(x, y) {
-  return { x, y, w: 10, h: 14, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, jumpBuf: 0, inv: 0, anim: 0, safeX: x, safeY: y, castCd: 0, castT: 0 };
+function newPlayer(x, y, kind, ctl, slot = 0) {
+  const pig = kind === 'pigeon';
+  return { x, y, w: 10, h: pig ? 12 : kind === 'frog' ? 10 : 14, kind, ctl, slot, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, jumpBuf: 0, inv: 0, anim: 0, safeX: x, safeY: y, castCd: 0, castT: 0, tongue: 0, quake: 0, flaps: 0, storm: 0, charge: 0, laser: 0, proud: 0, beamLen: 0 };
 }
 const tileAt = (tx, ty) => (ty < 0 || ty >= tiles.length || tx < 0 || tx >= LW) ? '.' : tiles[ty][tx];
 function solid(tx, ty) {
@@ -327,6 +597,12 @@ function solid(tx, ty) {
   return SOLID.includes(tiles[ty][tx]);
 }
 const isWater = c => c === 'w' || c === 'L';
+const other = p => players.find(q => q !== p);
+function nearestPlayer(x) {
+  let best = players[0];
+  for (const p of players) if (Math.abs(p.x - x) < Math.abs(best.x - x)) best = p;
+  return best;
+}
 
 // ================== FIZICĂ ==================
 function moveX(o) {
@@ -360,22 +636,36 @@ function puff(x, y, n, colors, spd = 1.5, up = 1) {
 }
 const SPARK = ['#ffd93d', '#ff7aa2', '#b388ff', '#ffffff'];
 const WATER = ['#8fd3ff', '#cfeeff', '#ffffff'];
+const PETALS = ['#ff7aa2', '#ffb3cf', '#ffffff', '#ff4d8d', '#ffd1e8', '#b388ff'];
+const STORM = ['#8fd3ff', '#ffffff', '#ffd93d', '#b388ff'];
+const FEATHERS = ['#d6dbe6', '#9aa3b8', '#3fb59a', '#ffffff'];
 function floatText(s, x, y) { floats.push({ s, x, y, life: 50 }); }
 
-function hurt(fromX) {
-  if (player.inv > 0 || state !== 'play') return;
-  lives--; shake = 10; SFX.hurt();
-  if (lives <= 0) { die(); return; }
-  player.inv = 90; player.vy = -3.5;
-  player.vx = player.x + player.w / 2 < fromX ? -SPEED : SPEED;
+function hurt(p, fromX) {
+  if (p.inv > 0 || state !== 'play') return;
+  lives[p.slot]--; shake = 10; SFX.hurt();
+  if (p.kind === 'pigeon') puff(p.x + 5, p.y + 6, 8, FEATHERS, 1.4);
+  if (lives[p.slot] <= 0) { knockOut(p); return; }
+  p.inv = 90; p.vy = -3.5;
+  p.vx = p.x + p.w / 2 < fromX ? -SPEED : SPEED;
 }
-function die() { state = 'dying'; timer = 110; player.vy = -5.5; player.vx = 0; lives = 0; }
-function fallReset(water) {
-  const p = player;
+function die() { state = 'dying'; timer = 110; for (const p of players) { p.vy = -5.5; p.vx = 0; } }
+// un jucător rămas fără vieți iese din joc ca o stafie; dacă nu mai e nimeni, GAME OVER
+function knockOut(p) {
+  if (players.length <= 1) { die(); return; }
+  p.out = true; players.splice(players.indexOf(p), 1);
+  ghosts.push({ p, x: p.x, y: Math.min(p.y, tiles.length * T - 20), t: 0 });
+  SFX.over(); shake = 12;
+  floatText(NAMES[p.kind] + ' A IEȘIT', p.x + 5, Math.min(p.y, tiles.length * T - 30) - 10);
+}
+function fallReset(p, water) {
   if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
-  lives--; shake = 8; if (!water) SFX.hurt();
-  if (lives <= 0) { p.y = tiles.length * T + 40; die(); return; }
+  lives[p.slot]--; shake = 8; if (!water) SFX.hurt();
+  if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
   p.x = p.safeX; p.y = p.safeY - 2; p.vx = p.vy = 0; p.inv = 90; p.jumpBuf = 0;
+  // în doi: dacă locul sigur e prea departe, reapare lângă prieten
+  const o = other(p);
+  if (o && Math.abs(p.x - o.x) > MAXSPAN - 10) { p.x = o.safeX; p.y = o.safeY - 2; puff(p.x + 5, p.y + 6, 10, SPARK, 1.4); return; }
   for (let k = 0; k < 2; k++) {
     const nx = p.x - T, fy = Math.floor((p.y + p.h + 3) / T);
     if (solid(Math.floor(nx / T), fy) && solid(Math.floor((nx + p.w) / T), fy) && !solid(Math.floor(nx / T), fy - 1)) p.x = nx;
@@ -395,31 +685,199 @@ function hitDragon(dmg) {
     fireballs.length = 0; floatText('5000', d.x + 32, d.y);
   }
 }
-function cast() {
-  const p = player;
-  if (p.castCd > 0 || bolts.length >= 3) return;
-  bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 4.2, vy: 0, life: 75, t: 0 });
+function cast(p) {
+  if (p.castCd > 0 || bolts.filter(b => b.owner === p).length >= 3) return;
+  if (p.kind === 'frog') {
+    // broscoiul scoate limba lungă și lipicioasă
+    p.tongue = 16; p.tongueHit = false; p.castCd = 20; SFX.tongue();
+    return;
+  }
+  if (p.kind === 'pigeon') {
+    // Gugu aruncă pene: zboară drept și repede, fără să caute ținta
+    bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 5, vy: 0, life: 60, t: 0, owner: p, feather: true });
+    p.castCd = 14; p.castT = 8; SFX.feather();
+    return;
+  }
+  bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 4.2, vy: 0, life: 75, t: 0, owner: p });
   p.castCd = 16; p.castT = 12; SFX.magic();
 }
+function fireLaser(p) {
+  // laserul lui Mițu: o rază lungă care arde broaștele, mingile de foc și dragonul
+  p.laser = LASER_T; p.charge = 0; p.castT = 0; p.vx = -p.face * 1.4;
+  shake = Math.max(shake, 8); SFX.laser();
+  puff(p.x + 5 + p.face * 12, p.y + 10, 16, SPARK, 2.4);
+}
+function laserBeam(p) {
+  const y = p.y + 10, x0 = p.face > 0 ? p.x + p.w + 5 : p.x - 5;
+  let len = 0;
+  const ty = Math.floor(y / T);
+  while (len < W + 20) {
+    const nx = x0 + p.face * (len + 2);
+    if (solid(Math.floor(nx / T), ty)) break;
+    len += 2;
+  }
+  p.beamLen = len;
+  return { x: p.face > 0 ? x0 : x0 - len, y: y - 5, w: len, h: 10 };
+}
+function updateLaser(p) {
+  if (p.laser <= 0) return;
+  p.laser--;
+  const box = laserBeam(p), endX = p.face > 0 ? box.x + box.w : box.x;
+  if (p.laser % 3 === 0) puff(endX, box.y + 5, 3, SPARK, 1.8);
+  if (p.laser % 4 === 0) SFX.buzz();
+  for (const e of enemies) if (e.alive && overlap(box, e)) killEnemy(e, 200);
+  for (let j = fireballs.length - 1; j >= 0; j--) {
+    const f = fireballs[j];
+    if (overlap(box, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(j, 1); score += 20; puff(f.x, f.y, 6, ['#ff6b1a', '#ffd93d'], 1.2); }
+  }
+  if (dragon && !dragon.dead && overlap(box, dragonBox()) && p.laser % 6 === 0) { hitDragon(1); shake = Math.max(shake, 4); }
+  if (p.laser === 0) { p.proud = 40; SFX.yay(); if (p.onGround) p.vy = -2.6; puff(p.x + 5, p.y - 2, 6, ['#ff7aa2', '#ffd93d', '#5a9a3c'], 1, 1.5); }
+}
 
-function updatePlay() {
-  const p = player;
-  const acc = p.onGround ? 0.3 : 0.2;
-  if (L() && !R()) { p.vx -= acc; p.face = -1; }
-  else if (R() && !L()) { p.vx += acc; p.face = 1; }
+function startQuake(p) {
+  // SALTUL CUTREMUR: sare foarte sus și cade ca un bolovan
+  p.vy = -9.5; p.quake = 1; p.onGround = false; SFX.jump();
+}
+function quakeSlam(p) {
+  p.quake = 0; shake = 28; flashT = 4; SFX.boom();
+  const cx = p.x + 5, gy = p.y + p.h;
+  for (let k = -1; k <= 1; k += 2) for (let i = 0; i < 18; i++) particles.push({ x: cx + k * i * 6, y: gy - 2, vx: k * (1 + Math.random()), vy: -1 - Math.random() * 2.5 * (1 - i / 18), life: 25 + Math.random() * 15, c: ['#c2794a', '#fff4e0', '#5ccf5c', '#a35f38'][i % 4] });
+  for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - cx) < 200 && e.x > camX - 10 && e.x < camX + W + 10) { killEnemy(e, 300); e.vy = -3; }
+  fireballs.length = 0;
+  if (dragon && !dragon.dead && Math.abs(dragon.x + 32 - cx) < 220) { hitDragon(2); hitDragon(2); }
+}
+function updateTongue(p) {
+  if (p.tongue <= 0) return;
+  p.tongue--;
+  const reach = Math.round(Math.sin((16 - p.tongue) / 16 * Math.PI) * 32);
+  p.tongueReach = reach;
+  const box = { x: p.face > 0 ? p.x + p.w : p.x - reach, y: p.y + 3, w: reach, h: 5 };
+  for (const e of enemies) if (e.alive && overlap(box, e)) killEnemy(e, 150);
+  for (let j = fireballs.length - 1; j >= 0; j--) { const f = fireballs[j]; if (overlap(box, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(j, 1); score += 20; } }
+  if (!p.tongueHit && dragon && !dragon.dead && overlap(box, dragonBox())) { p.tongueHit = true; hitDragon(1); }
+}
+function startSuper(p) {
+  // bannerul pe tot ecranul; jocul stă pe loc cât rulează
+  superT = SUPER_T; superP = p; p.charge = 0; if (p.kind === 'pigeon') SFX.super(); else if (p.kind === 'frog') SFX.superFrog(); else SFX.superMitu();
+}
+function startStorm(p) {
+  const cxp = p.x + 5, targets = [];
+  for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - cxp) < 230 && e.x > camX - 8 && e.x < camX + W + 8) targets.push(e);
+  targets.sort((a, b) => Math.abs(a.x - cxp) - Math.abs(b.x - cxp));
+  const list = targets.slice(0, 8).map(e => ({ e }));
+  if (dragon && dragon.active && !dragon.dead) for (let k = 0; k < 3; k++) list.push({ d: true });
+  // fără inamici aproape: câteva fulgere de spectacol în jurul lui Gugu (nu lovesc pe nimeni)
+  if (!list.length) for (let k = 0; k < 3; k++) list.push({ x: cxp + (k - 1) * 60 + p.face * 40 });
+  strikes = list.map((s, i) => ({ ...s, delay: 6 + i * 9, t: 0, pts: [] }));
+  p.storm = 6 + list.length * 9 + 26;
+}
+function startPetals(p) {
+  // furtuna de petale: suflă din fața lui Mițu și lovește doar inamicii
+  petalGen = 46; petalP = p;
+}
+function updatePetals() {
+  const p = petalP;
+  if (petalGen > 0 && p) {
+    petalGen--;
+    for (let k = 0; k < 4; k++) petals.push({
+      x: p.x + 5 + p.face * (4 + Math.random() * 10), y: p.y + 2 + Math.random() * 14 - 6,
+      vx: p.face * (2.4 + Math.random() * 2.6), vy: -1.6 + Math.random() * 2.2, ph: Math.random() * 6.28,
+      life: 80 + Math.random() * 40, c: PETALS[Math.floor(Math.random() * PETALS.length)], s: Math.random() < 0.3 ? 3 : 2,
+    });
+    if (petalGen % 5 === 0) SFX.petal();
+  }
+  let dragonHit = false;
+  for (let i = petals.length - 1; i >= 0; i--) {
+    const q = petals[i];
+    q.ph += 0.2; q.x += q.vx; q.y += q.vy + Math.sin(q.ph) * 0.9; q.vy *= 0.97; q.vx *= 0.995; q.life--;
+    let gone = q.life <= 0;
+    const box = { x: q.x - 2, y: q.y - 2, w: 4, h: 4 };
+    for (const e of enemies) if (e.alive && overlap(box, e)) { killEnemy(e, 300); puff(e.x + 6, e.y + 4, 10, PETALS, 1.6); gone = true; break; }
+    for (let j = fireballs.length - 1; j >= 0; j--) { const f = fireballs[j]; if (Math.abs(f.x - q.x) < 6 && Math.abs(f.y - q.y) < 6) { fireballs.splice(j, 1); score += 20; puff(f.x, f.y, 5, PETALS, 1); } }
+    if (!dragonHit && dragon && !dragon.dead && overlap(box, dragonBox()) && frame % 7 === 0) { hitDragon(1); dragonHit = true; gone = true; }
+    if (gone) petals.splice(i, 1);
+  }
+}
+function boltPath(x, y1) {
+  const pts = [[x + (Math.random() - 0.5) * 10, -4]];
+  for (let y = 10; y < y1; y += 9 + Math.random() * 6) pts.push([x + (Math.random() - 0.5) * 14, y]);
+  pts.push([x, y1]);
+  return pts;
+}
+function updateStrikes() {
+  if (flashT > 0) flashT--;
+  for (let i = strikes.length - 1; i >= 0; i--) {
+    const s = strikes[i];
+    if (s.delay > 0) { s.delay--; continue; }
+    s.t++;
+    if (s.t === 1) {
+      // fulgerul lovește doar inamici: broaște sau dragonul, niciodată pe Mițu
+      if (s.e) { s.x = s.e.x + 6; s.y = s.e.y + s.e.h; if (s.e.alive) killEnemy(s.e, 300); }
+      else if (s.d) { if (dragon && !dragon.dead) { s.x = dragon.x + 32 + (Math.random() - 0.5) * 30; s.y = dragon.y + 24; hitDragon(2); } else s.x = null; }
+      else { s.y = 9 * T; }
+      if (s.x == null) { strikes.splice(i, 1); continue; }
+      SFX.thunder(); flashT = 4; shake = Math.max(shake, 9);
+      puff(s.x, s.y, 16, STORM, 2.4, 1.4);
+    }
+    if (s.t % 3 === 1) s.pts = boltPath(s.x, s.y);
+    if (s.t > 14) strikes.splice(i, 1);
+  }
+}
+function updatePlayer(p) {
+  const c = p.ctl, pig = p.kind === 'pigeon';
+  const run = c.RUN() && p.laser <= 0, top = run ? SPEED * 1.85 : SPEED;
+  p.running = run && p.onGround && Math.abs(p.vx) > SPEED + 0.2;
+  const acc = (p.onGround ? 0.3 : 0.2) * (run ? 1.4 : 1);
+  if (p.laser > 0) { p.vx *= 0.85; }
+  else if (c.L() && !c.R()) { p.vx -= acc; p.face = -1; }
+  else if (c.R() && !c.L()) { p.vx += acc; p.face = 1; }
   else { p.vx *= p.onGround ? 0.72 : 0.92; if (Math.abs(p.vx) < 0.05) p.vx = 0; }
-  p.vx = Math.max(-SPEED, Math.min(SPEED, p.vx));
-  p.jumpBuf = JP() ? 8 : p.jumpBuf - 1;
+  if (p.proud > 0) p.proud--;
+  // fără Shift, frânează ușor înapoi la viteza normală
+  if (Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.abs(p.vx) - 0.15);
+  // în doi, nu vă puteți îndepărta mai mult decât încape pe ecran
+  const o = other(p);
+  if (o) {
+    const dx = p.x + p.vx - o.x;
+    if (dx > MAXSPAN && p.vx > 0) p.vx = Math.max(0, o.x + MAXSPAN - p.x);
+    if (dx < -MAXSPAN && p.vx < 0) p.vx = Math.min(0, o.x - MAXSPAN - p.x);
+  }
+  const jp = c.JP();
+  p.jumpBuf = jp ? 8 : p.jumpBuf - 1;
   p.coyote = p.onGround ? 6 : p.coyote - 1;
+  if (p.onGround) p.flaps = 2;
   if (p.jumpBuf > 0 && p.coyote > 0) {
-    p.vy = JUMP; p.jumpBuf = 0; p.coyote = 0; SFX.jump();
+    p.vy = pig ? -5.7 : p.kind === 'frog' ? -7.3 : JUMP; p.jumpBuf = 0; p.coyote = 0; pig ? SFX.flap() : SFX.jump();
     puff(p.x + 5, p.y + p.h, 4, ['#fff4e0', '#e8d8c8'], 0.8, 0.5);
+  } else if (pig && jp && !p.onGround && p.coyote <= 0 && p.flaps > 0) {
+    // porumbelul mai bate din aripi de 2 ori în aer
+    p.vy = -4.3; p.flaps--; p.jumpBuf = 0; SFX.flap();
+    puff(p.x + 5, p.y + p.h - 2, 5, FEATHERS, 0.9, 0.3);
   }
   if (p.castCd > 0) p.castCd--;
   if (p.castT > 0) p.castT--;
-  if (MH() || pressed.KeyX || pressed.KeyJ || pressed.KeyK) cast();
-  p.vy += GRAV + (!JH() && p.vy < 0 ? GRAV * 1.3 : 0);
-  if (p.vy > MAXFALL) p.vy = MAXFALL;
+  // apasă scurt = stea / pană; ține apăsat ~1 secundă și dă drumul = atacul încărcat
+  const busy = p.laser > 0 || p.storm > 0;
+  if (!busy && c.MP()) { cast(p); p.charge = 0; }
+  if (busy) p.charge = 0;
+  else if (c.MH()) {
+    p.charge++;
+    if (pig && p.charge % 9 === 0) SFX.zap();
+    if (p.charge === CHARGE_FULL) { SFX.charged(); puff(p.x + 5, p.y + 6, 10, pig ? STORM : SPARK, 1.6); }
+  } else {
+    if (p.charge >= CHARGE_FULL && superT <= 0) startSuper(p);
+    p.charge = 0;
+  }
+  if (p.storm > 0) {
+    // Gugu plutește în aer cât cad fulgerele
+    p.storm--; p.vx *= 0.85; p.flaps = 2;
+    p.vy = p.storm > 50 ? -0.9 : Math.sin(frame * 0.15) * 0.4;
+    if (frame % 3 === 0) puff(p.x + 5, p.y + 6, 1, STORM, 1.2);
+  } else
+  p.vy += GRAV + (!c.JH() && p.vy < 0 ? GRAV * 1.3 : 0);
+  // ține săritura apăsată ca să plutească încet
+  const maxFall = pig && c.JH() ? 1.1 : MAXFALL;
+  if (p.vy > maxFall) p.vy = Math.max(maxFall, p.vy - 0.6);
   const wasGround = p.onGround, fallV = p.vy;
   if (moveX(p)) p.vx = 0;
   const hit = moveY(p);
@@ -427,45 +885,62 @@ function updatePlay() {
     const [tx, ty] = hit;
     if (tileAt(tx, ty) === 'B') { bumps[tx + ',' + ty] = 10; SFX.bump(); bumpEnemies(tx, ty); }
   }
+  if (p.quake === 1 && !p.onGround) p.quake = 2;
+  if (p.quake === 2) { if (p.vy > 0) p.vy = Math.min(p.vy + 0.5, 9); if (p.onGround) quakeSlam(p); }
   if (!wasGround && p.onGround && fallV > 3) puff(p.x + 5, p.y + p.h, 6, ['#fff4e0', '#e8d8c8'], 1, 0.4);
   const fy = Math.floor((p.y + p.h + 1) / T);
   if (p.onGround && solid(Math.floor(p.x / T), fy) && solid(Math.floor((p.x + p.w) / T), fy)) { p.safeX = p.x; p.safeY = p.y; }
-  p.anim += Math.abs(p.vx) > 0.3 ? 1 : 0;
+  p.anim += Math.abs(p.vx) > 0.3 ? (p.running ? 2 : 1) : 0;
+  if (p.running && p.anim % 10 === 0) SFX.step();
+  if (p.running && frame % 4 === 0) puff(p.x + 5 - p.face * 4, p.y + p.h, 2, ['#fff4e0', '#e8d8c8'], 0.5, 0.4);
   if (p.inv > 0) p.inv--;
 
   // țepi
   const l = Math.floor(p.x / T), r = Math.floor((p.x + p.w - 0.01) / T), b = Math.floor((p.y + p.h - 0.01) / T);
-  for (let tx = l; tx <= r; tx++) if (tileAt(tx, b) === '^' && p.y + p.h > b * T + 9) hurt(tx * T + 8);
-  if (state !== 'play') return;
+  for (let tx = l; tx <= r; tx++) if (tileAt(tx, b) === '^' && p.y + p.h > b * T + 9) hurt(p, tx * T + 8);
+  if (state !== 'play' || p.out) return;
   // apă și gropi
-  if (inWater(p)) { fallReset(true); if (state !== 'play') return; }
-  if (p.y > tiles.length * T + 24) { fallReset(false); if (state !== 'play') return; }
+  if (inWater(p)) { fallReset(p, true); if (state !== 'play' || p.out) return; }
+  if (p.y > tiles.length * T + 24) { fallReset(p, false); if (state !== 'play') return; }
+}
+
+function updatePlay() {
+  for (const p of [...players]) { updatePlayer(p); if (state !== 'play') return; }
 
   updateBolts();
+  for (const p of players) { updateLaser(p); updateTongue(p); }
+  updateStrikes();
+  updatePetals();
+  if (state !== 'play') return;
   updateFrogs();
   if (state !== 'play') return;
   updateDragon();
   if (state !== 'play') return;
 
-  for (let i = coins.length - 1; i >= 0; i--) {
-    const c = coins[i];
-    if (overlap(p, { x: c.x, y: c.y, w: 8, h: 8 })) {
-      coins.splice(i, 1); coinCount++; score += 10; SFX.coin();
-      puff(c.x + 4, c.y + 4, 6, ['#ffd93d', '#fff', '#ffe98a'], 1.2);
-      if (coinCount % 30 === 0 && lives < 5) { lives++; SFX.heart(); floatText('+1 VIAȚĂ', c.x + 4, c.y - 6); }
+  for (const p of players) {
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      if (overlap(p, { x: c.x, y: c.y, w: 8, h: 8 })) {
+        coins.splice(i, 1); coinCount++; score += 10; SFX.coin();
+        puff(c.x + 4, c.y + 4, 6, ['#ffd93d', '#fff', '#ffe98a'], 1.2);
+        if (coinCount % 30 === 0 && lives[p.slot] < maxLives()) { lives[p.slot]++; SFX.heart(); floatText('+1 VIAȚĂ', c.x + 4, c.y - 6); }
+      }
     }
-  }
-  for (let i = hearts.length - 1; i >= 0; i--) {
-    const h = hearts[i];
-    if (overlap(p, { x: h.x, y: h.y, w: 7, h: 6 })) {
-      hearts.splice(i, 1); SFX.heart(); score += 50;
-      if (lives < 5) lives++;
-      puff(h.x + 3, h.y + 3, 8, ['#ff4d6d', '#ff7aa2', '#fff']);
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i];
+      if (overlap(p, { x: h.x, y: h.y, w: 7, h: 6 })) {
+        hearts.splice(i, 1); SFX.heart(); score += 50;
+        if (lives[p.slot] < maxLives()) lives[p.slot]++;
+        puff(h.x + 3, h.y + 3, 8, ['#ff4d6d', '#ff7aa2', '#fff']);
+      }
     }
-  }
-  if (flag && p.x + p.w > flag.x) {
-    state = 'clear'; timer = 170; score += 500 + lives * 100; SFX.clear(); p.vx = 0;
-    puff(flag.x, flag.y - 60, 24, SPARK, 2.5, 1.5);
+    if (flag && p.x + p.w > flag.x) {
+      state = 'clear'; timer = 170; score += 500 + totalLives() * 100; SFX.clear();
+      for (const q of players) q.vx = 0;
+      if (twoP) SFX.coo();
+      puff(flag.x, flag.y - 60, 24, SPARK, 2.5, 1.5);
+      return;
+    }
   }
 }
 
@@ -473,19 +948,21 @@ function updateBolts() {
   for (let i = bolts.length - 1; i >= 0; i--) {
     const b = bolts[i];
     b.t++; b.life--;
-    // magia caută ușor ținta din față
+    // magia caută ușor ținta din față (penele zboară drept)
     let tgt = null, bd = 120;
-    for (const e of enemies) if (e.alive) {
-      const dx = e.x + 6 - b.x;
-      if (dx * Math.sign(b.vx) > 0 && Math.abs(dx) < bd && Math.abs(e.y + 5 - b.y) < 50) { bd = Math.abs(dx); tgt = e.y + 5; }
-    }
-    if (dragon && !dragon.dead) {
-      const dx = dragon.x + 32 - b.x;
-      if (dx * Math.sign(b.vx) > 0 && Math.abs(dx) < 260) { tgt = dragon.y + 24; b.boss = true; }
+    if (!b.feather) {
+      for (const e of enemies) if (e.alive) {
+        const dx = e.x + 6 - b.x;
+        if (dx * Math.sign(b.vx) > 0 && Math.abs(dx) < bd && Math.abs(e.y + 5 - b.y) < 50) { bd = Math.abs(dx); tgt = e.y + 5; }
+      }
+      if (dragon && !dragon.dead) {
+        const dx = dragon.x + 32 - b.x;
+        if (dx * Math.sign(b.vx) > 0 && Math.abs(dx) < 260) { tgt = dragon.y + 24; b.boss = true; }
+      }
     }
     if (tgt !== null) b.vy = Math.max(-2.6, Math.min(2.6, b.vy + Math.sign(tgt - b.y) * 0.25));
     b.x += b.vx; b.y += b.vy;
-    if (b.t % 2 === 0) particles.push({ x: b.x, y: b.y, vx: -b.vx * 0.1, vy: (Math.random() - 0.5) * 0.6, life: 14, c: SPARK[b.t % 4] });
+    if (b.t % 2 === 0) particles.push({ x: b.x, y: b.y, vx: -b.vx * 0.1, vy: (Math.random() - 0.5) * 0.6, life: 14, c: (b.feather ? FEATHERS : SPARK)[b.t % 4] });
     let gone = b.life <= 0 || (!b.boss && solid(Math.floor(b.x / T), Math.floor(b.y / T)));
     const box = { x: b.x - 3, y: b.y - 3, w: 6, h: 6 };
     if (!gone) for (const e of enemies) if (e.alive && overlap(box, e)) { killEnemy(e); gone = true; break; }
@@ -494,15 +971,15 @@ function updateBolts() {
       if (Math.abs(f.x - b.x) < 7 && Math.abs(f.y - b.y) < 7) { fireballs.splice(j, 1); score += 20; gone = true; break; }
     }
     if (!gone && dragon && !dragon.dead && overlap(box, dragonBox())) { hitDragon(1); gone = true; }
-    if (gone) { bolts.splice(i, 1); SFX.poof(); puff(b.x, b.y, 8, SPARK, 1.4); }
+    if (gone) { bolts.splice(i, 1); SFX.poof(); puff(b.x, b.y, 8, b.feather ? FEATHERS : SPARK, 1.4); }
   }
 }
 
 function updateFrogs() {
-  const p = player;
   for (const e of enemies) {
     if (!e.alive) { if (e.squish > 0) e.squish--; continue; }
     if (Math.abs(e.x - camX - W / 2) > W) continue;
+    const p = nearestPlayer(e.x);
     e.vy = Math.min(e.vy + GRAV, MAXFALL);
     if (e.onGround) {
       e.vx *= 0.6;
@@ -520,10 +997,13 @@ function updateFrogs() {
     moveY(e);
     if (e.y > tiles.length * T + 30) e.alive = false;
     if (inWater(e)) { e.alive = false; e.squish = 0; puff(e.x + 6, e.y + 8, 10, WATER, 1.4, 1.4); }
-    if (e.alive && overlap(p, e)) {
-      if (p.vy > 0 && p.y + p.h - e.y < 7 + p.vy) { killEnemy(e); p.vy = JH() ? -6 : -4; }
-      else hurt(e.x + e.w / 2);
-      if (state !== 'play') return;
+    for (const q of [...players]) {
+      if (q.out) continue;
+      if (e.alive && overlap(q, e)) {
+        if (q.vy > 0 && q.y + q.h - e.y < 7 + q.vy) { killEnemy(e); q.vy = q.ctl.JH() ? -6 : -4; if (q.kind === 'pigeon') q.flaps = 2; }
+        else hurt(q, e.x + e.w / 2);
+        if (state !== 'play') return;
+      }
     }
   }
 }
@@ -531,19 +1011,20 @@ function bumpEnemies(tx, ty) {
   for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - (tx * T + 8)) < 14 && Math.abs(e.y + e.h - ty * T) < 3) killEnemy(e);
 }
 
-const dragonBox = () => ({ x: dragon.x + 6, y: dragon.y + 6, w: 52, h: 38 });
+const dragonBox = () => ({ x: dragon.face < 0 ? dragon.x - 4 : dragon.x + 12, y: dragon.y + 4, w: 56, h: 38 });
 function updateDragon() {
   const d = dragon; if (!d) return;
-  const p = player;
   if (d.dead) {
-    d.y += 0.4; d.flash = d.deathT % 8 < 4 ? 4 : 0;
+    d.t++; d.y += 0.4; d.flash = d.deathT % 8 < 4 ? 4 : 0;
     if (d.deathT % 6 === 0) puff(d.x + Math.random() * 64, d.y + Math.random() * 46, 8, ['#ff6b1a', '#ffd93d', '#ffffff', '#d94141'], 2.2);
-    if (--d.deathT <= 0) { dragon = null; state = 'clear'; timer = 200; SFX.clear(); score += lives * 100; }
+    if (--d.deathT <= 0) { dragon = null; state = 'clear'; timer = 200; SFX.clear(); score += totalLives() * 100; }
     return;
   }
+  const p = nearestPlayer(d.x + 32);
   if (!d.active) { if (Math.abs(d.x - p.x) < 250) { d.active = true; SFX.roar(); shake = 12; } else return; }
   d.t++;
   if (d.flash > 0) d.flash--;
+  if (d.fireT > 0) d.fireT--;
   const angry = d.hp <= d.max / 2;
   d.x += d.dir * (angry ? 0.7 : 0.45);
   const minX = 10 * T, maxX = LW * T - 70;
@@ -551,25 +1032,32 @@ function updateDragon() {
   d.y = d.baseY + 6 + Math.sin(d.t * 0.03) * (angry ? 34 : 22);
   d.face = p.x + 5 < d.x + 32 ? -1 : 1;
   if (--d.cd <= 0) {
-    const mx = d.face < 0 ? d.x + 6 : d.x + 58, my = d.y + 28;
-    const a = Math.atan2(p.y + 7 - my, p.x + 5 - mx), n = angry ? 3 : 1;
+    // în doi, dragonul țintește pe rând pe fiecare
+    const tp = players[Math.floor(d.t / 7) % players.length];
+    const mx = d.face < 0 ? d.x - 4 : d.x + 68, my = d.y + 13;
+    const a = Math.atan2(tp.y + 7 - my, tp.x + 5 - mx), n = angry ? 3 : 1;
     for (let i = 0; i < n; i++) {
       const aa = a + (i - (n - 1) / 2) * 0.28, sp = angry ? 2.4 : 2.1;
       fireballs.push({ x: mx, y: my, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: 240 });
     }
-    d.cd = angry ? 85 : 125; SFX.fire();
+    d.cd = angry ? 85 : 125; d.fireT = 16; SFX.fire();
   }
   const box = dragonBox();
-  if (overlap(p, box)) {
-    if (p.vy > 0 && p.y + p.h - box.y < 8 + p.vy) { hitDragon(1); p.vy = -5.5; }
-    else hurt(box.x + box.w / 2);
+  for (const q of [...players]) {
+    if (q.out) continue;
+    if (overlap(q, box)) {
+      if (q.vy > 0 && q.y + q.h - box.y < 8 + q.vy) { hitDragon(1); q.vy = -5.5; if (q.kind === 'pigeon') q.flaps = 2; }
+      else hurt(q, box.x + box.w / 2);
+      if (state !== 'play') return;
+    }
   }
   for (let i = fireballs.length - 1; i >= 0; i--) {
     const f = fireballs[i];
     f.x += f.vx; f.y += f.vy; f.life--;
     if (frame % 2 === 0) particles.push({ x: f.x, y: f.y, vx: 0, vy: -0.3, life: 12, c: frame % 4 ? '#ff6b1a' : '#ffd93d' });
     if (f.life <= 0 || solid(Math.floor(f.x / T), Math.floor(f.y / T))) { fireballs.splice(i, 1); puff(f.x, f.y, 5, ['#ff6b1a', '#ffd93d'], 1); continue; }
-    if (overlap(p, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(i, 1); hurt(f.x); if (state !== 'play') return; }
+    for (const q of [...players]) if (!q.out && overlap(q, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(i, 1); hurt(q, f.x); break; }
+    if (state !== 'play') return;
   }
 }
 
@@ -581,33 +1069,81 @@ function updateCommon() {
   for (let i = floats.length - 1; i >= 0; i--) { floats[i].y -= 0.4; if (--floats[i].life <= 0) floats.splice(i, 1); }
   if (shake > 0) shake--;
   if (banner > 0) banner--;
-  const target = Math.max(0, Math.min(LW * T - W, player.x + player.w / 2 - W / 2 + player.face * 20));
+  for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.t++; g.y -= 0.6; g.x += Math.sin(g.t * 0.1) * 0.6; if (g.t > 110) ghosts.splice(i, 1); }
+  // dragonul zboară pe cer prin nivelurile obișnuite: nu atacă și nu poate fi lovit
+  if (!dragon) {
+    if (sky.wait > 0) sky.wait--;
+    else {
+      sky.t++; sky.x += sky.dir * 0.7;
+      sky.y = 22 + Math.sin(sky.t * 0.025) * 10;
+      if (sky.t % 160 === 80) sky.puffT = 24;
+      if (sky.dir < 0 ? sky.x < -60 : sky.x > W + 60) { sky.dir = -sky.dir; sky.t = 0; sky.y = 22; sky.wait = 360 + Math.floor(Math.random() * 300); }
+    }
+    if (sky.puffT > 0) sky.puffT--;
+  }
+  let focus;
+  if (players.length > 1) focus = players.reduce((s, p) => s + p.x + p.w / 2, 0) / players.length;
+  else focus = players[0].x + players[0].w / 2 + players[0].face * 20;
+  const target = Math.max(0, Math.min(LW * T - W, focus - W / 2));
   camX += (target - camX) * 0.12;
 }
 
 function saveBest() { if (score > best) { best = score; try { localStorage.setItem('mitu_record', best); } catch (e) {} } }
-function startGame() { score = 0; lives = 3; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); }
+function startGame(two = false) { twoP = two; score = 0; lives = [3, 3]; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); if (two) SFX.coo(); }
 
 function update() {
   frame++;
   if (pressed.KeyM) muted = !muted;
-  if (state === 'title') { if (OK()) startGame(); }
+  if (state === 'title') {
+    if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 3;
+    if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 2) % 3;
+    if (TWO_KEY()) startGame(true);
+    else if (ONE_KEY()) startGame(false);
+    else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
+    else if (pressed.Enter || pressed.Space) startGame(menuSel === 1);
+    else if (pressed.Touch) startGame(false);
+  }
+  else if (state === 'wardrobe') {
+    // Mițu: A D · Gugu: ← → · Enter/Esc: înapoi
+    const step = (k, d) => {
+      accView[k] = (accView[k] + d + ACC[k].length) % ACC[k].length;
+      if (accUnlocked(k, accView[k])) { acc[k] = accView[k]; SFX.coin(); } else SFX.bump();
+    };
+    // W / S schimbă personajul jucătorului 1 (Mițu sau broscoiul), C cumpără broscoiul
+    if (pressed.KeyW || pressed.KeyS) { p1View = p1View === 'cat' ? 'frog' : 'cat'; if (p1View === 'cat' || frogOwned) p1Kind = p1View; SFX.jump(); }
+    if (FROG_FOR_POINTS && pressed.KeyC && p1View === 'frog' && !frogOwned) {
+      if (wallet >= FROG_PRICE) { wallet -= FROG_PRICE; frogOwned = true; p1Kind = 'frog'; SFX.heart(); SFX.ribbit(); saveAcc(); }
+      else SFX.bump();
+    }
+    if (pressed.KeyA) step(p1View, -1); if (pressed.KeyD) step(p1View, 1);
+    if (pressed.ArrowLeft) step('pigeon', -1); if (pressed.ArrowRight) step('pigeon', 1);
+    if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
+  }
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
+    else if (superT > 0) {
+      superT--;
+      for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.1; if (--q.life <= 0) particles.splice(i, 1); }
+      if (superT === 0) { if (superP.kind === 'pigeon') startStorm(superP); else if (superP.kind === 'frog') startQuake(superP); else { fireLaser(superP); startPetals(superP); } }
+    }
     else { updatePlay(); updateCommon(); }
   }
   else if (state === 'pause') { if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play'; }
   else if (state === 'dying') {
-    player.vy += GRAV * 0.8; player.y += player.vy; updateCommon();
-    if (--timer <= 0) { state = 'over'; saveBest(); SFX.over(); }
+    for (const p of players) { p.vy += GRAV * 0.8; p.y += p.vy; }
+    updateCommon();
+    if (--timer <= 0) { state = 'over'; saveBest(); bankScore(); SFX.over(); }
   }
   else if (state === 'clear') {
-    if (player.onGround && timer % 40 === 0) player.vy = -3.5;
-    player.vy = Math.min(player.vy + GRAV, MAXFALL); moveY(player); updateCommon();
-    if (timer % 12 === 0) puff(player.x + 5, player.y - 4, 3, SPARK, 1.2);
+    for (const p of players) {
+      if (p.onGround && (timer + (p.kind === 'pigeon' ? 20 : 0)) % 40 === 0) p.vy = -3.5;
+      p.vy = Math.min(p.vy + GRAV, MAXFALL); moveY(p);
+      if (timer % 12 === 0) puff(p.x + 5, p.y - 4, 3, p.kind === 'pigeon' ? FEATHERS : SPARK, 1.2);
+    }
+    updateCommon();
     if (--timer <= 0) {
       levelIdx++;
-      if (levelIdx >= LEVELS.length) { state = 'win'; saveBest(); }
+      if (levelIdx >= LEVELS.length) { state = 'win'; winners = players.map(q => q.kind); saveBest(); bankScore(); SFX.clear(); }
       else { loadLevel(levelIdx); state = 'play'; }
     }
   }
@@ -827,10 +1363,305 @@ function drawStar(x, y, big) {
   if (big) { ctx.fillRect(x - 2, y - 2, 4, 4); }
   ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 2, 2);
 }
+function drawTongue(p, cx, sy) {
+  const r = p.tongueReach || 0; if (r < 2) return;
+  const y = Math.round(p.y + 5), x0 = Math.round((p.face > 0 ? p.x + p.w : p.x) - cx);
+  const lx = p.face > 0 ? x0 : x0 - r;
+  ctx.fillStyle = '#c9184a'; ctx.fillRect(lx, y - 1, r, 3);
+  ctx.fillStyle = '#ff7aa2'; ctx.fillRect(lx, y - 1, r, 1);
+  const tx = p.face > 0 ? x0 + r : x0 - r;
+  ctx.fillStyle = '#c9184a'; ctx.fillRect(tx - 3, y - 3, 6, 6); ctx.fillStyle = '#ff7aa2'; ctx.fillRect(tx - 2, y - 2, 3, 3);
+}
+function drawLaser(p, cx) {
+  const t = LASER_T - p.laser, grow = Math.min(1, t / 4, p.laser / 8), y = Math.round(p.y + 10);
+  const x0 = Math.round((p.face > 0 ? p.x + p.w + 5 : p.x - 5) - cx), len = p.beamLen, x1 = x0 + p.face * len;
+  const lx = Math.min(x0, x1), wob = frame % 4 < 2 ? 1 : 0;
+  const bands = [[7, 'rgba(179,136,255,.45)'], [5, '#ff7aa2'], [3, '#ffd93d'], [1, '#ffffff']];
+  for (const [h, col] of bands) {
+    const hh = Math.max(1, Math.round((h + wob) * grow));
+    ctx.fillStyle = col; ctx.fillRect(lx, y - hh, len, hh * 2);
+  }
+  // inele care curg de-a lungul razei
+  ctx.fillStyle = '#ffffff';
+  for (let k = (frame * 6) % 24; k < len; k += 24) ctx.fillRect(x0 + p.face * k - 1, y - Math.round(6 * grow), 2, Math.round(12 * grow));
+  // fulger la baghetă și explozie la capăt
+  const r = Math.round((5 + wob * 2) * grow);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(x0 - r, y - r, r * 2, r * 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 - r + 2, y - r + 2, Math.max(1, r * 2 - 4), Math.max(1, r * 2 - 4));
+  drawStar(x1, y, frame % 4 < 2);
+}
+function drawSkyDragon() {
+  const x = Math.round(sky.x), y = Math.round(sky.y);
+  ctx.save(); ctx.globalAlpha = 0.92;
+  drawDragonAt(x, y, sky.dir, 0.6, { phase: sky.t * 0.1, t: sky.t, open: sky.puffT > 0 ? 4 : 0, blink: blinkAt(sky.t) });
+  ctx.restore();
+  if (sky.puffT > 0) {
+    // un mic nor de fum, doar de frumusețe
+    const mx = sky.dir < 0 ? x - 4 - (24 - sky.puffT) : x + 42 + (24 - sky.puffT), my = y + 8;
+    ctx.fillStyle = sky.puffT > 12 ? '#ff8c1a' : 'rgba(255,255,255,.7)';
+    ctx.fillRect(mx - 2, my - 2, 4, 4);
+    ctx.fillStyle = '#ffd93d'; if (sky.puffT > 16) ctx.fillRect(mx - 1, my - 1, 2, 2);
+  }
+}
+function drawBolt(s, cx) {
+  const fade = s.t > 10;
+  for (const [w, col] of [[5, 'rgba(143,211,255,.45)'], [3, fade ? '#b388ff' : '#8fd3ff'], [1, '#ffffff']]) {
+    for (let i = 0; i + 1 < s.pts.length; i++) {
+      const [x0, y0] = s.pts[i], [x1, y1] = s.pts[i + 1], n = Math.ceil(Math.abs(y1 - y0));
+      ctx.fillStyle = col;
+      for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(x0 + (x1 - x0) * k / n - cx - w / 2), Math.round(y0 + (y1 - y0) * k / n), w, 1);
+    }
+  }
+  if (s.t < 6) { const r = 8 - s.t; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(s.x - cx - r), Math.round(s.y - r), r * 2, r * 2); }
+}
+function drawPetal(x, y, ph, c, s) {
+  // o petală care se rotește: lată, apoi îngustă
+  const w = Math.cos(ph) > 0 ? s + 1 : 1;
+  ctx.fillStyle = c; ctx.fillRect(x - (w >> 1), y - 1, w, s);
+  if (s > 2) { ctx.fillStyle = '#ffd93d'; ctx.fillRect(x, y, 1, 1); }
+}
+// ================== PREMIILE DE LA FINAL ==================
+function pDisc(cx, cy, r, col) {
+  ctx.fillStyle = col;
+  for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy))); ctx.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
+}
+function pLine(x0, y0, x1, y1, th, col) {
+  ctx.fillStyle = col;
+  const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+  for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n - th / 2), Math.round(y0 + (y1 - y0) * i / n - th / 2), th, th);
+}
+// cupa de aur cu o baghetă înăuntru, pentru Gugu; (cx, by) = mijlocul de jos
+function drawCupPrize(cx, by) {
+  const top = by - 40;
+  // bagheta: înclinată, iese din cupă
+  pLine(cx - 6, top + 16, cx + 12, top - 12, 8, '#7a4a22');
+  pLine(cx - 6, top + 16, cx + 12, top - 12, 6, '#d99a4e');
+  pLine(cx - 7, top + 15, cx + 11, top - 13, 2, '#f2c27a');
+  ctx.fillStyle = '#fff0c8';
+  for (const k of [0.3, 0.55, 0.8]) { const x = Math.round(cx - 6 + 18 * k), y = Math.round(top + 16 - 28 * k); ctx.fillRect(x - 2, y + 1, 4, 1); ctx.fillRect(x - 1, y, 2, 1); }
+  // mânere
+  for (const sgn of [-1, 1]) {
+    ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx + sgn * 14 - 4, top + 11, 9, 13);
+    ctx.fillStyle = '#e8a317'; ctx.fillRect(cx + sgn * 14 - 3, top + 12, 7, 11);
+    ctx.fillStyle = 'rgba(30,21,48,1)'; ctx.fillRect(cx + sgn * 14 - 1, top + 14, 3, 7);
+  }
+  // cupa
+  for (let r = 0; r < 18; r++) {
+    const w = Math.round(14 - r * r / 40), y = top + 9 + r;
+    ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx - w - 1, y, w * 2 + 2, 1);
+    ctx.fillStyle = '#ffd93d'; ctx.fillRect(cx - w, y, w * 2, 1);
+    ctx.fillStyle = '#e8a317'; ctx.fillRect(cx + Math.round(w * 0.45), y, Math.max(1, Math.round(w * 0.55)), 1);
+    ctx.fillStyle = '#fff6c0'; ctx.fillRect(cx - w + 2, y, 2, 1);
+  }
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx - 16, top + 7, 32, 4);
+  ctx.fillStyle = '#fff0a0'; ctx.fillRect(cx - 15, top + 8, 30, 2);
+  drawStar(cx - 2, top + 17, true);
+  // picior și bază
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx - 4, top + 26, 8, 6); ctx.fillRect(cx - 11, top + 31, 22, 9);
+  ctx.fillStyle = '#e8a317'; ctx.fillRect(cx - 3, top + 26, 6, 6);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(cx - 10, top + 32, 20, 3);
+  ctx.fillStyle = '#c98a12'; ctx.fillRect(cx - 10, top + 35, 20, 4);
+}
+// ghemul de lână violet, pentru Mițu, pe o pernuță aurie
+// musca de aur pentru broscoi, pe o pernuță
+function drawFlyPrize(cx, by) {
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx - 17, by - 9, 34, 9);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(cx - 16, by - 8, 32, 4); ctx.fillStyle = '#e8a317'; ctx.fillRect(cx - 16, by - 4, 32, 3);
+  const cy = by - 24 + Math.round(Math.sin(frame * 0.15) * 2), flap = frame % 6 < 3;
+  ctx.fillStyle = 'rgba(220,240,255,.85)';
+  if (flap) { ctx.fillRect(cx - 12, cy - 12, 10, 8); ctx.fillRect(cx + 2, cy - 12, 10, 8); } else { ctx.fillRect(cx - 14, cy - 6, 12, 5); ctx.fillRect(cx + 2, cy - 6, 12, 5); }
+  pDisc(cx, cy, 8, '#2b1d2e'); pDisc(cx, cy, 7, '#ffd93d'); pDisc(cx + 2, cy + 2, 4, '#e8a317');
+  pDisc(cx - 7, cy - 1, 4, '#2b1d2e'); pDisc(cx - 7, cy - 1, 3, '#ffd93d');
+  ctx.fillStyle = '#ff3b3b'; ctx.fillRect(cx - 10, cy - 3, 2, 2); ctx.fillRect(cx - 7, cy - 4, 2, 2);
+  ctx.fillStyle = '#c98a12'; for (const k of [-2, 2]) ctx.fillRect(cx + k, cy - 6, 1, 12);
+  ctx.fillStyle = '#fff6c0'; ctx.fillRect(cx - 3, cy - 5, 3, 2);
+}
+function drawYarnPrize(cx, by) {
+  const cy = by - 22;
+  // pernuța
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx - 17, by - 9, 34, 9);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(cx - 16, by - 8, 32, 4);
+  ctx.fillStyle = '#e8a317'; ctx.fillRect(cx - 16, by - 4, 32, 3);
+  ctx.fillStyle = '#ff7aa2'; ctx.fillRect(cx - 17, by - 9, 2, 2); ctx.fillRect(cx + 15, by - 9, 2, 2);
+  // firul care atârnă
+  pLine(cx + 10, cy + 8, cx + 20, cy + 12, 1, '#b388ff'); pLine(cx + 20, cy + 12, cx + 22, cy + 6, 1, '#b388ff'); pLine(cx + 22, cy + 6, cx + 27, cy + 9, 1, '#b388ff');
+  // ghemul
+  pDisc(cx, cy, 14, '#2b1d2e');
+  pDisc(cx, cy, 13, '#7b4bd6');
+  pDisc(cx + 3, cy + 3, 9, '#6a3cc4');
+  // firele care se înfășoară
+  for (let k = 0; k < 4; k++) {
+    for (let a = 0; a < 3.1; a += 0.08) {
+      const rr = 12 - k * 2.6, x = cx + Math.cos(a + k * 0.9 - 1.2) * rr * 0.95, y = cy + Math.sin(a + k * 0.9 - 1.2) * rr * (0.45 + k * 0.12);
+      ctx.fillStyle = k % 2 ? '#4b2a9a' : '#9b6bf0'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+  }
+  pLine(cx - 11, cy - 5, cx + 6, cy + 11, 1, '#4b2a9a');
+  pLine(cx - 6, cy - 11, cx + 11, cy + 4, 1, '#9b6bf0');
+  ctx.fillStyle = '#d9c8ff'; ctx.fillRect(cx - 7, cy - 8, 3, 2); ctx.fillRect(cx - 8, cy - 6, 2, 2);
+}
+function drawWardrobe() {
+  theme = THEMES[3];
+  drawBG(frame * 0.4, THEMES[3]);
+  ctx.fillStyle = 'rgba(30,21,48,.6)'; ctx.fillRect(0, 0, W, H);
+  text('PERSONAJE ȘI ACCESORII', W / 2, 6, 1, '#ffd93d', 'center', '#4b2a9a');
+  text('PUNCTE DE CHELTUIT ' + wallet + '   TOTAL STRÂNSE ' + bank, W / 2, 16, 1, '#fff', 'center');
+  [[p1View, W / 4, 'A D ACCESORIU   W S PERSONAJ'], ['pigeon', W * 3 / 4, '< > ACCESORIU']].forEach(([k, cx, keysTxt]) => {
+    const notOwned = k === 'frog' && !frogOwned;
+    const a = ACC[k][accView[k]], locked = !accUnlocked(k, accView[k]), worn = acc[k] === accView[k] && !locked;
+    ctx.fillStyle = '#4b2a9a'; ctx.fillRect(cx - 34, 108, 68, 6); ctx.fillStyle = '#7b4bd6'; ctx.fillRect(cx - 34, 108, 68, 2);
+    const sc = 4, img = SPR[k].idle, w = 12 * sc, h = img.height * sc, x = Math.round(cx - w / 2), y = 108 - h;
+    if (notOwned) ctx.globalAlpha = 0.5;
+    ctx.drawImage(img, x, y, w, h);
+    drawAcc(ctx, k, accView[k], x, y, sc);
+    ctx.globalAlpha = 1;
+    text(NAMES[k], cx, 28, 1, k === 'pigeon' ? '#8fe0c8' : k === 'frog' ? '#c9e07a' : '#ffd93d', 'center');
+    if (blink()) { text('<', cx - 44, 80, 2, '#fff'); text('>', cx + 38, 80, 2, '#fff'); }
+    const lock = (lx, ly) => {
+      ctx.fillStyle = '#2b1d2e'; ctx.fillRect(lx, ly + 6, 12, 10); ctx.fillStyle = '#ffd93d'; ctx.fillRect(lx + 1, ly + 7, 10, 8);
+      ctx.fillStyle = '#2b1d2e'; ctx.fillRect(lx + 2, ly, 2, 7); ctx.fillRect(lx + 8, ly, 2, 7); ctx.fillRect(lx + 2, ly - 1, 8, 2); ctx.fillRect(lx + 5, ly + 10, 2, 3);
+    };
+    if (notOwned) {
+      lock(cx - 6, 60);
+      text('BROSCOIUL RĂU', cx, 118, 1, '#fff', 'center');
+      if (FROG_FOR_POINTS) {
+        text('PREȚ: ' + FROG_PRICE + ' PUNCTE', cx, 128, 1, '#ff7aa2', 'center');
+        text(wallet >= FROG_PRICE ? (blink() ? 'APASĂ C SĂ-L CUMPERI' : '') : 'NU AI DESTULE PUNCTE', cx, 138, 1, wallet >= FROG_PRICE ? '#9af08a' : '#8f86aa', 'center');
+      } else {
+        text('ÎN CURÂND ÎN MAGAZIN', cx, 128, 1, '#ff7aa2', 'center');
+      }
+    } else {
+      text(a.n, cx, 118, 1, '#fff', 'center');
+      if (locked) { lock(cx + 16, 80); text('BLOCAT: ' + a.c + ' PUNCTE', cx, 128, 1, '#ff7aa2', 'center'); }
+      else text(worn ? 'PURTAT' : '', cx, 128, 1, '#9af08a', 'center');
+      ACC[k].forEach((it, i) => { ctx.fillStyle = i === accView[k] ? '#ffd93d' : accUnlocked(k, i) ? '#b388ff' : '#5e5478'; ctx.fillRect(cx - ACC[k].length * 3 + i * 6, 138, 4, 4); });
+    }
+    if (k !== 'pigeon' && p1Kind === k && !notOwned) text('JUCĂTORUL 1', cx, 38, 1, '#9af08a', 'center');
+    text(keysTxt, cx, 150, 1, '#c9b8e8', 'center');
+  });
+  text('ENTER: GATA', W / 2, H - 9, 1, '#fff4e0', 'center', null);
+}
+function drawWin() {
+  // ecran de sărbătoare: confetti, premii și câștigătorii
+  ctx.fillStyle = 'rgba(30,21,48,.86)'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) {
+    const x = (i * 71 + Math.sin(frame * 0.03 + i) * 10) % W, y = ((i * 47 + frame * (0.5 + (i % 4) * 0.25)) % (H + 10)) - 5;
+    ctx.fillStyle = [...SPARK, ...PETALS][i % 10]; ctx.fillRect(Math.round(x), Math.round(y), i % 3 ? 2 : 3, 2);
+  }
+  ctx.fillStyle = '#b388ff'; ctx.fillRect(0, 10, W, 1); ctx.fillRect(0, H - 11, W, 1);
+  const both = winners.length > 1, cat = winners.includes('cat');
+  text(both ? 'AȚI CÂȘTIGAT!' : 'AI CÂȘTIGAT!', W / 2, 16, 3, '#ffd93d', 'center', '#4b2a9a');
+  text(both ? NAMES[winners[0]] + ' ȘI ' + NAMES[winners[1]] + ' AU SALVAT REGATUL' : (!twoP && cat ? 'MIȚU MAGICIANUL' : NAMES[winners[0]]) + ' A SALVAT REGATUL', W / 2, 38, 1, '#fff', 'center');
+  const groups = both ? [[winners[0], W / 2 - 74], [winners[1], W / 2 + 74]] : [[winners[0], W / 2]];
+  groups.forEach(([kind, gx], k) => {
+    const by = 122, hop = Math.round(Math.abs(Math.sin(frame * 0.08 + k * 1.6)) * -6);
+    // strălucire în spatele premiului
+    for (let i = 0; i < 8; i++) {
+      const a = frame * 0.02 + i * 0.785, r1 = 18, r2 = 30;
+      pLine(gx + 16 + Math.cos(a) * r1, by - 24 + Math.sin(a) * r1, gx + 16 + Math.cos(a) * r2, by - 24 + Math.sin(a) * r2, 1, 'rgba(255,217,61,.35)');
+    }
+    if (kind === 'cat') { drawYarnPrize(gx + 16, by); ctx.drawImage(CAT.charge, gx - 34, by - 34 + hop, 24, 34); drawAcc(ctx, 'cat', acc.cat, gx - 34, by - 34 + hop, 2); }
+    else if (kind === 'frog') { drawFlyPrize(gx + 16, by); ctx.drawImage(FROGP.jump, gx - 34, by - 22 + hop, 24, 22); drawAcc(ctx, 'frog', acc.frog, gx - 34, by - 22 + hop, 2); }
+    else { drawCupPrize(gx + 16, by); ctx.drawImage(PIG.idle, gx - 34, by - 24 + hop, 24, 24); drawAcc(ctx, 'pigeon', acc.pigeon, gx - 34, by - 24 + hop, 2); }
+    if (frame % 40 < 20) drawStar(gx + 16 + (k ? -18 : 18), by - 44, true);
+    text(kind === 'cat' ? 'GHEM DE LÂNĂ' : kind === 'frog' ? 'MUȘTĂ DE AUR' : 'CUPA CU BAGHETĂ', gx, by + 6, 1, kind === 'cat' ? '#c9a8ff' : kind === 'frog' ? '#c9e07a' : '#ffd93d', 'center');
+  });
+  if (newUnlocks.length) text('ACCESORIU NOU: ' + newUnlocks[Math.floor(frame / 90) % newUnlocks.length], W / 2, 137, 1, '#8fe0c8', 'center');
+  text('SCOR ' + score + '   MONEDE ' + coinCount + '   RECORD ' + best, W / 2, 147, 1, '#fff', 'center');
+  if (blink()) text('ENTER PENTRU MENIU', W / 2, 157, 1, '#ffd93d', 'center');
+}
+function drawSuperFrog() {
+  const t = SUPER_T - superT, open = Math.min(1, t / 8, superT / 8), bh = Math.round(52 * open), y = Math.round(H / 2 - bh / 2);
+  ctx.fillStyle = 'rgba(10,30,20,.45)'; ctx.fillRect(0, 0, W, H);
+  if (bh < 2) return;
+  ctx.fillStyle = '#1d5a3a'; ctx.fillRect(0, y, W, bh);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, bh); ctx.clip();
+  // nuferi și picături care sar
+  for (let i = 0; i < 16; i++) {
+    const px = ((i * 61 - t * (2 + i % 3)) % (W + 30) + W + 30) % (W + 30) - 15, py = y + 6 + ((i * 23) % Math.max(1, bh - 12));
+    if (i % 3) { ctx.fillStyle = '#8fd3ff'; ctx.fillRect(px, py + Math.round(Math.sin(t * 0.3 + i) * 3), 2, 3); }
+    else { ctx.fillStyle = '#5ccf5c'; ctx.fillRect(px - 4, py, 9, 3); ctx.fillStyle = '#ff7aa2'; ctx.fillRect(px - 1, py - 2, 3, 2); }
+  }
+  // broscoiul mare sare în banner
+  const fx = Math.round(-60 + Math.min(1, t / 14) * 100), fy = Math.round(H / 2 - 14 - Math.abs(Math.sin(t * 0.18)) * 4);
+  ctx.drawImage(Math.abs(Math.sin(t * 0.18)) > 0.3 ? FROGP.jump : FROGP.idle, fx, fy, 40, 36);
+  drawAcc(ctx, 'frog', acc.frog, fx, fy, 40 / 12);
+  const tx = Math.round(W + 20 - Math.min(1, Math.max(0, t - 6) / 12) * (W - 100));
+  text('SUPER BROSCOI!', tx, H / 2 - 14, 2, '#c9e07a', 'left', '#0b2a18');
+  text('SALTUL CUTREMUR', tx + 2, H / 2 + 5, 1, '#ffffff', 'left', '#0b2a18');
+  ctx.restore();
+  ctx.fillStyle = '#c9e07a'; ctx.fillRect(0, y, W, 2); ctx.fillRect(0, y + bh - 2, W, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, y + 2, W, 1); ctx.fillRect(0, y + bh - 3, W, 1);
+}
+function drawSuperMitu() {
+  const t = SUPER_T - superT, open = Math.min(1, t / 8, superT / 8), bh = Math.round(52 * open), y = Math.round(H / 2 - bh / 2);
+  ctx.fillStyle = 'rgba(40,14,40,.45)'; ctx.fillRect(0, 0, W, H);
+  if (bh < 2) return;
+  ctx.fillStyle = '#6b2a8a'; ctx.fillRect(0, y, W, bh);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, bh); ctx.clip();
+  // dungi diagonale care alunecă
+  ctx.fillStyle = '#7d35a0';
+  for (let i = -2; i < 14; i++) { const x0 = i * 28 + (t * 2) % 28; for (let r = 0; r < bh; r++) ctx.fillRect(x0 + r * 0.5, y + r, 12, 1); }
+  // furtuna de petale din banner: vin din stânga și se învârtesc
+  for (let i = 0; i < 46; i++) {
+    const sp = 3 + (i % 5), px = ((i * 53 + t * sp) % (W + 40)) - 20, py = y + 4 + ((i * 29) % Math.max(1, bh - 8)) + Math.sin(t * 0.15 + i) * 4;
+    drawPetal(Math.round(px), Math.round(py), t * 0.3 + i, PETALS[i % PETALS.length], i % 4 ? 2 : 3);
+  }
+  // Mițu mare intră din stânga: întâi fericit, apoi cu bagheta pregătită
+  const mx = Math.round(-60 + Math.min(1, t / 14) * 98), my = Math.round(H / 2 - 24 + Math.sin(t * 0.3) * 2);
+  ctx.drawImage(t > 46 ? CAT.blast : CAT.charge, mx, my, 36, 51);
+  if (t > 20) {
+    const fx = mx + 36, fy = my + 30;
+    ctx.fillStyle = '#5e3a22'; ctx.fillRect(fx - 2, fy, 10, 2);
+    drawStar(fx + 10, fy, t % 8 < 4);
+  }
+  // o floare mare care crește în spatele textului
+  const fs = Math.min(1, Math.max(0, t - 10) / 10);
+  if (fs > 0) {
+    const fcx = 272, fcy = H / 2, r = Math.round(14 * fs);
+    for (let k = 0; k < 5; k++) { const a = k * 1.257 + t * 0.05; ctx.fillStyle = k % 2 ? '#ff7aa2' : '#ffb3cf'; ctx.fillRect(Math.round(fcx + Math.cos(a) * r * 0.7) - r / 2, Math.round(fcy + Math.sin(a) * r * 0.7) - r / 2, r, r); }
+    ctx.fillStyle = '#ffd93d'; ctx.fillRect(fcx - r / 3, fcy - r / 3, r * 2 / 3, r * 2 / 3);
+  }
+  const tx = Math.round(W + 20 - Math.min(1, Math.max(0, t - 6) / 12) * (W - 96));
+  text('SUPER MIȚU!', tx, H / 2 - 14, 2, '#ffd93d', 'left', '#3a0f4a');
+  text('FURTUNA DE PETALE', tx + 2, H / 2 + 5, 1, '#ffd1e8', 'left', '#3a0f4a');
+  ctx.restore();
+  ctx.fillStyle = '#ff7aa2'; ctx.fillRect(0, y, W, 2); ctx.fillRect(0, y + bh - 2, W, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, y + 2, W, 1); ctx.fillRect(0, y + bh - 3, W, 1);
+}
+function drawSuper() {
+  if (superP && superP.kind === 'frog') return drawSuperFrog();
+  if (superP && superP.kind !== 'pigeon') return drawSuperMitu();
+  // banner pe toată lățimea ecranului, în mijloc
+  const t = SUPER_T - superT, open = Math.min(1, t / 8, superT / 8), bh = Math.round(52 * open), y = Math.round(H / 2 - bh / 2);
+  ctx.fillStyle = 'rgba(20,14,40,.45)'; ctx.fillRect(0, 0, W, H);
+  if (bh < 2) return;
+  ctx.fillStyle = '#1b2a6b'; ctx.fillRect(0, y, W, bh);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, bh); ctx.clip();
+  // linii de viteză care fug spre stânga
+  for (let i = 0; i < 14; i++) {
+    const ly = y + 4 + ((i * 37) % Math.max(1, bh - 8)), lx = ((i * 97 - t * 9) % (W + 80) + W + 80) % (W + 80) - 40;
+    ctx.fillStyle = i % 3 ? 'rgba(143,211,255,.35)' : 'rgba(255,255,255,.6)'; ctx.fillRect(lx, ly, 30 + (i % 4) * 10, 1);
+  }
+  // fulgere mici în fundal
+  if (t % 10 < 5) { ctx.fillStyle = '#ffd93d'; for (const bx of [236, 268, 300]) { ctx.fillRect(bx, y + 6, 3, 8); ctx.fillRect(bx - 3, y + 13, 6, 3); ctx.fillRect(bx - 3, y + 15, 3, 8); } }
+  // Gugu mare, intră din stânga și bate din aripi
+  const gx = Math.round(-60 + Math.min(1, t / 14) * 100), gy = Math.round(H / 2 - 21 + Math.sin(t * 0.4) * 2);
+  ctx.drawImage(Math.floor(t / 4) % 2 ? PIG.fly : PIG.jump, gx, gy, 36, 36);
+  if (t > 14 && t % 8 < 4) { ctx.fillStyle = '#ffffff'; ctx.fillRect(gx + 24, gy + 7, 3, 3); }
+  // textul intră din dreapta
+  const tx = Math.round(W + 20 - Math.min(1, Math.max(0, t - 6) / 12) * (W - 92));
+  text('SUPER GUGU!', tx, H / 2 - 14, 2, '#ffd93d', 'left', '#0b1238');
+  text('FURTUNA DE FULGERE', tx + 2, H / 2 + 5, 1, '#8fd3ff', 'left', '#0b1238');
+  ctx.restore();
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(0, y, W, 2); ctx.fillRect(0, y + bh - 2, W, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, y + 2, W, 1); ctx.fillRect(0, y + bh - 3, W, 1);
+}
 function drawWorld() {
   const sxShake = shake ? Math.round((Math.random() - 0.5) * 4) : 0;
   const cx = Math.round(camX) + sxShake;
   drawBG(cx, theme);
+  if (!dragon && sky.wait <= 0) drawSkyDragon();
   ctx.drawImage(levelCanvas, cx, 0, W, H, 0, 0, W, H);
   const t0 = Math.max(0, Math.floor(cx / T)), t1 = Math.min(LW - 1, t0 + 21);
   for (let y = 0; y < tiles.length; y++) for (let x = t0; x <= t1; x++) {
@@ -870,12 +1701,10 @@ function drawWorld() {
     } else if (e.squish > 0) ctx.drawImage(FROG, sx - 1, Math.round(e.y) + 7, 14, 3);
   }
   if (dragon) {
-    const d = dragon, sx = Math.round(d.x - cx), sy = Math.round(d.y), img = d.flash > 0 ? DRAGON_F : DRAGON;
-    const flap = Math.floor(d.t / 10) % 2;
-    ctx.save();
-    if (d.face > 0) { ctx.translate(sx + 64, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, sy + flap * 2, 64, 46 - flap * 2); }
-    else ctx.drawImage(img, sx, sy + flap * 2, 64, 46 - flap * 2);
-    ctx.restore();
+    const d = dragon, sx = Math.round(d.x - cx), sy = Math.round(d.y), angry = d.hp <= d.max / 2;
+    // gura se deschide treptat înainte de foc și rămâne deschisă puțin după
+    const open = d.dead ? 5 : d.fireT > 0 ? 5 : d.active && d.cd < 28 ? (28 - d.cd) / 28 * 5 : 0;
+    drawDragonAt(sx, sy, d.face, 1, { phase: (d.dead ? d.t * 0.05 : d.t * (angry ? 0.16 : 0.12)), t: d.t + frame * 0, open, glow: !d.dead && d.cd < 28, blink: !d.dead && blinkAt(d.t), flash: d.flash > 0 });
   }
   for (const f of fireballs) {
     const x = Math.round(f.x - cx), y = Math.round(f.y);
@@ -883,32 +1712,119 @@ function drawWorld() {
     ctx.fillStyle = frame % 4 < 2 ? '#ff6b1a' : '#ff8c1a'; ctx.fillRect(x - 2, y - 2, 4, 4);
     ctx.fillStyle = '#ffd93d'; ctx.fillRect(x - 1, y - 1, 2, 2);
   }
-  const p = player;
-  if (!(p.inv > 0 && Math.floor(p.inv / 4) % 2)) {
-    let img = !p.onGround ? CAT.jump : (Math.abs(p.vx) > 0.3 && Math.floor(p.anim / 6) % 2) ? CAT.walk : CAT.idle;
-    if (state === 'dying') img = CAT.jump;
-    const sx = Math.round(p.x - cx - 1), sy = Math.round(p.y - 3);
+  for (const p of players) {
+    if (p.inv > 0 && Math.floor(p.inv / 4) % 2) continue;
+    const pig = p.kind === 'pigeon', isCat = p.kind === 'cat', frg = p.kind === 'frog', S = SPR[p.kind];
+    let img = !p.onGround ? S.jump : (Math.abs(p.vx) > 0.3 && Math.floor(p.anim / 6) % 2) ? S.walk : S.idle;
+    // fuga are animația ei: pași lungi, aplecat în față, linii de viteză
+    const runA = p.running && state === 'play';
+    if (runA) img = Math.floor(p.anim / 5) % 2 ? S.run1 : S.run2;
+    if (pig && !p.onGround && (p.vy < 0 || p.ctl.JH()) && Math.floor(frame / 5) % 2) img = PIG.fly;
+    if (isCat && p.laser > 0) img = CAT.blast;
+    else if (isCat && (p.charge > 12 || p.proud > 0) && p.onGround) img = CAT.charge;
+    if (state === 'dying') img = S.jump;
+    let sx = Math.round(p.x - cx - 1), sy = Math.round(p.y + p.h - img.height);
+    if (!pig && p.charge > 12 && state === 'play') {
+      // se leagănă fericit cât se încarcă, apoi tremură de nerăbdare
+      if (p.charge >= CHARGE_FULL) sx += frame % 4 < 2 ? -1 : 1;
+      else sy += Math.floor(p.charge / 8) % 2;
+    }
+    if (isCat && p.laser > 0) drawLaser(p, cx);
+    if (frg && p.tongue > 0) drawTongue(p, cx, sy);
+    if (pig && (p.storm > 0 || (p.charge > 12 && state === 'play'))) {
+      const full = p.storm > 0 || p.charge >= CHARGE_FULL;
+      if (full) sx += frame % 4 < 2 ? -1 : 1;
+      if (p.storm > 0 || full) img = PIG.fly;
+      // scântei electrice în jurul lui Gugu
+      const n = full ? 4 : 2, rad = full ? 10 : 15 - Math.min(5, p.charge / 10);
+      for (let i = 0; i < n; i++) {
+        const a = -frame * (full ? 0.3 : 0.15) + i * Math.PI * 2 / n, zx = sx + 6 + Math.round(Math.cos(a) * rad), zy = sy + 7 + Math.round(Math.sin(a) * rad * 0.8);
+        ctx.fillStyle = STORM[(i + (frame >> 2)) % 4]; ctx.fillRect(zx - 1, zy - 2, 2, 2); ctx.fillRect(zx, zy, 2, 2);
+      }
+      if (full && frame % 6 < 3) { ctx.fillStyle = '#ffd93d'; ctx.fillRect(sx + 5, sy - 5, 2, 3); ctx.fillRect(sx + 4, sy - 3, 2, 2); }
+    }
+    if (runA) {
+      sy -= Math.floor(p.anim / 5) % 2; // sare puțin la fiecare pas
+      ctx.fillStyle = 'rgba(255,255,255,.7)';
+      for (let k = 0; k < 3; k++) {
+        const ly = sy + 5 + k * 4, len = 6 + ((frame + k * 3) % 6), bx = p.face > 0 ? sx - 3 - len - k * 2 : sx + 15 + k * 2;
+        ctx.fillRect(bx, ly, len, 1);
+      }
+    }
     ctx.save();
-    if (p.face < 0) { ctx.translate(sx + 12, sy); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); }
-    else ctx.drawImage(img, sx, sy);
+    if (p.face < 0) { ctx.translate(sx + 12, sy); ctx.scale(-1, 1); }
+    else ctx.translate(sx, sy);
+    if (runA) {
+      // aplecat în față: partea de sus a corpului mutată cu 1-2 pixeli înainte
+      const top = pig ? 6 : frg ? 4 : 10, h = img.height;
+      ctx.drawImage(img, 0, 0, 12, top, pig ? 2 : 2, 0, 12, top);
+      ctx.drawImage(img, 0, top, 12, h - top - 4, 1, top, 12, h - top - 4);
+      ctx.drawImage(img, 0, h - 4, 12, 4, 0, h - 4, 12, 4);
+    } else ctx.drawImage(img, 0, 0);
+    if (runA) ctx.translate(pig || frg ? 2 : 1, 0);
+    drawAcc(ctx, p.kind, acc[p.kind], 0, 0, 1);
     ctx.restore();
-    if (p.castT > 0) {
+    if (isCat && p.proud > 20 && Math.floor(frame / 6) % 2) {
+      ctx.drawImage(FLOWER, sx + (p.face > 0 ? -6 : 13), sy - 1);
+    }
+    if (p.castT > 0 && isCat) {
       const hx = p.face > 0 ? sx + 11 : sx - 4, hy = sy + 13;
       ctx.fillStyle = '#5e3a22'; ctx.fillRect(hx, hy, 5, 1); ctx.fillRect(hx + (p.face > 0 ? 3 : 0), hy - 1, 2, 1);
       drawStar(p.face > 0 ? hx + 6 : hx - 1, hy - 2, p.castT > 8);
     }
+    if (!pig && p.charge > 12 && state === 'play') {
+      const full = p.charge >= CHARGE_FULL, n = full ? 4 : 2, rad = full ? 11 : 16 - Math.min(5, p.charge / 10);
+      for (let i = 0; i < n; i++) {
+        const a = frame * (full ? 0.25 : 0.15) + i * Math.PI * 2 / n;
+        ctx.fillStyle = SPARK[(i + (frame >> 2)) % 4];
+        ctx.fillRect(sx + 6 + Math.round(Math.cos(a) * rad) - 1, sy + 9 + Math.round(Math.sin(a) * rad * 0.8) - 1, 2, 2);
+      }
+      const hx = p.face > 0 ? sx + 14 : sx - 3, hy = sy + 11;
+      if (full) { drawStar(hx, hy, frame % 8 < 4); drawStar(sx + 6, sy - 1, frame % 8 >= 4); }
+      else { ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx - 1, hy - 1, 2, 2); }
+    }
+    if (twoP && state === 'play' && banner > 0) text(pig ? 'P2' : 'P1', sx + 6, sy - 8, 1, pig ? '#8fe0c8' : '#ffd93d', 'center');
+  }
+  for (const g of ghosts) {
+    // stafia jucătorului ieșit urcă spre cer
+    const img = SPR[g.p.kind].fly || CAT.charge, gx = Math.round(g.x - cx - 1), gy = Math.round(g.y);
+    ctx.save(); ctx.globalAlpha = Math.max(0, 0.7 - g.t / 160);
+    ctx.drawImage(img, gx, gy);
+    ctx.fillStyle = '#ffd93d'; ctx.fillRect(gx + 2, gy - 4, 8, 1); ctx.fillRect(gx + 1, gy - 3, 1, 1); ctx.fillRect(gx + 10, gy - 3, 1, 1);
+    ctx.restore();
   }
   for (const b of bolts) {
     const x = Math.round(b.x - cx), y = Math.round(b.y), tw = b.t % 6 < 3;
+    if (b.feather) {
+      ctx.save();
+      if (b.vx < 0) { ctx.translate(x + 4, 0); ctx.scale(-1, 1); ctx.drawImage(FEATHER, 0, y - 2 + (tw ? 0 : 1)); }
+      else ctx.drawImage(FEATHER, x - 4, y - 2 + (tw ? 0 : 1));
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = 'rgba(179,136,255,.55)'; ctx.fillRect(x - 4, y - 4, 8, 8);
     drawStar(x, y, tw);
   }
+  for (const s of strikes) if (s.t > 0 && s.pts.length) drawBolt(s, cx);
   for (const q of particles) { ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x - cx), Math.round(q.y), 2, 2); }
+  for (const q of petals) drawPetal(Math.round(q.x - cx), Math.round(q.y), q.ph, q.c, q.s);
   for (const f of floats) text(f.s, Math.round(f.x - cx), Math.round(f.y), 1, '#fff', 'center');
 }
 function drawHUD() {
-  for (let i = 0; i < Math.max(3, lives); i++) ctx.drawImage(i < lives ? HEART : HEART_E, 6 + i * 9, 6);
-  ctx.drawImage(COIN, 6, 16); text('X' + coinCount, 17, 18);
+  if (!twoP) {
+    for (let i = 0; i < Math.max(3, lives[0]); i++) ctx.drawImage(i < lives[0] ? HEART : HEART_E, 6 + i * 9, 6);
+    ctx.drawImage(COIN, 6, 16); text('X' + coinCount, 17, 18);
+  } else {
+    // fiecare jucător cu inimile lui
+    [NAMES[p1Kind], 'GUGU'].forEach((nm, k) => {
+      const y = 6 + k * 10, out = lives[k] <= 0;
+      text(nm, 6, y + 1, 1, out ? '#8f86aa' : k ? '#8fe0c8' : '#ffd93d');
+      const hx = nm.length > 4 ? 38 : 26;
+      if (out) text('AFARĂ', hx, y + 1, 1, '#ff7aa2');
+      else for (let i = 0; i < Math.max(3, lives[k]); i++) ctx.drawImage(i < lives[k] ? HEART : HEART_E, hx + i * 9, y);
+    });
+    ctx.drawImage(COIN, 6, 26); text('X' + coinCount, 17, 28);
+  }
   text('NIVEL ' + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
   text('SCOR ' + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
@@ -934,17 +1850,27 @@ function draw() {
     text('MIȚU', W / 2, 14, 6, '#ffd93d', 'center', '#4b2a9a');
     text('MAGICIANUL', W / 2, 56, 2, '#ffffff', 'center', '#4b2a9a');
     const by = Math.round(Math.abs(Math.sin(frame * 0.07)) * -12);
-    ctx.drawImage(blink() ? CAT.idle : CAT.walk, W / 2 - 12, 116 + by, 24, 34);
+    if (p1Kind === 'frog') { const fi = blink() ? FROGP.idle : FROGP.jump; ctx.drawImage(fi, W / 2 - 12, 150 - fi.height * 2 + by, 24, fi.height * 2); drawAcc(ctx, 'frog', acc.frog, W / 2 - 12, 150 - fi.height * 2 + by, 2); }
+    else { ctx.drawImage(blink() ? CAT.idle : CAT.walk, W / 2 - 12, 116 + by, 24, 34); drawAcc(ctx, 'cat', acc.cat, W / 2 - 12, 116 + by, 2); }
     if (frame % 50 < 25) drawStar(W / 2 + 17, 130 + by, true);
     for (let i = 0; i < 4; i++) { const a = frame * 0.05 + i * 1.57; ctx.fillStyle = SPARK[i]; ctx.fillRect(W / 2 + Math.round(Math.cos(a) * 30), 132 + by + Math.round(Math.sin(a) * 12), 2, 2); }
     ctx.drawImage(FROG, 46, 134, 24, 20);
-    ctx.drawImage(DRAGON, 236 + Math.round(Math.sin(frame * 0.03) * 10), 96 + Math.round(Math.sin(frame * 0.05) * 6), 48, 35);
-    if (blink()) text('APASĂ ENTER SAU ATINGE', W / 2, 76, 1, '#fff', 'center');
-    text('RECORD ' + String(best).padStart(6, '0'), W / 2, 86, 1, '#ffd93d', 'center');
-    text('X MAGIE  M SUNET', W - 4, H - 8, 1, '#fff4e0', 'right', null);
+    const opts = ['1 JUCĂTOR', '2 JUCĂTORI: ' + NAMES[p1Kind] + ' + GUGU', 'PERSONAJE ȘI ACCESORII'];
+    opts.forEach((o, i) => {
+      const sel = i === menuSel, y = 70 + i * 9;
+      text(o, W / 2, y, 1, sel ? '#ffd93d' : '#c9b8e8', 'center');
+      if (sel && blink()) { const w = o.length * 4; text('>', W / 2 - w / 2 - 8, y, 1, '#ffd93d'); text('<', W / 2 + w / 2 + 4, y, 1, '#ffd93d'); }
+    });
+    text('RECORD ' + best + '   PUNCTE ' + wallet, W / 2, 99, 1, '#ffd93d', 'center');
+    const gy = Math.round(Math.abs(Math.sin(frame * 0.07 + 1.5)) * -10), gimg = gy < -3 ? (Math.floor(frame / 5) % 2 ? PIG.fly : PIG.jump) : PIG.idle;
+    ctx.save(); ctx.translate(W / 2 + 70, 0); ctx.scale(-1, 1); ctx.drawImage(gimg, 0, 126 + gy, 24, 24); drawAcc(ctx, 'pigeon', acc.pigeon, 0, 126 + gy, 2); ctx.restore();
+    text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE', 4, H - 8, 1, '#fff4e0', 'left', null);
     return;
   }
+  if (state === 'wardrobe') { drawWardrobe(); return; }
   drawWorld(); drawHUD();
+  if (flashT > 0) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
+  if (superT > 0 && state !== 'title') drawSuper();
   if (state === 'play' && banner > 0) {
     panel(58, 42);
     text('NIVEL ' + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
@@ -961,17 +1887,11 @@ function draw() {
     panel(46, 76);
     text('GAME OVER', W / 2, 56, 3, '#ff7aa2', 'center');
     text('SCOR ' + score, W / 2, 82, 1, '#fff', 'center');
-    text('RECORD ' + best, W / 2, 92, 1, '#ffd93d', 'center');
-    if (blink()) text('ENTER PENTRU MENIU', W / 2, 108, 1, '#fff', 'center');
+    text('RECORD ' + best + '   PUNCTE STRÂNSE ' + bank, W / 2, 92, 1, '#ffd93d', 'center');
+    if (newUnlocks.length) text('ACCESORIU NOU: ' + newUnlocks[Math.floor(frame / 90) % newUnlocks.length], W / 2, 101, 1, '#8fe0c8', 'center');
+    if (blink()) text('ENTER PENTRU MENIU', W / 2, 111, 1, '#fff', 'center');
   }
-  if (state === 'win') {
-    panel(36, 100);
-    text('AI CÂȘTIGAT!', W / 2, 46, 3, '#ffd93d', 'center');
-    text('MIȚU MAGICIANUL A SALVAT REGATUL', W / 2, 72, 1, '#fff', 'center');
-    text('SCOR ' + score + '   MONEDE ' + coinCount, W / 2, 88, 1, '#fff', 'center');
-    text('RECORD ' + best, W / 2, 100, 1, '#ffd93d', 'center');
-    if (blink()) text('ENTER PENTRU MENIU', W / 2, 118, 1, '#fff', 'center');
-  }
+  if (state === 'win') drawWin();
 }
 
 // ================== BUCLĂ ==================
@@ -991,9 +1911,11 @@ function fit() {
   document.getElementById('pad').style.width = W * s + 'px';
 }
 addEventListener('resize', fit); fit();
-// pentru teste: ?nivel=4 sare direct la un nivel
+// pentru teste: ?nivel=4 sare direct la un nivel, ?jucatori=2 pornește cu porumbelul
 const lvParam = +(new URLSearchParams(location.search).get('nivel') || 0);
-if (lvParam >= 1 && lvParam <= LEVELS.length) { startGame(); levelIdx = lvParam - 1; loadLevel(levelIdx); }
+const twoParam = new URLSearchParams(location.search).get('jucatori') === '2';
+if (lvParam >= 1 && lvParam <= LEVELS.length) { startGame(twoParam); levelIdx = lvParam - 1; loadLevel(levelIdx); }
+else if (twoParam) menuSel = 1;
 requestAnimationFrame(loop);
 }
 </script>

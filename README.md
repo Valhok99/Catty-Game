@@ -2,7 +2,7 @@
 
 Un joc de platforme retro, în stil pixel art, făcut doar cu **HTML, CSS și JavaScript** — fără biblioteci, fără imagini externe. Personajele, fontul pixel și muzica chiptune sunt generate din cod.
 
-Mițu, o pisicuță magician cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și la final se luptă cu un dragon.
+Mițu, o pisicuță magician (singur sau împreună cu Gugu, un porumbel) cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și la final se luptă cu un dragon.
 
 ## Cum joc
 
@@ -11,12 +11,82 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 | Tastă | Acțiune |
 |---|---|
 | ← → sau A D | mers |
+| Shift (ținut apăsat) | fugă: aproape de 2 ori mai repede, cu pași lungi, aplecat în față, praf și linii de viteză |
 | Spațiu / ↑ / W | săritură (ține apăsat ca să sari mai sus) |
-| X / J | magie (stele) |
+| X / J | magie (stele). Ține apăsat ~1 secundă și dă drumul pentru **laser** |
 | P / Esc | pauză |
 | M | sunet pornit/oprit |
 
 Pe telefon apar butoane pe ecran.
+
+## Laserul lui Mițu ✨
+
+Ține apăsată tasta de magie (X, sau butonul ✦ pe telefon). Mițu închide ochii fericit și se leagănă, iar scânteile se adună în jurul lui. Când e gata, se aude un „ding”, îi strălucește pălăria și tremură de nerăbdare. Dă drumul tastei și jocul se oprește o clipă: în mijlocul ecranului apare un banner mov pe toată lățimea, „SUPER MIȚU! FURTUNA DE PETALE”, cu Mițu mare, o floare care crește și petale care zboară. Apoi Mițu trage o rază laser curcubeu și din bagheta lui suflă o furtună de petale de flori care lovesc doar inamicii (300 de puncte pe broască, sparg și focul dragonului). Mițu trage cu ochii strânși și gura deschisă. Raza laser:
+
+- merge până la primul zid,
+- arde toate broaștele din cale (200 de puncte fiecare) și mingile de foc ale dragonului,
+- îl lovește pe dragon de mai multe ori cât ține (cam de 5 ori mai tare decât o stea).
+
+Cât trage, Mițu stă pe loc (dar poate sări). La final face un mic salt și îi apare o floricică.
+
+O apăsare scurtă aruncă tot o stea obișnuită, ca înainte.
+
+## Doi jucători: Mițu + Gugu porumbelul 🐦
+
+Pe ecranul de start alege **2 JUCĂTORI** (cu ↑ ↓ și Enter, sau apasă direct tasta **2**). Jucați împreună, pe aceeași tastatură:
+
+| | 🐱 Mițu (jucătorul 1) | 🐦 Gugu (jucătorul 2) |
+|---|---|---|
+| mers | A D | ← → |
+| fugă | Shift stânga | Shift dreapta |
+| săritură | W / Spațiu | ↑ |
+| atac | X / F (stele magice; ține apăsat = laser) | ↓ / Enter (pene; ține apăsat = fulgere) |
+
+- Gugu poate bate din aripi de încă **2 ori în aer** și, dacă ține ↑ apăsat, **plutește** încet peste gropi și apă.
+- **Super Gugu – furtuna de fulgere:** ține ↓ (sau Enter) cam o secundă, până Gugu începe să scânteie și să tremure, apoi dă drumul. Jocul se oprește o clipă și în mijlocul ecranului apare un banner pe toată lățimea, cu Gugu mare care bate din aripi și textul „SUPER GUGU! FURTUNA DE FULGERE”. Apoi Gugu se ridică în aer și din cer cad fulgere pe până la 8 broaște din apropiere (300 de puncte fiecare). La dragon cad 3 fulgere, fiecare cu lovitură dublă. Fulgerele nu-l ating niciodată pe Mițu.
+- Penele lui Gugu zboară drept și repede (stelele lui Mițu caută singure ținta).
+- **Fiecare jucător are viețile lui** (3 la început, maxim 5), afișate separat sus în stânga. Inimile și viața bonus de la 30 de monede merg la cel care le ia. Monedele și scorul sunt comune.
+- Cine rămâne fără vieți iese din joc: se ridică spre cer ca o stafie, iar celălalt continuă singur. La nivelul următor revine cu o viață. GAME OVER e doar când ies amândoi.
+- Nu vă puteți îndepărta prea tare unul de altul: camera vă ține pe amândoi pe ecran. Cine cade reapare lângă prieten.
+- Nivelul se termină când unul dintre voi atinge steagul.
+
+Pentru testare: `index.html?nivel=4&jucatori=2`.
+
+## Dragonul de pe cer 🐉
+
+În nivelurile 1–3, dragonul trece din când în când pe cer, deasupra voastră. E doar decor: nu atacă și nu poate fi lovit.
+
+Dragonul e desenat din bucăți animate (în funcția `renderDragon`): bate din două aripi, își unduiește coada, își leagănă gâtul și capul, clipește și deschide falca înainte să scuipe foc (gura îi strălucește). Lupta adevărată cu el e tot în nivelul 4.
+
+## Puncte, accesorii și personaje 🎩
+
+Scorul fiecărui joc (când pierzi sau câștigi) se adaugă la **punctele strânse**, care rămân salvate în browser. Cu ele se deblochează accesorii.
+
+Pe ecranul de start alege **PERSONAJE ȘI ACCESORII** (sau apasă **3**). Acolo:
+
+- Mițu își schimbă accesoriul cu **A D**, iar Gugu cu **← →**. Unul blocat arată un lacăt și câte puncte mai trebuie.
+- **W S** schimbă personajul jucătorului 1 între Mițu și Broscoi.
+- **Enter** te întoarce la meniu.
+
+| Puncte | Mițu | Gugu |
+|---|---|---|
+| 500 | ochelari de soare | șapcă roșie |
+| 1500 | fundiță roz | papion albastru |
+| 3000 | eșarfă de iarnă | ochelari de aviator |
+| 6000 | coroană de aur | coroană de aur |
+
+**Broscoiul rău** e un personaj care se va cumpăra cu bani reali, dintr-un magazin care încă nu există. Până atunci rămâne blocat („în curând”). După ce îl ai, își deblochează accesoriile cu puncte: coif de viking (800), pălărie de pirat (2000), nufăr pe cap (4000), coroană de aur (8000). Broscoiul sare mai sus, atacă cu limba (X), iar atacul încărcat e **SUPER BROSCOI – Saltul cutremur**: sare foarte sus, cade ca un bolovan și învinge broaștele din jur. La final primește o muscă de aur.
+
+Pentru testare: în `index.html`, `const FROG_FOR_POINTS = false;` devine `true` și atunci broscoiul se poate cumpăra cu 1000 de puncte (tasta C).
+
+## Premiile de la final 🏆
+
+După ce dragonul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
+
+- **Mițu** primește un ghem de lână violet pe o pernuță aurie.
+- **Gugu** primește o cupă de aur cu o baghetă înăuntru.
+
+Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul dintre voi a ieșit (a rămas fără vieți) în ultimul nivel, apare doar premiul celui care a câștigat.
 
 ## Niveluri
 
