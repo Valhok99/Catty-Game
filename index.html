@@ -19,6 +19,33 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 .btn.a{background:#ff7aa2}.btn.m{background:#ffd93d;color:#4b2a9a}
 .btn.on{transform:translateY(4px);box-shadow:0 1px 0 #160f24}
 @media (pointer:coarse){#pad{display:flex}.hint{display:none}}
+/* butoane mici pe telefon: pauză și setări */
+#pad .mid{flex-direction:column;gap:10px}
+.sbtn{width:48px;height:48px;border-radius:12px;background:#2b1d4e;border:3px solid #160f24;color:#ffd93d;font:700 20px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:0}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
+/* panoul de setări pentru telefon (degete mari, butoane mari) */
+#setp{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(14,9,26,.78);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));touch-action:pan-y}
+#setp.on{display:flex}
+#setp .card{width:100%;max-width:460px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1e1530;border:4px solid #7b4bd6;border-radius:10px;box-shadow:0 0 0 4px #160f24,0 20px 50px rgba(0,0,0,.6);padding:14px 16px 16px;touch-action:pan-y}
+#setp h2{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;color:#ffd93d;font-size:22px;letter-spacing:2px}
+#setp .x{width:48px;height:48px;border-radius:10px;border:3px solid #160f24;background:#ff7aa2;color:#fff;font:700 22px ui-monospace,monospace;touch-action:manipulation}
+#setp .row{padding:10px 0;border-top:1px solid #3d3060}
+#setp .lab{display:flex;justify-content:space-between;font-size:16px;color:#f4e9ff;margin-bottom:8px}
+#setp .lab b{color:#ffd93d;font-weight:700}
+#setp .ctl{display:flex;align-items:center;gap:10px}
+#setp .st{flex:none;width:48px;height:48px;border-radius:10px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 24px ui-monospace,monospace;touch-action:manipulation;padding:0}
+#setp input[type=range]{flex:1;height:48px;accent-color:#ffd93d;touch-action:pan-x}
+#setp .seg{display:flex;gap:8px}
+#setp .seg button,#setp .tog,#setp .wide{flex:1;min-height:48px;border-radius:10px;border:3px solid #160f24;background:#3d3060;color:#c9b8e8;font:700 16px ui-monospace,monospace;touch-action:manipulation}
+#setp .seg button.on{background:#ffd93d;color:#2b1d2e}
+#setp .tog{width:100%}
+#setp .tog.on{background:#3fb59a;color:#fff}
+#setp .wide{width:100%;margin-top:6px}
+#setp .danger{background:#d94141;color:#fff}
+#setp .go{background:#ffd93d;color:#2b1d2e;font-size:18px}
+#setp .ask{display:none;gap:8px;margin-top:8px}
+#setp .ask.on{display:flex}
+#setp .note{font-size:13px;color:#8fe0c8;min-height:18px;margin-top:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -26,8 +53,32 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 <div id="wrap"><canvas id="game" width="320" height="176"></canvas></div>
 <p class="hint">Singur: <b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie (ține apăsat = laser) · <b>Shift</b> fugă · <b>P</b> pauză · <b>M</b> sunet<br>
 2 jucători: 🐱 Mițu <b>A D</b> mers · <b>W</b> săritură · <b>X</b> magie (ține = laser) · <b>Shift stânga</b> fugă &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> mers · <b>↑</b> săritură/zbor · <b>↓</b> pene (ține = fulgere) · <b>Shift dreapta</b> fugă</p>
+<div id="setp" role="dialog" aria-modal="true" aria-label="Setări">
+  <div class="card">
+    <h2><span>⚙ SETĂRI</span><button class="x" data-a="close" aria-label="Închide">✕</button></h2>
+    <div class="row"><div class="lab">Muzică <b id="v_muzica"></b></div>
+      <div class="ctl"><button class="st" data-k="muzica" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_muzica" min="0" max="10" step="1"><button class="st" data-k="muzica" data-d="1" aria-label="Mai tare">+</button></div></div>
+    <div class="row"><div class="lab">Efecte sonore <b id="v_efecte"></b></div>
+      <div class="ctl"><button class="st" data-k="efecte" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_efecte" min="0" max="10" step="1"><button class="st" data-k="efecte" data-d="1" aria-label="Mai tare">+</button></div></div>
+    <div class="row"><div class="lab">Luminozitate <b id="v_lumina"></b></div>
+      <div class="ctl"><button class="st" data-k="lumina" data-d="-1" aria-label="Mai întunecat">−</button><input type="range" id="r_lumina" min="60" max="140" step="10"><button class="st" data-k="lumina" data-d="1" aria-label="Mai luminos">+</button></div></div>
+    <div class="row"><div class="lab">Dificultate</div>
+      <div class="seg" id="seg_dif"><button data-v="0">UȘOR</button><button data-v="1">NORMAL</button><button data-v="2">GREU</button></div>
+      <div class="note" id="n_dif"></div></div>
+    <div class="row"><div class="lab">Tremurat și fulger</div><button class="tog" id="t_tremur"></button></div>
+    <div class="row" id="row_fs"><div class="lab">Ecran complet</div><button class="tog" id="t_ecran"></button></div>
+    <div class="row">
+      <button class="wide" data-a="def">Valori inițiale</button>
+      <button class="wide danger" data-a="reset">Șterge progresul</button>
+      <div class="ask" id="ask"><button class="wide danger" data-a="yes">DA, șterge</button><button class="wide" data-a="no">NU</button></div>
+      <div class="note" id="n_reset"></div>
+    </div>
+    <button class="wide go" data-a="close">Înapoi la joc</button>
+  </div>
+</div>
 <div id="pad">
   <div><button class="btn" data-k="left" aria-label="Stânga">◀</button><button class="btn" data-k="right" aria-label="Dreapta">▶</button></div>
+  <div class="mid"><button class="sbtn" id="b_pause" aria-label="Pauză">II</button><button class="sbtn" id="b_set" aria-label="Setări">⚙</button></div>
   <div><button class="btn m" data-k="magic" aria-label="Magie">✦</button><button class="btn a" data-k="jump" aria-label="Sari">A</button></div>
 </div>
 <script>
@@ -37,6 +88,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // c monedă  h inimă  g broască rea  D dragon  P start  F steag
 // decor: t copac  f floare  b tufiș  K castel
 // Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
+// O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde acadeaua
 // Asia: Q poartă torii  N panda  Z pagodă / turn de pază  Y leul chinezesc (boss final)
 // în Asia felinarul l devine lampion roșu, copacul t devine cireș sau bambus
 // pe nivelul Veneției, nufărul L devine gondolă
@@ -227,7 +279,7 @@ const THEMES = [
   { sky: ['#2a0f2e', '#4a1636', '#7a2a3a'], far: ['pagodas', '#5a2040'], near: ['temple', '#3a1030'], stars: 1, moon: 1, fireworks: 1, lantern: 1,
     ground: { dirt: ['#8a3a2a', '#6a2a20', '#a84a34'], top: ['#d9a441', '#ffd93d', '#a87a2a'] } },
 ];
-const SOLID = '#BC=L';
+const SOLID = '#BC=LO'; // O = cutie de lemn (se sparge)
 
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
@@ -704,7 +756,7 @@ const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
 let players = [], twoP = false, menuSel = 0;
 const TROLL_H = 58, LION_H = 44;
-let statue = null; // trolul învins rămâne o statuie de piatră
+let statue = null, lollies = []; // acadeaua din cutie // trolul învins rămâne o statuie de piatră
 let enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, camX = 0, shake = 0, timer = 0, banner = 0;
 let sky = { x: 400, y: 26, dir: -1, t: 0, wait: 120 }; // dragonul de pe cer (doar decor)
 let superT = 0, superP = null, strikes = [], flashT = 0, petals = [], petalGen = 0, petalP = null; // atacul încărcat al lui Gugu
@@ -743,7 +795,36 @@ function loadLevel(i) {
     if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D' || c === 'X' || c === 'Y') tiles[y][x] = '.';
   }
   prerender();
+  placeCrate();
   camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
+}
+// o singură cutie pe nivel, pusă la întâmplare pe pământ; în ea e acadeaua verde cu alb
+function placeCrate() {
+  lollies = [];
+  const px = players.length ? Math.floor(players[0].x / T) : 0, fx = flag ? Math.floor(flag.x / T) : LW;
+  const ok = [];
+  for (let y = 1; y < tiles.length - 1; y++) for (let x = 3; x < LW - 3; x++) {
+    if (tiles[y][x] !== '.' || tiles[y - 1][x] !== '.') continue;
+    if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
+    if (Math.abs(x - px) < 5 || Math.abs(x - fx) < 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
+    ok.push([x, y]);
+  }
+  if (!ok.length) return;
+  const [x, y] = ok[Math.floor(Math.random() * ok.length)];
+  tiles[y][x] = 'O';
+}
+function breakCrate(tx, ty) {
+  if (tileAt(tx, ty) !== 'O') return false;
+  tiles[ty][tx] = '.'; SFX.stomp(); tone(260, 0.1, 'square', 0.05, -120, 0.04);
+  puff(tx * T + 8, ty * T + 8, 14, ['#b07a4a', '#8a5a3a', '#e0b07a', '#5e3a22'], 2.2);
+  // la leul chinezesc (ultimul nivel) acadeaua e de aur
+  lollies.push({ x: tx * T + 4, y: ty * T + 2, vy: -3.2, t: 0, gold: levelIdx === LEVELS.length - 1 });
+  score += 100; floatText('100', tx * T + 8, ty * T);
+  return true;
+}
+function cratesIn(box) {
+  for (let ty = Math.floor(box.y / T); ty <= Math.floor((box.y + box.h) / T); ty++)
+    for (let tx = Math.floor(box.x / T); tx <= Math.floor((box.x + box.w) / T); tx++) breakCrate(tx, ty);
 }
 function newPlayer(x, y, kind, ctl, slot = 0) {
   const pig = kind === 'pigeon';
@@ -800,8 +881,9 @@ const STORM = ['#8fd3ff', '#ffffff', '#ffd93d', '#b388ff'];
 const FEATHERS = ['#d6dbe6', '#9aa3b8', '#3fb59a', '#ffffff'];
 function floatText(s, x, y) { floats.push({ s, x, y, life: 50 }); }
 
+const GOLD_T = 300; // 5 secunde de invincibilitate de la acadeaua de aur
 function hurt(p, fromX) {
-  if (p.inv > 0 || state !== 'play') return;
+  if (p.inv > 0 || p.gold > 0 || state !== 'play') return;
   lives[p.slot]--; shake = 10; SFX.hurt();
   if (p.kind === 'pigeon') puff(p.x + 5, p.y + 6, 8, FEATHERS, 1.4);
   if (lives[p.slot] <= 0) { knockOut(p); return; }
@@ -893,6 +975,7 @@ function updateLaser(p) {
   if (p.laser % 3 === 0) puff(endX, box.y + 5, 3, SPARK, 1.8);
   if (p.laser % 4 === 0) SFX.buzz();
   for (const e of enemies) if (e.alive && overlap(box, e)) killEnemy(e, 200);
+  cratesIn(box);
   for (let j = fireballs.length - 1; j >= 0; j--) {
     const f = fireballs[j];
     if (overlap(box, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(j, 1); score += 20; puff(f.x, f.y, 6, ['#ff6b1a', '#ffd93d'], 1.2); }
@@ -910,6 +993,7 @@ function quakeSlam(p) {
   const cx = p.x + 5, gy = p.y + p.h;
   for (let k = -1; k <= 1; k += 2) for (let i = 0; i < 18; i++) particles.push({ x: cx + k * i * 6, y: gy - 2, vx: k * (1 + Math.random()), vy: -1 - Math.random() * 2.5 * (1 - i / 18), life: 25 + Math.random() * 15, c: ['#c2794a', '#fff4e0', '#5ccf5c', '#a35f38'][i % 4] });
   for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - cx) < 200 && e.x > camX - 10 && e.x < camX + W + 10) { killEnemy(e, 300); e.vy = -3; }
+  cratesIn({ x: cx - 60, y: gy - 20, w: 120, h: 18 });
   fireballs.length = 0;
   if (dragon && !dragon.dead && Math.abs(dragon.x + 32 - cx) < 220) { hitDragon(2); hitDragon(2); }
 }
@@ -1012,10 +1096,15 @@ function updatePlayer(p) {
   const jp = c.JP();
   p.jumpBuf = jp ? 8 : p.jumpBuf - 1;
   p.coyote = p.onGround ? 6 : p.coyote - 1;
-  if (p.onGround) p.flaps = 2;
+  if (p.onGround) { p.flaps = p.candy ? 3 : 2; p.airJumps = 1; }
   if (p.jumpBuf > 0 && p.coyote > 0) {
     p.vy = pig ? -5.7 : p.kind === 'frog' ? -7.3 : JUMP; p.jumpBuf = 0; p.coyote = 0; pig ? SFX.flap() : SFX.jump();
     puff(p.x + 5, p.y + p.h, 4, ['#fff4e0', '#e8d8c8'], 0.8, 0.5);
+  } else if (!pig && p.candy && jp && !p.onGround && p.coyote <= 0 && p.airJumps > 0 && p.quake !== 2) {
+    // DUBLĂ SĂRITURĂ datorită acadelei
+    p.vy = p.kind === 'frog' ? -6.6 : JUMP * 0.95; p.airJumps--; p.jumpBuf = 0;
+    tone(660, 0.08, 'square', 0.05, 500); tone(990, 0.1, 'triangle', 0.05, 400, 0.05);
+    puff(p.x + 5, p.y + p.h, 8, ['#5ccf5c', '#ffffff', '#9af08a'], 1.2, 0.2);
   } else if (pig && jp && !p.onGround && p.coyote <= 0 && p.flaps > 0) {
     // porumbelul mai bate din aripi de 2 ori în aer
     p.vy = -4.3; p.flaps--; p.jumpBuf = 0; SFX.flap();
@@ -1046,11 +1135,13 @@ function updatePlayer(p) {
   const maxFall = pig && c.JH() ? 1.1 : MAXFALL;
   if (p.vy > maxFall) p.vy = Math.max(maxFall, p.vy - 0.6);
   const wasGround = p.onGround, fallV = p.vy;
-  if (moveX(p)) p.vx = 0;
+  const vx0 = p.vx;
+  if (moveX(p)) { if (p.running || Math.abs(vx0) > SPEED + 0.3) cratesIn({ x: p.x + (vx0 > 0 ? p.w + 1 : -2), y: p.y + 2, w: 1, h: p.h - 4 }); p.vx = 0; }
   const hit = moveY(p);
   if (hit) {
     const [tx, ty] = hit;
     if (tileAt(tx, ty) === 'B') { bumps[tx + ',' + ty] = 10; SFX.bump(); bumpEnemies(tx, ty); }
+    else breakCrate(tx, ty);
   }
   if (p.quake === 1 && !p.onGround) p.quake = 2;
   if (p.quake === 2) { if (p.vy > 0) p.vy = Math.min(p.vy + 0.5, 9); if (p.onGround) quakeSlam(p); }
@@ -1061,6 +1152,12 @@ function updatePlayer(p) {
   if (p.running && p.anim % 10 === 0) SFX.step();
   if (p.running && frame % 4 === 0) puff(p.x + 5 - p.face * 4, p.y + p.h, 2, ['#fff4e0', '#e8d8c8'], 0.5, 0.4);
   if (p.inv > 0) p.inv--;
+  if (p.gold > 0) {
+    p.gold--;
+    if (frame % 3 === 0) particles.push({ x: p.x + Math.random() * 10, y: p.y + p.h - Math.random() * 14, vx: (Math.random() - 0.5) * 0.6, vy: -0.8 - Math.random(), life: 20, c: ['#ffd93d', '#fff6b0', '#e8a317'][frame % 3] });
+    if (p.gold < 60 && p.gold % 15 === 0) tone(1320, 0.05, 'triangle', 0.04);
+    if (p.gold === 0) { SFX.poof(); puff(p.x + 5, p.y + 6, 10, ['#ffd93d', '#fff6b0'], 1.4); }
+  }
 
   // țepi
   const l = Math.floor(p.x / T), r = Math.floor((p.x + p.w - 0.01) / T), b = Math.floor((p.y + p.h - 0.01) / T);
@@ -1091,6 +1188,16 @@ function updatePlay() {
         coins.splice(i, 1); coinCount++; score += 10; SFX.coin();
         puff(c.x + 4, c.y + 4, 6, ['#ffd93d', '#fff', '#ffe98a'], 1.2);
         if (coinCount % 30 === 0 && lives[p.slot] < maxLives()) { lives[p.slot]++; SFX.heart(); floatText('+1 VIAȚĂ', c.x + 4, c.y - 6); }
+      }
+    }
+    for (let i = lollies.length - 1; i >= 0; i--) {
+      const l = lollies[i];
+      if (overlap(p, { x: l.x, y: l.y, w: 8, h: 12 })) {
+        lollies.splice(i, 1); p.candy = true; p.airJumps = 1; if (p.kind === 'pigeon') p.flaps = 3;
+        SFX.heart(); SFX.yay(); score += 500;
+        if (l.gold) { p.gold = GOLD_T; p.candyGold = true; SFX.superMitu(); floatText('INVINCIBIL 5 SECUNDE!', p.x + 5, p.y - 8); }
+        else floatText('DUBLĂ SĂRITURĂ!', p.x + 5, p.y - 8);
+        puff(l.x + 4, l.y + 4, 14, l.gold ? ['#ffd93d', '#fff6b0', '#e8a317', '#ffffff'] : ['#5ccf5c', '#ffffff', '#9af08a', '#ffd93d'], 1.8);
       }
     }
     for (let i = hearts.length - 1; i >= 0; i--) {
@@ -1130,7 +1237,7 @@ function updateBolts() {
     if (tgt !== null) b.vy = Math.max(-2.6, Math.min(2.6, b.vy + Math.sign(tgt - b.y) * 0.25));
     b.x += b.vx; b.y += b.vy;
     if (b.t % 2 === 0) particles.push({ x: b.x, y: b.y, vx: -b.vx * 0.1, vy: (Math.random() - 0.5) * 0.6, life: 14, c: (b.feather ? FEATHERS : SPARK)[b.t % 4] });
-    let gone = b.life <= 0 || (!b.boss && solid(Math.floor(b.x / T), Math.floor(b.y / T)));
+    let gone = b.life <= 0 || breakCrate(Math.floor(b.x / T), Math.floor(b.y / T)) || (!b.boss && solid(Math.floor(b.x / T), Math.floor(b.y / T)));
     const box = { x: b.x - 3, y: b.y - 3, w: 6, h: 6 };
     if (!gone) for (const e of enemies) if (e.alive && overlap(box, e)) { killEnemy(e); gone = true; break; }
     if (!gone) for (let j = fireballs.length - 1; j >= 0; j--) {
@@ -1356,7 +1463,18 @@ function updateLion(d, p) {
   }
 }
 
+function updateLollies() {
+  for (const l of lollies) {
+    l.t++;
+    if (l.vy !== null) {
+      l.vy = Math.min(l.vy + 0.25, 4); l.y += l.vy;
+      const ty = Math.floor((l.y + 12) / T), tx = Math.floor((l.x + 4) / T);
+      if (l.vy > 0 && solid(tx, ty)) { l.y = ty * T - 12; l.vy = null; }
+    }
+  }
+}
 function updateCommon() {
+  updateLollies();
   for (const k in bumps) if (--bumps[k] <= 0) delete bumps[k];
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.1; if (--q.life <= 0) particles.splice(i, 1);
@@ -1392,7 +1510,7 @@ function update() {
   if (state === 'title') {
     if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 4;
     if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 3) % 4;
-    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 3)) { setFrom = 'title'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 3)) openSettings('title');
     else if (TWO_KEY()) startGame(true);
     else if (ONE_KEY()) startGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
@@ -1415,7 +1533,7 @@ function update() {
     if (pressed.ArrowLeft) step('pigeon', -1); if (pressed.ArrowRight) step('pigeon', 1);
     if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
   }
-  else if (state === 'settings') updateSettings();
+  else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -1426,7 +1544,7 @@ function update() {
     else { updatePlay(); updateCommon(); }
   }
   else if (state === 'pause') {
-    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) { setFrom = 'pause'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) openSettings('pause');
     else if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play';
   }
   else if (state === 'dying') {
@@ -2097,6 +2215,26 @@ function drawLily(x, sx, sy) {
   ctx.fillStyle = '#4fa8e8'; ctx.fillRect(sx + 8, sy, 3, 2);
   if (x % 2) { ctx.fillStyle = '#ff7aa2'; ctx.fillRect(sx + 4, sy - 2, 4, 3); ctx.fillStyle = '#fff'; ctx.fillRect(sx + 5, sy - 3, 2, 1); ctx.fillStyle = '#ffd93d'; ctx.fillRect(sx + 5, sy - 1, 2, 1); }
 }
+function drawCrate(sx, sy) {
+  // cutie de lemn cu scânduri și cruce
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(sx, sy, T, T);
+  ctx.fillStyle = '#b07a4a'; ctx.fillRect(sx + 1, sy + 1, T - 2, T - 2);
+  ctx.fillStyle = '#8a5a3a'; ctx.fillRect(sx + 1, sy + 1, T - 2, 2); ctx.fillRect(sx + 1, sy + T - 3, T - 2, 2); ctx.fillRect(sx + 1, sy + 1, 2, T - 2); ctx.fillRect(sx + T - 3, sy + 1, 2, T - 2);
+  ctx.fillStyle = '#8a5a3a'; for (let i = 0; i < 10; i++) { ctx.fillRect(sx + 3 + i, sy + 3 + i, 2, 1); ctx.fillRect(sx + 11 - i, sy + 3 + i, 2, 1); }
+  ctx.fillStyle = '#e0b07a'; ctx.fillRect(sx + 3, sy + 3, 4, 1); ctx.fillRect(sx + 1, sy + 1, T - 2, 1);
+  ctx.fillStyle = '#5e3a22'; ctx.fillRect(sx + 2, sy + 2, 1, 1); ctx.fillRect(sx + T - 3, sy + 2, 1, 1); ctx.fillRect(sx + 2, sy + T - 3, 1, 1); ctx.fillRect(sx + T - 3, sy + T - 3, 1, 1);
+}
+function drawLolly(x, y, sc = 1, gold = false) {
+  // acadea în ambalaj verde cu alb (dungi), legată cu fundiță, pe bețișor alb
+  const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a * sc, y + b * sc, w * sc, h * sc); };
+  R(3, 7, 2, 6, '#2b1d2e'); R(3, 7, 1, 6, '#ffffff'); R(4, 7, 1, 6, '#d6dbe6');
+  R(1, -1, 6, 1, '#2b1d2e'); R(0, 0, 8, 6, '#2b1d2e'); R(1, 6, 6, 1, '#2b1d2e');
+  const A = gold ? '#e8a317' : '#3fb54a', B = gold ? '#ffd93d' : '#ffffff';
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((j === 0 || j === 5) && (i === 0 || i === 7)) continue; R(i, j, 1, 1, ((i + j) >> 1) % 2 ? B : A); }
+  R(1, 0, 2, 1, '#ffffff');
+  R(1, 7, 2, 2, A); R(5, 7, 2, 2, A); R(3, 7, 2, 1, B); R(0, 8, 1, 1, A); R(7, 8, 1, 1, A);
+  if (gold && frame % 40 < 20) R(6, 1, 1, 1, '#ffffff');
+}
 function drawStar(x, y, big) {
   ctx.fillStyle = '#ffd93d';
   ctx.fillRect(x - 1, y - 3, 2, 6); ctx.fillRect(x - 3, y - 1, 6, 2);
@@ -2408,6 +2546,7 @@ function drawWorld() {
     const t = tiles[y][x], sx = x * T - cx, sy = y * T;
     if (t === 'B') { const bt = bumps[x + ',' + y] || 0; drawBrick(sx, sy - Math.round(Math.sin(bt / 10 * Math.PI) * 4)); }
     else if (t === 'w') drawWater(x, y, sx, sy);
+    else if (t === 'O') drawCrate(sx, sy);
     else if (t === 'L') { drawWater(x, y, sx, sy); if (theme.gondola) drawGondola(x, y, sx, sy); else drawLily(x, sx, sy); }
   }
   if (flag) {
@@ -2431,6 +2570,7 @@ function drawWorld() {
     const s = Math.abs(Math.cos(frame * 0.08 + c.ph)), w = Math.max(2, Math.round(8 * s));
     ctx.drawImage(COIN, Math.round(sx + 4 - w / 2), Math.round(c.y + Math.sin(frame * 0.06 + c.ph) * 1.5), w, 8);
   }
+  for (const l of lollies) { const sx = Math.round(l.x - cx); if (sx > -12 && sx < W) { const by = l.vy === null ? Math.round(Math.sin(l.t * 0.08) * 2) : 0; if (l.t % 30 < 15) drawStar(sx + 10, Math.round(l.y) + by, false); drawLolly(sx, Math.round(l.y) + by, 1, l.gold); } }
   for (const h of hearts) { const sx = h.x - cx; if (sx > -10 && sx < W) ctx.drawImage(HEART, sx, h.y + Math.round(Math.sin(frame * 0.1) * 1.5)); }
   for (const e of enemies) {
     const sx = Math.round(e.x - cx); if (sx < -16 || sx > W + 4) continue;
@@ -2480,6 +2620,15 @@ function drawWorld() {
     else if (isCat && (p.charge > 12 || p.proud > 0) && p.onGround) img = CAT.charge;
     if (state === 'dying') img = S.jump;
     let sx = Math.round(p.x - cx - 1), sy = Math.round(p.y + p.h - img.height);
+    if (p.gold > 0 && (p.gold > 60 || Math.floor(p.gold / 5) % 2)) {
+      // aura aurie: două inele care pulsează și raze care se rotesc
+      const ax = sx + img.width / 2, ay = sy + img.height / 2, pr = Math.sin(frame * 0.25) * 1.5;
+      ctx.globalCompositeOperation = 'lighter';
+      pDisc(Math.round(ax), Math.round(ay), Math.round(img.height * 0.85 + pr), 'rgba(255,170,20,.38)');
+      pDisc(Math.round(ax), Math.round(ay), Math.round(img.height * 0.6 + pr), 'rgba(255,220,90,.4)');
+      ctx.globalCompositeOperation = 'source-over';
+      for (let k = 0; k < 8; k++) { const a = frame * 0.08 + k * Math.PI / 4, r = img.height * 0.75 + 3 + pr; ctx.fillStyle = k % 2 ? '#ffd93d' : '#fff6b0'; ctx.fillRect(Math.round(ax + Math.cos(a) * r) - 1, Math.round(ay + Math.sin(a) * r) - 1, 2, 2); }
+    }
     if (!pig && p.charge > 12 && state === 'play') {
       // se leagănă fericit cât se încarcă, apoi tremură de nerăbdare
       if (p.charge >= CHARGE_FULL) sx += frame % 4 < 2 ? -1 : 1;
@@ -2603,6 +2752,61 @@ function changeSet(row, d) {
   else if (row.k !== 'implicit' && typeof SET[row.k] !== 'boolean') SFX.coin();
 }
 function leaveSettings() { saveSet(); state = setFrom; if (setFrom === 'title') menuSel = 3; SFX.poof(); }
+// ---------- setările pe telefon: un panou mare, cu butoane pentru degete ----------
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches;
+const SP = document.getElementById('setp');
+let panelOn = false;
+function openSettings(from) {
+  setFrom = from; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic();
+  if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
+}
+function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
+function syncPanel() {
+  for (const k of ['muzica', 'efecte', 'lumina']) document.getElementById('r_' + k).value = SET[k];
+  document.getElementById('v_muzica').textContent = SET.muzica ? SET.muzica + ' / 10' : 'OPRITĂ';
+  document.getElementById('v_efecte').textContent = SET.efecte ? SET.efecte + ' / 10' : 'OPRITE';
+  document.getElementById('v_lumina').textContent = SET.lumina + '%';
+  document.querySelectorAll('#seg_dif button').forEach(b => b.classList.toggle('on', +b.dataset.v === SET.dificultate));
+  document.getElementById('n_dif').textContent = ['5 vieți, dușmanii sunt mai blânzi', '3 vieți, jocul obișnuit', '2 vieți, totul e mai rapid'][SET.dificultate] + (setFrom === 'pause' ? ' (viețile se schimbă la jocul următor)' : '');
+  const tr = document.getElementById('t_tremur'); tr.textContent = SET.tremur ? 'DA' : 'NU'; tr.classList.toggle('on', SET.tremur);
+  document.getElementById('row_fs').style.display = fsOK() ? '' : 'none';
+  const fs = document.getElementById('t_ecran'); fs.textContent = fsOn() ? 'DA' : 'NU'; fs.classList.toggle('on', fsOn());
+}
+function setVal(k, v) {
+  const row = SET_ROWS.find(r => r.k === k);
+  v = Math.max(row.min, Math.min(row.max, v));
+  if (v === SET[k]) return;
+  SET[k] = v; applySettings(); saveSet(); syncPanel();
+  if (k === 'muzica') { if (v) tone(midi([72, 76, 79][v % 3]), 0.15, 'square', 0.04, 0, 0, 'mus'); } else SFX.coin();
+}
+for (const k of ['muzica', 'efecte', 'lumina']) document.getElementById('r_' + k).addEventListener('input', e => { audioInit(); setVal(k, +e.target.value); });
+SP.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  audioInit();
+  const a = b.dataset.a, row = SET_ROWS.find(r => r.k === b.dataset.k);
+  if (b.dataset.d) setVal(b.dataset.k, SET[b.dataset.k] + (+b.dataset.d) * row.step);
+  else if (b.parentElement.id === 'seg_dif') { SET.dificultate = +b.dataset.v; saveSet(); syncPanel(); SFX.coin(); }
+  else if (b.id === 't_tremur') { SET.tremur = !SET.tremur; saveSet(); syncPanel(); SFX.jump(); }
+  else if (b.id === 't_ecran') { toggleFullscreen(); setTimeout(syncPanel, 300); }
+  else if (a === 'def') { Object.assign(SET, SET_DEF); applySettings(); saveSet(); syncPanel(); SFX.heart(); }
+  else if (a === 'reset') { document.getElementById('ask').classList.add('on'); document.getElementById('n_reset').textContent = 'Sigur? Se șterg punctele, recordul și accesoriile.'; SFX.bump(); }
+  else if (a === 'no') { document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; SFX.poof(); }
+  else if (a === 'yes') { resetProgress(); document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = 'Progres șters. O luăm de la început!'; }
+  else if (a === 'close') closePanel();
+});
+SP.addEventListener('pointerdown', e => e.stopPropagation());
+document.addEventListener('fullscreenchange', () => { if (panelOn) syncPanel(); fit(); });
+// butoanele mici de pe telefon: pauză și setări
+document.getElementById('b_pause').addEventListener('click', () => {
+  audioInit();
+  if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play';
+});
+document.getElementById('b_set').addEventListener('click', () => {
+  audioInit();
+  if (state === 'title') openSettings('title');
+  else if (state === 'play' || state === 'pause') { state = 'pause'; openSettings('pause'); }
+});
+['b_pause', 'b_set'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation()));
 function toggleFullscreen() {
   if (!fsOK()) { SFX.bump(); return; }
   const el = document.documentElement;
@@ -2726,6 +2930,8 @@ function drawHUD() {
     });
     ctx.drawImage(COIN, 6, 26); text('X' + coinCount, 17, 28);
   }
+  players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
+    if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
   text('NIVEL ' + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
   text('SCOR ' + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
@@ -2791,9 +2997,9 @@ function draw() {
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
   }
   if (state === 'pause') {
-    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text('P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
+    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text(IS_TOUCH ? 'ATINGE ECRANUL CA SĂ CONTINUI' : 'P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
     const g = gearBox(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
-    drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text('4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
+    drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text(IS_TOUCH ? 'SETĂRI' : '4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
   }
   if (state === 'clear') {
     panel(58, 42);

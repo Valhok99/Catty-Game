@@ -88,6 +88,17 @@ După ce leul e învins, ecranul de victorie arată premiile câștigătorilor, 
 
 Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul dintre voi a ieșit (a rămas fără vieți) în ultimul nivel, apare doar premiul celui care a câștigat.
 
+## Acadeaua și dubla săritură 🍭
+
+În fiecare nivel e ascunsă **o singură cutie de lemn**, pusă de fiecare dată în alt loc, la întâmplare. Sparge-o și găsești în ea o acadea în ambalaj verde cu alb. Cutia se sparge:
+- cu magia (stele, pene, laser, saltul-cutremur al broscoiului),
+- lovind-o cu capul de dedesubt,
+- sau fugind în ea (cu Shift).
+
+Cine mănâncă acadeaua poate face **dublă săritură** până la sfârșitul nivelului: mai apeși o dată pe săritură în aer. Gugu primește o bătaie de aripi în plus. Acadeaua apare și sus, lângă monede sau inimi, cât timp ai puterea ei.
+
+La **nivelul 12, cu leul chinezesc**, acadeaua e **de aur**: pe lângă dubla săritură îți dă **5 secunde de invincibilitate**. Cât ține, personajul strălucește într-o aură aurie, iar sus apare o bară aurie care se golește. În ultima secundă aura clipește.
+
 ## Setări ⚙️
 
 Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sau tasta **4**, sau coboară cu ↓ până la ea și Enter). Din **pauză** (P) intri tot cu **4** sau cu rotița.
@@ -101,7 +112,9 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Valori inițiale**: pune setările înapoi cum erau
 - **Șterge progresul**: după confirmare, șterge punctele, recordul și accesoriile deblocate (broscoiul cumpărat rămâne)
 
-↑ ↓ alegi, ← → schimbi, Esc înapoi. Pe telefon atingi săgețile. Setările rămân salvate în browser.
+↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
+
+**Pe telefon** se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
 
 ## Niveluri
 
@@ -161,6 +174,7 @@ Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
 | `Y` | leul chinezesc (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
+| `O` | cutie de lemn cu acadea (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
 | `Q` `N` `Z` | decor: poartă torii, panda, pagodă |
