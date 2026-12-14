@@ -36,6 +36,10 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // # pământ  C piatră  B cărămidă  = pod  w apă  L nufăr  ^ țepi
 // c monedă  h inimă  g broască rea  D dragon  P start  F steag
 // decor: t copac  f floare  b tufiș  K castel
+// Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
+// Asia: Q poartă torii  N panda  Z pagodă / turn de pază  Y leul chinezesc (boss final)
+// în Asia felinarul l devine lampion roșu, copacul t devine cireș sau bambus
+// pe nivelul Veneției, nufărul L devine gondolă
 const LEVELS = [
   { name: "PĂDUREA FERMECATĂ", map: [
     "....................................................................................",
@@ -89,6 +93,112 @@ const LEVELS = [
     "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
     "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
   ]},
+  { name: "PARISUL DE POVESTE", map: [
+    "........................................................................................................",
+    "........................................................................................................",
+    "........................................................ccc.............................................",
+    "........................................................BBB.............................................",
+    "........................................................................................................",
+    "...........cccc........c.......cccc.............c..h..............cccc..................................",
+    "...........BBBB.......c.c......BBBB............c.cBBB.............BBBB....ccc...........#...............",
+    ".......................................................................................##...............",
+    "..Pf.tcccl.bf..g.l.f.......l..t..f.g.f..l.gf.b......l.^^f.t.b.fg.l..gf.l.......t.fg.l.###.g.f.fF.E......",
+    "######################...######################...########################...###########################",
+    "######################...######################...########################...###########################",
+  ]},
+  { name: "VENEȚIA PE APĂ", map: [
+    "................................................................................................................",
+    "................................................................................................................",
+    "............................................ccc.................................................................",
+    "............................................BBB.................................................................",
+    "................................................................................................................",
+    ".................c......cccc......................................h...........cccc..............................",
+    "................ccc.....BBBB........c.c.c............cc...cc.....BBB..........BBBB........ccc....ccc....#.......",
+    ".......................................................................................................##.......",
+    "..Pf.l..fg.l............l.fg.f.l...........g.lf.g............^^.l..fg.l.g.........f.gl.............gfl###..F....",
+    "##############wwLLLww#############=======###########wLLLwwLLLw############=======#######wwLLLwLLLww#############",
+    "##############wwwwwww#############wwwwwww###########wwwwwwwwww############wwwwwww#######wwwwwwwwwww#############",
+  ]},
+  { name: "ALPII ÎNZĂPEZIȚI", map: [
+    "..............................................................................................................",
+    "..............................................................................................................",
+    "..................................................h...........................................................",
+    ".................................................BBB..........................................................",
+    "............................................cccc..............................................................",
+    "............c.........cccc..................BBBB....................cccc......................................",
+    "...........c.c........BBBB............ccc..................ccc......BBBB.......ccc......#.....................",
+    ".......................................................................................##.....................",
+    "..P...A......t.g.........t...g...t.^^.......g.......t..g........g.t...g..t..^^.......g###...g.tF...A..........",
+    "##################...#################...##################...#################...############################",
+    "##################...#################...##################...#################...############################",
+  ]},
+  { name: "FIORDUL TROLULUI", map: [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    ".........h.......c.c................",
+    "........CCC......CCC................",
+    "....................................",
+    ".R.P.cc...................X.......R.",
+    "####################################",
+    "####################################",
+  ]},
+
+  { name: "GRĂDINA CIREȘILOR", map: [
+    "..........................................................................................................",
+    "..........................................................................................................",
+    ".................................ccc......................................................................",
+    ".................................BBB......................................................................",
+    "..........................................................................................................",
+    ".............cccc........c..............................cccc..............................................",
+    ".............BBBB.......c.c..................c...c......BBBB..........ccc............c..c.................",
+    "...............................................h.................................................#........",
+    "..P.f.Q..l..t..fg...t.f......gl..t..f.g.t...........lgf.t..g.l^^t.fg........l.t.gf.........gt.fl##..F.Q...",
+    "########################...#################wwLwLww###################...###########wLwwLw################",
+    "########################...#################wwwwwww###################...###########wwwwww################",
+  ]},
+  { name: "PĂDUREA DE BAMBUS", map: [
+    "............................................................................................................",
+    "............................................................................................................",
+    ".....................................h......................................................................",
+    "....................................BBB.....................................................................",
+    ".................................cccc...................................cccc................................",
+    "........cccc.....................BBBB...............cccc................BBBB................................",
+    "........BBBB.......ccc...................ccc........BBBB.......ccc....................ccc..........#........",
+    "..................................................................................................##........",
+    "..P...t...N..t.g........g.t..^^g..t...g.......g.t..N...g.t..^^......g.t...g..^.t..N........g.t..g###...F....",
+    "###################...###################...###################...####################...###################",
+    "###################...###################...###################...####################...###################",
+  ]},
+  { name: "MARELE ZID", map: [
+    "..............................................................................................................",
+    "..............................................................................................................",
+    "............................................................ccc...............................................",
+    "............................................................CCC...............................................",
+    "..............................................................................................................",
+    "..........ccc.....................cccch....................................cccc...............................",
+    "..........CCC...ccc...................CC...............cccCCCC............................ccc........C........",
+    "....................................................................................................CC........",
+    "..P....Z....l.g......g.l..Z..g.l........g.^^l.g.Z...lg........g.l...Z.g.l.......^^g.Z...l.......gl.CCC...F....",
+    "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
+  ]},
+  { name: "TEMPLUL LEULUI", map: [
+    "........................................",
+    "........................................",
+    "..................cc....................",
+    "..................CC....................",
+    "..........h................c.c..........",
+    ".........CCC...............CCC..........",
+    "........................................",
+    "........................................",
+    ".Z..P.cc..l.........l.........Y......Z..",
+    "########################################",
+    "########################################",
+  ]},
+
 ];
 
 // ================== CONFIG ==================
@@ -99,6 +209,23 @@ const THEMES = [
   { sky: ['#8fe0e6', '#b5eeea', '#dcf8f0'], far: ['castle', '#a7c8d8'], near: ['hills', '#7ccf6a'], sun: 1, clouds: 1 },
   { sky: ['#ff9a8b', '#ffb88c', '#ffd9a0'], far: ['castle', '#c99ad6'], near: ['pines', '#7a4f8f'], sun: 1, clouds: 1 },
   { sky: ['#1b1540', '#2a2160', '#3d2f7a'], far: ['castle', '#4a3b8a'], near: ['hills', '#241c4e'], moon: 1, stars: 1, lit: 1 },
+  // Europa
+  { sky: ['#9fd4ff', '#c4e4ff', '#ffe1ec'], far: ['paris', '#b9a9d6'], near: ['roofs', '#7a6e9a'], sun: 1, clouds: 1,
+    ground: { dirt: ['#b9a48a', '#9a8670', '#d4c3a8'] } },
+  { sky: ['#ffa98a', '#ffc99a', '#ffe7b8'], far: ['domes', '#e0a58a'], near: ['venice', ['#e8907a', '#f2c879', '#d9776a', '#e6b8a2', '#c9a0c8']], sun: 1, gondola: 1,
+    ground: { dirt: ['#c98a6a', '#a86a50', '#e0a888'], top: ['#e6d6b8', '#fff4e0', '#bca98a'] } },
+  { sky: ['#a8d8ff', '#c8e8ff', '#eaf6ff'], far: ['alps', '#8e9cc8'], near: ['pines', '#4f7a8a'], sun: 1, clouds: 1, snow: 1, snowy: 1,
+    ground: { dirt: ['#8a8098', '#6a6280', '#a8a0b8'], top: ['#ffffff', '#ffffff', '#bcd4ec'] } },
+  { sky: ['#0f1a3a', '#1c2a5a', '#2e3f78'], far: ['fjord', '#2c3a66'], near: ['pines', '#16213f'], moon: 1, stars: 1, aurora: 1, snowy: 1,
+    ground: { dirt: ['#5a5470', '#433e58', '#78719a'], top: ['#e8f0ff', '#ffffff', '#9fb4d0'] } },
+  // Asia
+  { sky: ['#bfe3ff', '#ffd6e8', '#ffeef5'], far: ['fuji', '#8fa0d0'], near: ['blossoms', '#e889b0'], sun: 1, clouds: 1, petals: 1, sakura: 1, lantern: 1 },
+  { sky: ['#cfeedd', '#e2f6e6', '#f4fff0'], far: ['hills', '#9fd4a8'], near: ['bamboo', '#5aa05a'], sun: 1, clouds: 1, bamboo: 1, lantern: 1,
+    ground: { dirt: ['#8a6a4a', '#6e5238', '#a8865e'], top: ['#6fbf4a', '#a6e07a', '#4a9a38'] } },
+  { sky: ['#ffc89a', '#ffdcae', '#fff0d0'], far: ['hills', '#a8b88a'], near: ['wall', '#b0886a'], sun: 1, clouds: 1, lantern: 1,
+    ground: { top: ['#c9b08a', '#e6d2ae', '#a08a6a'] } },
+  { sky: ['#2a0f2e', '#4a1636', '#7a2a3a'], far: ['pagodas', '#5a2040'], near: ['temple', '#3a1030'], stars: 1, moon: 1, fireworks: 1, lantern: 1,
+    ground: { dirt: ['#8a3a2a', '#6a2a20', '#a84a34'], top: ['#d9a441', '#ffd93d', '#a87a2a'] } },
 ];
 const SOLID = '#BC=L';
 
@@ -413,7 +540,7 @@ const FONT = {
   V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
   0:[7,5,5,5,7],1:[2,6,2,2,7],2:[6,1,2,4,7],3:[6,1,2,1,6],4:[5,5,7,1,1],5:[7,4,6,1,6],6:[3,4,6,5,2],
   7:[7,1,2,2,2],8:[2,5,2,5,2],9:[2,5,3,1,6],'!':[2,2,2,0,2],'.':[0,0,0,0,2],':':[0,2,0,2,0],
-  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],',':[0,0,0,2,4],
+  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],'%':[5,1,2,4,5],',':[0,0,0,2,4],
 };
 const DIAC = { 'Ă':['A','breve'], 'Â':['A','hat'], 'Î':['I','hat'], 'Ș':['S','dot'], 'Ş':['S','dot'], 'Ț':['T','dot'], 'Ţ':['T','dot'] };
 const MARKS = { breve:[[0,-2],[1,-1],[2,-2]], hat:[[0,-1],[1,-2],[2,-1]], dot:[[1,6]] };
@@ -437,17 +564,37 @@ function text(s, x, y, sc = 1, col = '#fff', align = 'left', shadow = '#2b1d2e')
 
 // ================== SUNET (chiptune) ==================
 let AC = null, muted = false;
+// ================== SETĂRI (salvate în localStorage 'mitu_setari') ==================
+const SET_DEF = { muzica: 8, efecte: 8, lumina: 100, dificultate: 1, tremur: true, comenzi: true };
+// dificultatea: vieți la start, câte vieți poți avea, cât stai invincibil după o lovitură, cât de des sar broaștele, cât de des scuipă dragonul
+const DIFF = [
+  { name: 'UȘOR',   lives: 5, max: 7, inv: 130, frogWait: 110, frogRnd: 60, frogSp: 0.8, fire: 1.4 },
+  { name: 'NORMAL', lives: 3, max: 5, inv: 90,  frogWait: 70,  frogRnd: 50, frogSp: 1.1, fire: 1 },
+  { name: 'GREU',   lives: 2, max: 4, inv: 70,  frogWait: 45,  frogRnd: 40, frogSp: 1.4, fire: 0.75 },
+];
+const dif = () => DIFF[SET.dificultate] || DIFF[1];
+const SET = { ...SET_DEF };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('mitu_setari') || '{}')); } catch (e) {}
+function saveSet() { try { localStorage.setItem('mitu_setari', JSON.stringify(SET)); } catch (e) {} }
+const volGain = v => Math.pow(v / 10, 1.6) * 1.25; // 8 ≈ volumul de dinainte
+let BUS = null;
+function applySettings() {
+  cv.style.filter = SET.lumina === 100 ? '' : 'brightness(' + SET.lumina / 100 + ')';
+  const h = document.querySelector('.hint'); if (h) h.style.visibility = SET.comenzi ? '' : 'hidden';
+  if (BUS) { BUS.mus.gain.value = volGain(SET.muzica); BUS.sfx.gain.value = volGain(SET.efecte); }
+}
 function audioInit() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && !BUS) { BUS = { mus: AC.createGain(), sfx: AC.createGain() }; BUS.mus.connect(AC.destination); BUS.sfx.connect(AC.destination); applySettings(); }
   if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
 }
-function tone(f, d, type = 'square', vol = 0.06, slide = 0, delay = 0) {
-  if (!AC || muted) return;
+function tone(f, d, type = 'square', vol = 0.06, slide = 0, delay = 0, bus = 'sfx') {
+  if (!AC || muted || !BUS || (bus === 'mus' ? SET.muzica : SET.efecte) <= 0) return;
   const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.03);
+  o.connect(g).connect(BUS[bus]); o.start(t); o.stop(t + d + 0.03);
 }
 const seq = (notes, step, type = 'square', vol = 0.06, len = 0.15) => notes.forEach((f, i) => tone(f, len, type, vol, 0, i * step));
 const SFX = {
@@ -496,15 +643,15 @@ function music(song) {
   if (musNext < AC.currentTime) musNext = AC.currentTime + 0.05;
   while (musNext < AC.currentTime + 0.12) {
     const d = musNext - AC.currentTime, n = song.mel[musStep % 32];
-    if (n) tone(midi(n), stepDur * 0.9, 'square', 0.018, 0, d);
-    if (musStep % 4 === 0) tone(midi(song.bass[(musStep / 4) % 8]), stepDur * 3.5, 'triangle', 0.05, 0, d);
+    if (n) tone(midi(n), stepDur * 0.9, 'square', 0.018, 0, d, 'mus');
+    if (musStep % 4 === 0) tone(midi(song.bass[(musStep / 4) % 8]), stepDur * 3.5, 'triangle', 0.05, 0, d, 'mus');
     musStep++; musNext += stepDur;
   }
 }
 
 // ================== INPUT ==================
 const keys = {}, pressed = {}, touch = { left: false, right: false, jump: false, magic: false };
-const GAME_KEYS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyZ','KeyX','KeyJ','KeyK','KeyF','Enter','ShiftLeft','ShiftRight','KeyP','Escape','KeyM','Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','KeyS','KeyC'];
+const GAME_KEYS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyZ','KeyX','KeyJ','KeyK','KeyF','Enter','ShiftLeft','ShiftRight','KeyP','Escape','KeyM','Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','Digit4','Numpad4','KeyS','KeyC'];
 addEventListener('keydown', e => {
   if (GAME_KEYS.includes(e.code)) e.preventDefault();
   if (!keys[e.code]) pressed[e.code] = true;
@@ -519,7 +666,15 @@ document.querySelectorAll('#pad .btn').forEach(b => {
   b.addEventListener('pointerdown', on);
   ['pointerup','pointerleave','pointercancel'].forEach(t => b.addEventListener(t, off));
 });
-cv.addEventListener('pointerdown', () => { audioInit(); pressed.Touch = true; });
+let ptr = null; // ultima atingere/clic pe ecran, în pixeli de joc
+cv.addEventListener('pointerdown', e => {
+  audioInit();
+  const r = cv.getBoundingClientRect();
+  ptr = { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  if ((state === 'title' || state === 'pause') && inGear(ptr)) pressed.Gear = true;
+  else if (state === 'settings') pressed.SetTap = true;
+  else pressed.Touch = true;
+});
 const L = () => keys.ArrowLeft || keys.KeyA || touch.left;
 const R = () => keys.ArrowRight || keys.KeyD || touch.right;
 const JH = () => keys.Space || keys.ArrowUp || keys.KeyW || keys.KeyZ || touch.jump;
@@ -548,6 +703,8 @@ const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
 // ================== STARE JOC ==================
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
 let players = [], twoP = false, menuSel = 0;
+const TROLL_H = 58, LION_H = 44;
+let statue = null; // trolul învins rămâne o statuie de piatră
 let enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, camX = 0, shake = 0, timer = 0, banner = 0;
 let sky = { x: 400, y: 26, dir: -1, t: 0, wait: 120 }; // dragonul de pe cer (doar decor)
 let superT = 0, superP = null, strikes = [], flashT = 0, petals = [], petalGen = 0, petalP = null; // atacul încărcat al lui Gugu
@@ -556,7 +713,7 @@ let score = 0, lives = [3, 3], coinCount = 0, best = 0; // vieți separate: [Mi�
 let ghosts = [], winners = ['cat'];
 const floats = [];
 try { best = +localStorage.getItem('mitu_record') || 0; } catch (e) {}
-const maxLives = () => 5;
+const maxLives = () => dif().max;
 const totalLives = () => twoP ? lives[0] + lives[1] : lives[0];
 const MAXSPAN = W - 44;
 const CHARGE_FULL = 55; // cadre de ținut apăsat pentru laser (~1 secundă)
@@ -566,7 +723,7 @@ function loadLevel(i) {
   const lv = LEVELS[i];
   tiles = lv.map.map(r => r.split(''));
   LW = tiles[0].length; theme = THEMES[i % THEMES.length];
-  enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; flag = null; floats.length = 0;
+  enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; statue = null; flag = null; floats.length = 0;
   for (let y = 0; y < tiles.length; y++) for (let x = 0; x < LW; x++) {
     const c = tiles[y][x];
     if (c === 'P') {
@@ -581,7 +738,9 @@ function loadLevel(i) {
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
     else if (c === 'F') flag = { x: x * T + 7, y: y * T };
     else if (c === 'D') dragon = { x: x * T, y: y * T, baseY: y * T, w: 64, h: 46, hp: 24, max: 24, t: 0, flash: 0, cd: 150, dir: -1, face: -1, active: false, dead: false, deathT: 0 };
-    if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D') tiles[y][x] = '.';
+    else if (c === 'X') dragon = { kind: 'troll', x: x * T - 24, y: (y + 1) * T - TROLL_H, baseY: (y + 1) * T - TROLL_H, w: 64, h: TROLL_H, hp: 32, max: 32, shield: 14, shieldMax: 14, t: 0, flash: 0, cd: 120, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, throwT: 0, stone: 0 };
+    else if (c === 'Y') dragon = { kind: 'lion', x: x * T - 24, y: (y + 1) * T - LION_H, baseY: (y + 1) * T - LION_H, w: 64, h: LION_H, hp: 48, max: 48, t: 0, flash: 0, cd: 90, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, modeT: 0, tame: 0 };
+    if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D' || c === 'X' || c === 'Y') tiles[y][x] = '.';
   }
   prerender();
   camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
@@ -646,7 +805,7 @@ function hurt(p, fromX) {
   lives[p.slot]--; shake = 10; SFX.hurt();
   if (p.kind === 'pigeon') puff(p.x + 5, p.y + 6, 8, FEATHERS, 1.4);
   if (lives[p.slot] <= 0) { knockOut(p); return; }
-  p.inv = 90; p.vy = -3.5;
+  p.inv = dif().inv; p.vy = -3.5;
   p.vx = p.x + p.w / 2 < fromX ? -SPEED : SPEED;
 }
 function die() { state = 'dying'; timer = 110; for (const p of players) { p.vy = -5.5; p.vx = 0; } }
@@ -662,7 +821,7 @@ function fallReset(p, water) {
   if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
   lives[p.slot]--; shake = 8; if (!water) SFX.hurt();
   if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
-  p.x = p.safeX; p.y = p.safeY - 2; p.vx = p.vy = 0; p.inv = 90; p.jumpBuf = 0;
+  p.x = p.safeX; p.y = p.safeY - 2; p.vx = p.vy = 0; p.inv = dif().inv; p.jumpBuf = 0;
   // în doi: dacă locul sigur e prea departe, reapare lângă prieten
   const o = other(p);
   if (o && Math.abs(p.x - o.x) > MAXSPAN - 10) { p.x = o.safeX; p.y = o.safeY - 2; puff(p.x + 5, p.y + 6, 10, SPARK, 1.4); return; }
@@ -678,6 +837,14 @@ function killEnemy(e, pts = 100) {
 }
 function hitDragon(dmg) {
   const d = dragon; if (!d || d.dead) return;
+  if (d.shield > 0) {
+    // scutul trolului ține loviturile până se sparge
+    d.shield -= dmg; d.flash = 6; tone(1800, 0.06, 'square', 0.04, -900); score += 20;
+    puff(d.x + (d.face < 0 ? 6 : 58), d.y + 34, 6, ['#a0623a', '#8a5a3a', '#c4bcd6'], 1.8);
+    if (d.shield <= 0) { d.shield = 0; SFX.boom(); shake = Math.max(shake, 16); score += 1000; floatText('SCUTUL S-A SPART!', d.x + 32, d.y - 6); puff(d.x + (d.face < 0 ? 6 : 58), d.y + 34, 24, ['#a0623a', '#8a5a3a', '#6a6482', '#c4bcd6'], 3); }
+    return;
+  }
+  if (d.kind === 'lion' && d.mode === 'charge' && d.modeT > 0) dmg = Math.max(1, dmg >> 1); // în fugă e greu de lovit
   d.hp -= dmg; d.flash = 10; SFX.dhit(); score += 50;
   puff(d.x + 32, d.y + 20, 8, SPARK, 2);
   if (d.hp <= 0) {
@@ -988,7 +1155,7 @@ function updateFrogs() {
         const safe = d => { const lx = Math.floor((e.x + 6 + d * 30) / T), gy = Math.floor((e.y + e.h + 2) / T); return solid(lx, gy) && tileAt(lx, gy - 1) !== '^'; };
         if (!safe(dir)) dir = -dir;
         const ok = safe(dir);
-        e.dir = dir; e.vy = -4.2; e.vx = ok ? dir * 1.1 : 0; e.t = 70 + Math.floor(Math.random() * 50);
+        e.dir = dir; e.vy = -4.2; e.vx = ok ? dir * dif().frogSp : 0; e.t = dif().frogWait + Math.floor(Math.random() * dif().frogRnd);
         if (Math.abs(e.x - p.x) < 200) SFX.ribbit();
       }
     }
@@ -1011,9 +1178,27 @@ function bumpEnemies(tx, ty) {
   for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - (tx * T + 8)) < 14 && Math.abs(e.y + e.h - ty * T) < 3) killEnemy(e);
 }
 
-const dragonBox = () => ({ x: dragon.face < 0 ? dragon.x - 4 : dragon.x + 12, y: dragon.y + 4, w: 56, h: 38 });
+const dragonBox = () => dragon.kind === 'troll' ? { x: dragon.x + 12, y: dragon.y + 6, w: 40, h: TROLL_H - 8 }
+  : dragon.kind === 'lion' ? { x: dragon.x + 6, y: dragon.y + 6, w: 52, h: LION_H - 8 }
+  : { x: dragon.face < 0 ? dragon.x - 4 : dragon.x + 12, y: dragon.y + 4, w: 56, h: 38 };
 function updateDragon() {
   const d = dragon; if (!d) return;
+  if (d.dead && d.kind === 'lion') {
+    // leul se îmblânzește: se așază și dansează fericit
+    d.t++; d.flash = 0; d.tame = Math.min(1, d.tame + 1 / 40); d.y = Math.min(d.baseY, d.y + 3);
+    if (d.deathT % 4 === 0) puff(d.x + 8 + Math.random() * 48, d.y + Math.random() * 30, 5, ['#ffd93d', '#ff4d4d', '#ffffff', '#ff7aa2'], 1.8);
+    if (d.deathT % 30 === 0) SFX.yay();
+    if (--d.deathT <= 0) { statue = { kind: 'lion', x: d.x, y: d.baseY, face: d.face }; dragon = null; state = 'clear'; timer = 220; SFX.clear(); score += totalLives() * 100; }
+    return;
+  }
+  if (d.dead && d.kind === 'troll') {
+    // trolul se face piatră când îl învingi (ca în poveștile din Norvegia)
+    d.t++; d.flash = 0; d.stone = Math.min(1, d.stone + 1 / 60);
+    if (d.deathT % 5 === 0) puff(d.x + 12 + Math.random() * 40, d.y + Math.random() * TROLL_H, 6, ['#8f8aa6', '#c4bcd6', '#5e5878', '#ffffff'], 1.6);
+    if (d.deathT === 60) SFX.thunder();
+    if (--d.deathT <= 0) { statue = { x: d.x, y: d.y, face: d.face }; dragon = null; state = 'clear'; timer = 220; SFX.clear(); score += totalLives() * 100; }
+    return;
+  }
   if (d.dead) {
     d.t++; d.y += 0.4; d.flash = d.deathT % 8 < 4 ? 4 : 0;
     if (d.deathT % 6 === 0) puff(d.x + Math.random() * 64, d.y + Math.random() * 46, 8, ['#ff6b1a', '#ffd93d', '#ffffff', '#d94141'], 2.2);
@@ -1022,6 +1207,9 @@ function updateDragon() {
   }
   const p = nearestPlayer(d.x + 32);
   if (!d.active) { if (Math.abs(d.x - p.x) < 250) { d.active = true; SFX.roar(); shake = 12; } else return; }
+  if (d.kind === 'troll') updateTroll(d, p);
+  else if (d.kind === 'lion') updateLion(d, p);
+  else {
   d.t++;
   if (d.flash > 0) d.flash--;
   if (d.fireT > 0) d.fireT--;
@@ -1040,7 +1228,8 @@ function updateDragon() {
       const aa = a + (i - (n - 1) / 2) * 0.28, sp = angry ? 2.4 : 2.1;
       fireballs.push({ x: mx, y: my, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: 240 });
     }
-    d.cd = angry ? 85 : 125; d.fireT = 16; SFX.fire();
+    d.cd = Math.round((angry ? 85 : 125) * dif().fire); d.fireT = 16; SFX.fire();
+  }
   }
   const box = dragonBox();
   for (const q of [...players]) {
@@ -1054,10 +1243,116 @@ function updateDragon() {
   for (let i = fireballs.length - 1; i >= 0; i--) {
     const f = fireballs[i];
     f.x += f.vx; f.y += f.vy; f.life--;
-    if (frame % 2 === 0) particles.push({ x: f.x, y: f.y, vx: 0, vy: -0.3, life: 12, c: frame % 4 ? '#ff6b1a' : '#ffd93d' });
-    if (f.life <= 0 || solid(Math.floor(f.x / T), Math.floor(f.y / T))) { fireballs.splice(i, 1); puff(f.x, f.y, 5, ['#ff6b1a', '#ffd93d'], 1); continue; }
-    for (const q of [...players]) if (!q.out && overlap(q, { x: f.x - 3, y: f.y - 3, w: 6, h: 6 })) { fireballs.splice(i, 1); hurt(q, f.x); break; }
+    if (f.rock) f.vy += 0.18;
+    if (f.grav) f.vy += f.grav;
+    const fx = f.rock || f.wave ? ['#8f8aa6', '#c4bcd6', '#5e5878'] : f.cracker || f.spark ? ['#ff4d4d', '#ffd93d', '#ffffff'] : ['#ff6b1a', '#ffd93d'];
+    if (f.wave) { if (frame % 3 === 0) particles.push({ x: f.x + (Math.random() - 0.5) * 6, y: f.y, vx: -f.vx * 0.2, vy: -1, life: 14, c: fx[frame % 3] }); }
+    else if (f.cracker) { if (frame % 2 === 0) particles.push({ x: f.x, y: f.y - 3, vx: (Math.random() - 0.5) * 0.6, vy: -0.5, life: 8, c: frame % 4 ? '#ffd93d' : '#ffffff' }); }
+    else if (f.spark) { if (frame % 3 === 0) particles.push({ x: f.x, y: f.y, vx: 0, vy: 0, life: 6, c: '#ffd93d' }); }
+    else if (!f.rock && frame % 2 === 0) particles.push({ x: f.x, y: f.y, vx: 0, vy: -0.3, life: 12, c: frame % 4 ? '#ff6b1a' : '#ffd93d' });
+    const hitWall = f.wave ? f.x < 4 || f.x > LW * T - 4 || solid(Math.floor((f.x + Math.sign(f.vx) * 4) / T), Math.floor((f.y - 4) / T)) : solid(Math.floor(f.x / T), Math.floor(f.y / T));
+    if (f.cracker && (f.life <= 0 || hitWall)) {
+      // petarda: bum! și 5 scântei în toate părțile
+      fireballs.splice(i, 1); SFX.zap(); tone(160, 0.12, 'square', 0.06, -80); puff(f.x, f.y - 4, 10, fx, 1.8);
+      for (let k = 0; k < 5; k++) { const a = -Math.PI * (0.1 + k * 0.2); fireballs.push({ x: f.x, y: f.y - 6, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, grav: 0.08, life: 70, spark: true }); }
+      continue;
+    }
+    if (f.life <= 0 || hitWall) { fireballs.splice(i, 1); puff(f.x, f.y - (f.wave ? 3 : 0), f.rock ? 9 : 5, fx, f.rock ? 1.6 : 1); if (f.rock) SFX.bump(); continue; }
+    const fb = f.wave ? { x: f.x - 4, y: f.y - 7, w: 8, h: 7 } : { x: f.x - 3, y: f.y - 3, w: 6, h: 6 };
+    for (const q of [...players]) if (!q.out && overlap(q, fb)) { fireballs.splice(i, 1); hurt(q, f.x); break; }
     if (state !== 'play') return;
+  }
+}
+
+// ================== TROLUL (boss final) ==================
+// merge spre tine, aruncă bolovani în arc și sare: când aterizează, pornesc pe jos două valuri de pietre (sari peste ele!)
+function updateTroll(d, p) {
+  const angry = d.hp <= d.max / 2, minX = T, maxX = LW * T - 64 - T;
+  d.t++;
+  if (d.flash > 0) d.flash--;
+  if (d.mode === 'jump') {
+    d.vy += 0.32; d.y += d.vy; d.x = Math.max(minX, Math.min(maxX, d.x + d.vx));
+    if (d.y >= d.baseY) {
+      d.y = d.baseY; d.mode = 'walk'; d.vx = 0; shake = Math.max(shake, 14); SFX.boom();
+      const gy = d.baseY + TROLL_H, sp = angry ? 2.3 : 1.8;
+      for (const dir of [-1, 1]) fireballs.push({ x: d.x + 32 + dir * 22, y: gy, vx: dir * sp, vy: 0, life: 200, wave: true });
+      puff(d.x + 32, gy - 2, 16, ['#8f8aa6', '#c4bcd6', '#ffffff'], 2.2);
+    }
+  } else if (d.mode === 'throw') {
+    if (--d.throwT === 12) {
+      // bolovanul zboară în arc și cade lângă jucător
+      const tp = players.filter(q => !q.out)[d.act % Math.max(1, players.filter(q => !q.out).length)] || p;
+      const hx = d.x + 32 - d.face * 8, hy = d.y - 8, g = 0.18, vy0 = -4.6;
+      const dy = tp.y + 6 - hy, tt = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * g * Math.max(0, dy))) / g;
+      const vx = Math.max(-4, Math.min(4, (tp.x + 5 - hx) / tt)), n = angry ? 3 : 1;
+      for (let i = 0; i < n; i++) fireballs.push({ x: hx, y: hy, vx: vx * (n > 1 ? 0.7 + i * 0.3 : 1), vy: vy0 - (n > 1 ? i * 0.3 : 0), life: 300, rock: true });
+      SFX.stomp();
+    }
+    if (d.throwT <= 0) d.mode = 'walk';
+  } else {
+    d.face = p.x + 5 < d.x + 32 ? -1 : 1;
+    const dist = p.x + 5 - (d.x + 32);
+    if (Math.abs(dist) > 26) { d.x = Math.max(minX, Math.min(maxX, d.x + Math.sign(dist) * (angry ? 0.75 : 0.5))); d.walk++; if (d.walk % 24 === 0) SFX.step(); }
+    if (--d.cd <= 0) {
+      if (d.act++ % 2 === 0) { d.mode = 'throw'; d.throwT = 34; SFX.roar(); }
+      else { d.mode = 'jump'; d.vy = angry ? -7 : -6.3; d.vx = Math.max(-1.8, Math.min(1.8, dist / 50)); SFX.jump(); }
+      d.cd = Math.round((angry ? 95 : 140) * dif().fire);
+    }
+  }
+}
+
+// ================== LEUL CHINEZESC (boss final, greu) ==================
+// pândește, apoi: se năpustește în fugă (sari peste el!), sare peste tine, aruncă petarde care explodează în scântei,
+// iar când e furios rage și scuipă un cerc de flăcări. După fugă se lovește de perete și amețește puțin: atunci e momentul să-l lovești!
+function updateLion(d, p) {
+  const angry = d.hp <= d.max / 2, minX = T, maxX = LW * T - 64 - T, F = dif().fire;
+  d.t++;
+  if (d.flash > 0) d.flash--;
+  const groundY = d.baseY;
+  if (d.mode === 'crouch') {
+    // se pregătește de fugă: tremură și îi strălucesc ochii
+    if (--d.modeT <= 0) { d.mode = 'charge'; d.modeT = 1; d.vx = d.face * (angry ? 5.2 : 4.3); SFX.roar(); }
+  } else if (d.mode === 'charge') {
+    d.x += d.vx; d.walk += 3;
+    if (frame % 3 === 0) puff(d.x + 32 - d.face * 26, groundY + LION_H - 2, 2, ['#c9b08a', '#ffffff'], 1);
+    if (d.x <= minX || d.x >= maxX) {
+      d.x = Math.max(minX, Math.min(maxX, d.x)); d.mode = 'dizzy'; d.modeT = angry ? 50 : 70; d.vx = 0; shake = Math.max(shake, 12); SFX.boom();
+      puff(d.x + (d.face < 0 ? 4 : 60), groundY + 20, 14, ['#ffd93d', '#ffffff'], 2);
+    }
+  } else if (d.mode === 'dizzy') {
+    if (--d.modeT <= 0) { d.mode = 'walk'; d.cd = Math.round(30 * F); }
+  } else if (d.mode === 'pounce') {
+    d.vy += 0.35; d.y += d.vy; d.x = Math.max(minX, Math.min(maxX, d.x + d.vx));
+    if (d.y >= groundY) {
+      d.y = groundY; d.mode = 'walk'; d.vx = 0; shake = Math.max(shake, 10); SFX.stomp();
+      for (const dir of [-1, 1]) fireballs.push({ x: d.x + 32 + dir * 20, y: groundY + LION_H, vx: dir * (angry ? 2.4 : 2), vy: 0, life: 90, wave: true });
+      d.cd = Math.round((angry ? 30 : 50) * F);
+    }
+  } else if (d.mode === 'throw') {
+    if (--d.modeT === 14) {
+      const n = angry ? 5 : 3, hx = d.x + 32 + d.face * 22, hy = d.y + 4;
+      for (let k = 0; k < n; k++) fireballs.push({ x: hx, y: hy, vx: d.face * (1 + k * 0.75), vy: -4.8 - (k % 2) * 0.8, grav: 0.2, life: 260, cracker: true });
+      SFX.fire();
+    }
+    if (d.modeT <= 0) { d.mode = 'walk'; d.cd = Math.round((angry ? 40 : 60) * F); }
+  } else if (d.mode === 'roar') {
+    if (--d.modeT === 20) {
+      shake = Math.max(shake, 10); SFX.roar(); flashT = 3;
+      for (let k = 0; k < 10; k++) { const a = Math.PI + k * Math.PI / 9; fireballs.push({ x: d.x + 32 + d.face * 20, y: d.y + 12, vx: Math.cos(a) * 1.9, vy: Math.sin(a) * 1.9, life: 200 }); }
+    }
+    if (d.modeT <= 0) { d.mode = 'walk'; d.cd = Math.round(45 * F); }
+  } else {
+    d.face = p.x + 5 < d.x + 32 ? -1 : 1;
+    const dist = p.x + 5 - (d.x + 32);
+    if (Math.abs(dist) > 30) { d.x = Math.max(minX, Math.min(maxX, d.x + Math.sign(dist) * (angry ? 1.3 : 1))); d.walk++; }
+    if (--d.cd <= 0) {
+      const seq = angry ? ['crouch', 'throw', 'pounce', 'roar', 'crouch', 'pounce'] : ['crouch', 'throw', 'pounce'];
+      const m = seq[d.act++ % seq.length];
+      if (m === 'crouch') { d.mode = 'crouch'; d.modeT = angry ? 28 : 40; SFX.coo(); }
+      else if (m === 'throw') { d.mode = 'throw'; d.modeT = 30; }
+      else if (m === 'roar') { d.mode = 'roar'; d.modeT = 40; }
+      else { d.mode = 'pounce'; d.vy = -7.5; d.vx = Math.max(-3.2, Math.min(3.2, dist / 42)); SFX.jump(); }
+    }
   }
 }
 
@@ -1071,7 +1366,7 @@ function updateCommon() {
   if (banner > 0) banner--;
   for (let i = ghosts.length - 1; i >= 0; i--) { const g = ghosts[i]; g.t++; g.y -= 0.6; g.x += Math.sin(g.t * 0.1) * 0.6; if (g.t > 110) ghosts.splice(i, 1); }
   // dragonul zboară pe cer prin nivelurile obișnuite: nu atacă și nu poate fi lovit
-  if (!dragon) {
+  if (!dragon && levelIdx < 3) {
     if (sky.wait > 0) sky.wait--;
     else {
       sky.t++; sky.x += sky.dir * 0.7;
@@ -1089,15 +1384,16 @@ function updateCommon() {
 }
 
 function saveBest() { if (score > best) { best = score; try { localStorage.setItem('mitu_record', best); } catch (e) {} } }
-function startGame(two = false) { twoP = two; score = 0; lives = [3, 3]; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); if (two) SFX.coo(); }
+function startGame(two = false) { twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); if (two) SFX.coo(); }
 
 function update() {
   frame++;
   if (pressed.KeyM) muted = !muted;
   if (state === 'title') {
-    if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 3;
-    if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 2) % 3;
-    if (TWO_KEY()) startGame(true);
+    if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 4;
+    if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 3) % 4;
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 3)) { setFrom = 'title'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    else if (TWO_KEY()) startGame(true);
     else if (ONE_KEY()) startGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
     else if (pressed.Enter || pressed.Space) startGame(menuSel === 1);
@@ -1119,6 +1415,7 @@ function update() {
     if (pressed.ArrowLeft) step('pigeon', -1); if (pressed.ArrowRight) step('pigeon', 1);
     if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
   }
+  else if (state === 'settings') updateSettings();
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -1128,7 +1425,10 @@ function update() {
     }
     else { updatePlay(); updateCommon(); }
   }
-  else if (state === 'pause') { if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play'; }
+  else if (state === 'pause') {
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) { setFrom = 'pause'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    else if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play';
+  }
   else if (state === 'dying') {
     for (const p of players) { p.vy += GRAV * 0.8; p.y += p.vy; }
     updateCommon();
@@ -1175,6 +1475,32 @@ function stoneWall(c, x, y, w, h, base, dark, light) {
 }
 function drawTree(c, x, y) {
   const cx = x * T + 8, base = (y + 1) * T, h = hash(x, y);
+  if (theme.sakura) {
+    // cireș japonez înflorit
+    c.fillStyle = '#5e3a32'; c.fillRect(cx - 2, base - 22, 5, 22); c.fillRect(cx - 8, base - 30, 3, 10); c.fillRect(cx + 4, base - 32, 3, 12); c.fillRect(cx - 6, base - 22, 6, 3);
+    blob(c, cx, base - 36, 24, 14, '#d96f9a'); blob(c, cx - 2, base - 38, 21, 12, '#f5a3c7'); blob(c, cx - 6, base - 42, 10, 6, '#ffd6e8');
+    c.fillStyle = '#ffffff'; [[-12, -36], [9, -44], [3, -30], [-3, -46], [14, -34]].forEach(([a, b]) => c.fillRect(cx + a, base + b, 2, 2));
+    return;
+  }
+  if (theme.bamboo) {
+    // tufă de bambus
+    for (let k = 0; k < 4; k++) {
+      const bx = cx - 9 + k * 6 + (h >> k) % 3, top = 46 + ((h >> (k * 2)) % 4) * 6;
+      c.fillStyle = '#2e6b3a'; c.fillRect(bx - 1, base - top, 5, top);
+      c.fillStyle = k % 2 ? '#7fc75a' : '#5aa04a'; c.fillRect(bx, base - top, 3, top);
+      c.fillStyle = '#2e6b3a'; for (let ny = base - top + 6; ny < base; ny += 9) c.fillRect(bx - 1, ny, 5, 1);
+      c.fillStyle = '#4caf50'; c.fillRect(bx + 3, base - top + 4, 6, 2); c.fillRect(bx - 6, base - top + 12, 6, 2); c.fillRect(bx + 3, base - top + 20, 5, 2);
+    }
+    return;
+  }
+  if (theme.snowy) {
+    // brad cu zăpadă
+    c.fillStyle = '#5e3a22'; c.fillRect(cx - 2, base - 10, 4, 10);
+    for (const [top, half] of [[50, 9], [40, 13], [29, 17]]) { tri(c, cx, base - top, 17, half, '#24584a'); tri(c, cx - 1, base - top, 15, half - 3, '#327a5e'); }
+    for (const [top, half] of [[50, 4], [40, 6], [29, 8]]) tri(c, cx, base - top, 5, half, '#ffffff');
+    c.fillStyle = '#e8f0ff'; c.fillRect(cx - 13, base - 24, 5, 2); c.fillRect(cx + 7, base - 23, 6, 2); c.fillRect(cx - 9, base - 35, 4, 2); c.fillRect(cx + 5, base - 34, 4, 2);
+    return;
+  }
   c.fillStyle = '#5e3a22'; c.fillRect(cx - 3, base - 22, 6, 22);
   c.fillStyle = '#8a5a3a'; c.fillRect(cx - 2, base - 22, 2, 22);
   blob(c, cx, base - 34, 22, 16, '#2e6b3a');
@@ -1200,29 +1526,278 @@ function drawCastle(c, x, y) {
   c.fillStyle = '#6b4a7a'; for (let i = 0; i < 4; i++) c.fillRect(bx + 42 + i * 4, base - 28, 1, 28);
   c.fillStyle = '#3a2a48'; c.fillRect(bx + 44, base - 95, 8, 10); c.fillStyle = '#ffd93d'; c.fillRect(bx + 45, base - 94, 6, 5);
 }
+// ---------- decor Europa ----------
+function drawLamp(c, x, y) {
+  const cx = x * T + 8, base = (y + 1) * T;
+  if (theme.lantern) {
+    // stâlp de lemn cu lampion roșu
+    c.fillStyle = '#2b1d2e'; c.fillRect(cx - 2, base - 34, 4, 34); c.fillRect(cx - 2, base - 34, 12, 3);
+    c.fillStyle = '#8a5a3a'; c.fillRect(cx - 1, base - 33, 2, 33); c.fillRect(cx - 1, base - 33, 10, 1);
+    c.fillStyle = '#2b1d2e'; c.fillRect(cx + 7, base - 31, 1, 3); c.fillRect(cx + 3, base - 29, 9, 12);
+    c.fillStyle = '#e23b3b'; c.fillRect(cx + 4, base - 28, 7, 10); c.fillStyle = '#ff7a6a'; c.fillRect(cx + 5, base - 27, 2, 8);
+    c.fillStyle = '#ffd93d'; c.fillRect(cx + 4, base - 29, 7, 1); c.fillRect(cx + 4, base - 18, 7, 1); c.fillRect(cx + 7, base - 17, 1, 3);
+    return;
+  }
+  c.fillStyle = '#2b1d2e'; c.fillRect(cx - 1, base - 30, 3, 30); c.fillRect(cx - 3, base - 3, 7, 3); c.fillRect(cx - 4, base - 37, 9, 7); c.fillRect(cx - 2, base - 39, 5, 2);
+  c.fillStyle = '#ffd93d'; c.fillRect(cx - 3, base - 36, 7, 5); c.fillStyle = '#fff6b0'; c.fillRect(cx - 1, base - 35, 3, 3);
+  c.fillStyle = '#4b3a5a'; c.fillRect(cx, base - 30, 1, 27);
+}
+function drawTorii(c, x, y) {
+  // poartă japoneză torii
+  const bx = x * T - 6, base = (y + 1) * T;
+  for (const px of [4, 30]) { c.fillStyle = '#2b1d2e'; c.fillRect(bx + px - 1, base - 40, 6, 40); c.fillStyle = '#e23b3b'; c.fillRect(bx + px, base - 40, 4, 40); c.fillStyle = '#ff6b5a'; c.fillRect(bx + px, base - 40, 1, 40); c.fillStyle = '#2b1d2e'; c.fillRect(bx + px - 1, base - 4, 6, 4); }
+  c.fillStyle = '#2b1d2e'; c.fillRect(bx - 5, base - 48, 48, 5); c.fillRect(bx - 7, base - 50, 4, 3); c.fillRect(bx + 41, base - 50, 4, 3);
+  c.fillStyle = '#e23b3b'; c.fillRect(bx - 1, base - 42, 40, 4); c.fillStyle = '#2b1d2e'; c.fillRect(bx - 1, base - 38, 40, 1);
+  c.fillStyle = '#2b1d2e'; c.fillRect(bx + 17, base - 43, 4, 6); c.fillStyle = '#ffd93d'; c.fillRect(bx + 18, base - 42, 2, 4);
+}
+function drawPanda(c, x, y) {
+  // panda care ronțăie bambus
+  const bx = x * T, base = (y + 1) * T;
+  blob(c, bx + 8, base - 9, 20, 16, '#2b1d2e'); blob(c, bx + 8, base - 9, 18, 14, '#ffffff');
+  c.fillStyle = '#2b1d2e'; c.fillRect(bx - 2, base - 6, 6, 6); c.fillRect(bx + 12, base - 6, 6, 6); c.fillRect(bx - 1, base - 14, 5, 6); c.fillRect(bx + 12, base - 14, 5, 6);
+  blob(c, bx + 8, base - 22, 16, 12, '#2b1d2e'); blob(c, bx + 8, base - 22, 14, 10, '#ffffff');
+  c.fillStyle = '#2b1d2e'; c.fillRect(bx, base - 30, 5, 5); c.fillRect(bx + 11, base - 30, 5, 5);
+  c.fillRect(bx + 2, base - 24, 4, 4); c.fillRect(bx + 10, base - 24, 4, 4); c.fillRect(bx + 7, base - 20, 2, 2);
+  c.fillStyle = '#ffffff'; c.fillRect(bx + 3, base - 23, 1, 1); c.fillRect(bx + 11, base - 23, 1, 1);
+  c.fillStyle = '#ff7aa2'; c.fillRect(bx + 1, base - 19, 2, 1); c.fillRect(bx + 13, base - 19, 2, 1);
+  c.fillStyle = '#5aa04a'; c.fillRect(bx + 15, base - 30, 3, 22); c.fillStyle = '#2e6b3a'; c.fillRect(bx + 15, base - 22, 3, 1); c.fillStyle = '#7fc75a'; c.fillRect(bx + 18, base - 32, 5, 2);
+  c.fillStyle = '#2b1d2e'; c.fillRect(bx + 12, base - 16, 6, 5);
+}
+function drawPagoda(c, x, y) {
+  // turn chinezesc cu acoperișuri cu streșini întoarse
+  const cx = x * T + 8, base = (y + 1) * T, red = '#c8323a', roof = '#2e3a5a', gold = '#ffd93d';
+  c.fillStyle = '#6a5a6a'; c.fillRect(cx - 18, base - 6, 36, 6); c.fillStyle = '#8a7a8a'; c.fillRect(cx - 18, base - 6, 36, 1);
+  let top = base - 6;
+  for (let k = 0; k < 3; k++) {
+    const w = 28 - k * 6, hgt = 14 - k * 2;
+    c.fillStyle = '#2b1d2e'; c.fillRect(cx - w / 2 - 1, top - hgt, w + 2, hgt);
+    c.fillStyle = red; c.fillRect(cx - w / 2, top - hgt, w, hgt);
+    c.fillStyle = gold; c.fillRect(cx - 3, top - hgt + 3, 6, hgt - 5); c.fillStyle = '#2b1d2e'; c.fillRect(cx - 2, top - hgt + 4, 4, hgt - 7);
+    top -= hgt;
+    const rw = w + 14;
+    c.fillStyle = roof; c.fillRect(cx - rw / 2, top - 4, rw, 4); c.fillRect(cx - rw / 2 + 3, top - 6, rw - 6, 2);
+    c.fillStyle = '#2b1d2e'; c.fillRect(cx - rw / 2 - 2, top - 6, 3, 2); c.fillRect(cx + rw / 2 - 1, top - 6, 3, 2);
+    c.fillStyle = gold; c.fillRect(cx - rw / 2, top - 1, rw, 1);
+    top -= 6;
+  }
+  c.fillStyle = gold; c.fillRect(cx - 1, top - 8, 2, 8); c.fillRect(cx - 2, top - 4, 4, 2);
+}
+function drawRune(c, x, y) {
+  const sx = x * T + 2, base = (y + 1) * T;
+  c.fillStyle = '#2b1d2e'; c.fillRect(sx - 1, base - 25, 14, 25); c.fillRect(sx, base - 27, 12, 2);
+  c.fillStyle = '#8f8aa6'; c.fillRect(sx, base - 25, 12, 25); c.fillRect(sx + 1, base - 26, 10, 1);
+  c.fillStyle = '#b4aec8'; c.fillRect(sx + 1, base - 25, 3, 24);
+  c.fillStyle = '#d94141'; c.fillRect(sx + 6, base - 21, 1, 14); c.fillRect(sx + 7, base - 20, 2, 1); c.fillRect(sx + 7, base - 16, 2, 1); c.fillRect(sx + 4, base - 12, 2, 1); c.fillRect(sx + 7, base - 9, 2, 1);
+  c.fillStyle = '#ffffff'; c.fillRect(sx + 1, base - 27, 10, 2);
+}
+function drawChalet(c, x, y) {
+  // cabană de lemn din Alpi, cu zăpadă pe acoperiș și flori la ferestre
+  const bx = x * T - 8, base = (y + 1) * T;
+  c.fillStyle = '#5e3a22'; c.fillRect(bx, base - 30, 48, 30);
+  c.fillStyle = '#a0623a'; c.fillRect(bx + 1, base - 29, 46, 29);
+  c.fillStyle = '#7a4a2c'; for (let r = 3; r < 30; r += 4) c.fillRect(bx + 1, base - 30 + r, 46, 1);
+  tri(c, bx + 24, base - 52, 23, 32, '#5e3a22'); tri(c, bx + 24, base - 50, 20, 27, '#6e3a22');
+  tri(c, bx + 24, base - 54, 10, 15, '#ffffff'); c.fillStyle = '#ffffff'; c.fillRect(bx - 8, base - 31, 64, 3); c.fillStyle = '#cfe3f5'; c.fillRect(bx - 8, base - 28, 64, 1);
+  for (const wx of [6, 32]) {
+    c.fillStyle = '#2b1d2e'; c.fillRect(bx + wx, base - 23, 10, 9); c.fillStyle = '#ffd93d'; c.fillRect(bx + wx + 1, base - 22, 8, 7);
+    c.fillStyle = '#a0623a'; c.fillRect(bx + wx + 4, base - 22, 2, 7); c.fillRect(bx + wx + 1, base - 19, 8, 1);
+    c.fillStyle = '#5e3a22'; c.fillRect(bx + wx - 1, base - 14, 12, 3);
+    c.fillStyle = '#ff4d6d'; c.fillRect(bx + wx, base - 16, 2, 2); c.fillRect(bx + wx + 4, base - 16, 2, 2); c.fillRect(bx + wx + 8, base - 16, 2, 2);
+  }
+  c.fillStyle = '#3a2416'; c.fillRect(bx + 20, base - 16, 8, 16); c.fillStyle = '#ffd93d'; c.fillRect(bx + 26, base - 8, 1, 2);
+  c.fillStyle = '#ffffff'; c.fillRect(bx + 20, base - 37, 8, 7); c.fillStyle = '#2b1d2e'; c.fillRect(bx + 22, base - 35, 4, 4);
+}
+function towerShape(c, cx, base, h, col, lattice) {
+  // turnul Eiffel: patru picioare cu arcadă, două etaje și o antenă
+  let hw = 0;
+  c.fillStyle = col;
+  for (let r = 0; r < h; r++) {
+    const f = r / h, half = Math.round(1 + Math.pow(f, 2.3) * h * 0.3), y = base - h + r;
+    if (f > 0.76) { const a = (f - 0.76) / 0.24, inner = Math.round(half * 0.62 * Math.sqrt(a)); c.fillRect(cx - half, y, half - inner, 1); c.fillRect(cx + inner, y, half - inner, 1); }
+    else c.fillRect(cx - half, y, half * 2, 1);
+    if (Math.abs(f - 0.45) < 0.012 || Math.abs(f - 0.76) < 0.012) hw = half;
+    if (Math.abs(f - 0.45) < 0.012 || Math.abs(f - 0.76) < 0.012) c.fillRect(cx - half - 3, y, half * 2 + 6, 3);
+  }
+  c.fillRect(cx, base - h - Math.round(h * 0.08), 1, Math.round(h * 0.08));
+  if (lattice) for (let y = base - Math.round(h * 0.72); y < base - Math.round(h * 0.28); y += 5) {
+    const f = (y - (base - h)) / h, half = Math.round(1 + Math.pow(f, 2.3) * h * 0.3);
+    for (let x = cx - half + 2 + (y % 2) * 2; x < cx + half - 3; x += 5) c.clearRect(x, y, 2, 2);
+  }
+}
+function drawEiffel(c, x, y) {
+  const cx = x * T + 40, base = (y + 1) * T;
+  towerShape(c, cx, base, 128, '#7a5a3e', true);
+  c.fillStyle = '#a07a52'; c.fillRect(cx - 1, base - 128, 1, 40);
+  c.fillStyle = '#ffd93d'; c.fillRect(cx, base - 140, 1, 2);
+}
+function drawGondola(x, y, sx, sy) {
+  const L0 = tileAt(x - 1, y) !== 'L', R0 = tileAt(x + 1, y) !== 'L', bob = Math.round(Math.sin(frame * 0.06 + x * 0.3) * 0.6);
+  sy += bob;
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(sx, sy + 1, T, 6);
+  ctx.fillStyle = '#3a2a48'; ctx.fillRect(sx, sy + 1, T, 1);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(sx, sy + 3, T, 1);
+  if (L0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(sx, sy - 5, 3, 7); ctx.fillRect(sx + 1, sy - 7, 2, 2); ctx.fillStyle = '#c9c9d6'; ctx.fillRect(sx - 2, sy - 7, 3, 1); ctx.fillRect(sx - 2, sy - 5, 3, 1); ctx.fillRect(sx - 2, sy - 3, 3, 1); }
+  if (R0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(sx + T - 3, sy - 4, 3, 6); ctx.fillRect(sx + T - 2, sy - 6, 2, 2); }
+  if (!L0 && !R0) { ctx.fillStyle = '#d94141'; ctx.fillRect(sx + 3, sy - 2, 10, 3); ctx.fillStyle = '#ff7aa2'; ctx.fillRect(sx + 3, sy - 2, 10, 1); }
+}
+// ---------- trolul ----------
+function drawTroll(sx, sy, face, o) {
+  // trol de munte: cap lat cu nas mic, colți, două cornițe, vestă de blană, bâtă pe umăr și un scut rotund de lemn
+  const st = o.stone || 0, mix = (a, b) => st >= 1 ? b : st > 0 && (Math.floor(frame / 3) + Math.round(st * 10)) % 10 < st * 10 ? b : a;
+  const W8 = o.flash ? '#ffffff' : null;
+  const C = {
+    k: '#2b1d2e', s: W8 || mix('#7fa36a', '#8f8aa6'), d: W8 || mix('#557a4a', '#5e5878'), l: W8 || mix('#a8c98f', '#b4aec8'),
+    h: W8 || mix('#3d5a2e', '#6a6482'), f: W8 || mix('#8a5a3a', '#7a7490'), F: W8 || mix('#5e3a22', '#5e5878'), y: W8 || mix('#c9a36a', '#8f8aa6'),
+    e: mix(o.angry ? '#ff4d4d' : '#ffd93d', '#6a6482'), w: mix('#fff4e0', '#c4bcd6'), c: W8 || mix('#8a5a3a', '#7a7490'), r: '#8f8aa6', m: mix('#5e2a3a', '#5e5878'),
+    W1: W8 || mix('#b0703f', '#8f8aa6'), W2: W8 || mix('#8a5432', '#7a7490'), I: W8 || mix('#6a6482', '#5e5878'), J: W8 || mix('#c4bcd6', '#b4aec8'),
+  };
+  const bob = o.air ? -2 : Math.round(Math.abs(Math.sin(o.t * 0.13)) * -1.5), leg = o.air ? 0 : Math.round(Math.sin(o.t * 0.13) * 2);
+  const R = (x, y, w, h, col) => { ctx.fillStyle = C[col] || col; ctx.fillRect(face > 0 ? sx + 64 - x - w : sx + x, sy + y, w, h); };
+  const shape = list => { for (const [x, y, w, h] of list) R(x - 1, y - 1, w + 2, h + 2, 'k'); for (const [x, y, w, h, col] of list) R(x, y, w, h, col); };
+  const disc = (cx, cy, r, col) => { for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); R(cx - w, cy + dy, w * 2 + 1, 1, col); } };
+  // bâta pe umărul din spate (sau bolovanul ridicat)
+  if (o.raise === 1) { shape([[44, -2 + bob, 8, 22, 's']]); shape([[38, -14 + bob, 18, 13, 'r']]); R(41, -12 + bob, 5, 3, '#c4bcd6'); }
+  else { shape([[50, -10 + bob, 8, 30, 'c'], [48, -14 + bob, 12, 8, 'c']]); R(49, -12 + bob, 2, 2, 'F'); R(55, -8 + bob, 2, 2, 'F'); shape([[47, 18 + bob, 9, 8, 's']]); }
+  // picioare
+  shape([[20, 44 + Math.max(0, leg), 10, 12 - Math.max(0, leg), 'd'], [36, 44 + Math.max(0, -leg), 10, 12 - Math.max(0, -leg), 'd'], [17, 54, 14, 4, 'F'], [35, 54, 14, 4, 'F']]);
+  // corp cu vestă de blană
+  shape([[16, 20 + bob, 34, 3, 's'], [12, 23 + bob, 42, 21, 's'], [15, 44 + bob, 36, 2, 's']]);
+  R(22, 26 + bob, 22, 16, 'l');
+  R(12, 23 + bob, 9, 19, 'f'); R(45, 23 + bob, 9, 19, 'f'); for (let i = 0; i < 4; i++) { R(13, 26 + i * 4 + bob, 2, 2, 'F'); R(50, 27 + i * 4 + bob, 2, 2, 'F'); }
+  shape([[13, 41 + bob, 40, 6, 'F']]); R(30, 42 + bob, 5, 4, 'y');
+  // cap lat
+  shape([[14, 3 + bob, 34, 18, 's'], [9, 8 + bob, 6, 7, 's'], [47, 8 + bob, 6, 7, 's']]);
+  R(10, 10 + bob, 3, 3, 'd'); R(49, 10 + bob, 3, 3, 'd');
+  // cornițe și păr de mușchi
+  shape([[18, -2 + bob, 4, 5, 'w'], [40, -2 + bob, 4, 5, 'w']]); R(18, -3 + bob, 2, 1, 'w'); R(42, -3 + bob, 2, 1, 'w');
+  R(23, 0 + bob, 16, 4, 'h'); R(26, -2 + bob, 4, 2, 'h'); R(33, -1 + bob, 3, 1, 'h');
+  // ochi și sprâncene
+  if (!o.sleep && !(o.blink && !st)) { R(19, 8 + bob, 7, 5, 'w'); R(33, 8 + bob, 7, 5, 'w'); R(19, 9 + bob, 3, 4, 'e'); R(33, 9 + bob, 3, 4, 'e'); R(20, 10 + bob, 1, 2, 'k'); R(34, 10 + bob, 1, 2, 'k'); R(23, 9 + bob, 1, 1, '#ffffff'); }
+  else { R(19, 11 + bob, 7, 1, 'k'); R(33, 11 + bob, 7, 1, 'k'); }
+  if (o.angry) { R(18, 5 + bob, 3, 2, 'k'); R(21, 6 + bob, 5, 2, 'k'); R(33, 6 + bob, 5, 2, 'k'); R(38, 5 + bob, 3, 2, 'k'); }
+  else { R(18, 6 + bob, 8, 2, 'h'); R(33, 6 + bob, 8, 2, 'h'); }
+  // nas mic și rotund
+  R(26, 12 + bob, 7, 5, 'd'); R(27, 12 + bob, 4, 2, 'l'); R(27, 16 + bob, 1, 1, 'k'); R(31, 16 + bob, 1, 1, 'k');
+  // gură lată cu colți în sus
+  R(18, 18 + bob, 26, 2, 'k'); R(19, 20 + bob, 24, 1, 'm'); R(20, 15 + bob, 2, 3, 'w'); R(40, 15 + bob, 2, 3, 'w');
+  if (o.sleep) { const z = Math.floor(frame / 20) % 3; text('Z', sx + (face > 0 ? 54 : 6) + z * 2 * -face, sy - 8 - z * 5, 1, '#c9b8e8', 'left'); }
+  // brațul din față cu scutul
+  const sh = o.shield > 0;
+  shape([[8, 24 + bob, 8, 14, 's'], [6, 36 + bob, 10, 7, 's']]);
+  if (sh) {
+    const cy = 33 + bob, cx = 5;
+    disc(cx, cy, 15, 'k'); disc(cx, cy, 14, 'I'); disc(cx, cy, 12, 'W1');
+    for (let i = -12; i <= 12; i += 6) R(cx + i, cy - 11, 1, 23, 'W2');
+    disc(cx, cy, 4, 'k'); disc(cx, cy, 3, 'J'); R(cx - 1, cy - 2, 2, 1, '#ffffff');
+    for (const [a, b] of [[-9, -9], [9, -9], [-9, 9], [9, 9], [0, -12], [0, 12], [-12, 0], [12, 0]]) R(cx + a, cy + b, 1, 1, 'J');
+    // crăpături care cresc cu fiecare lovitură
+    const dmg = 1 - o.shield / (o.shieldMax || 1);
+    if (dmg > 0.2) { R(cx - 8, cy - 6, 5, 1, 'k'); R(cx - 4, cy - 5, 1, 4, 'k'); }
+    if (dmg > 0.45) { R(cx + 4, cy + 3, 1, 6, 'k'); R(cx + 5, cy + 8, 4, 1, 'k'); R(cx + 6, cy - 9, 1, 4, 'k'); }
+    if (dmg > 0.7) { R(cx - 10, cy + 5, 6, 1, 'k'); R(cx - 5, cy + 6, 1, 5, 'k'); R(cx + 2, cy - 11, 1, 6, 'k'); R(cx - 1, cy + 4, 1, 3, 'k'); }
+  }
+}
+function drawLion(sx, sy, face, o) {
+  // leul chinezesc (ca la dansul leului): cap mare roșu cu auriu, coamă albă pufoasă, corn, ochi mari, corp cu solzi
+  const W8 = o.flash ? '#ffffff' : null, tame = (o.tame || 0) >= 1;
+  const C = {
+    k: '#2b1d2e', r: W8 || '#e23b3b', R: W8 || '#a8202e', g: W8 || '#ffd93d', G: W8 || '#e8a317', w: W8 || '#ffffff', W: W8 || '#e6e0f0',
+    o: W8 || '#ff8c3a', p: W8 || '#ff7aa2', e: o.angry ? '#ff3b3b' : '#2b1d2e', t: '#fff4e0', m: W8 || '#7a1f2e', b: W8 || '#4fa8e8',
+  };
+  const run = o.mode === 'charge', crouch = o.mode === 'crouch', air = o.mode === 'pounce', rear = o.mode === 'throw' || o.mode === 'roar';
+  const ph = o.t * (run ? 0.35 : 0.15), bob = air ? -2 : crouch ? 3 : Math.round(Math.abs(Math.sin(ph)) * -1.5);
+  const R = (x, y, w, h, col) => { ctx.fillStyle = C[col] || col; ctx.fillRect(face > 0 ? sx + 64 - x - w : sx + x, sy + y, w, h); };
+  const shape = list => { for (const [x, y, w, h] of list) R(x - 1, y - 1, w + 2, h + 2, 'k'); for (const [x, y, w, h, col] of list) R(x, y, w, h, col); };
+  // picioare (4), cu blăniță albă la glezne
+  const legs = [[20, 0], [28, Math.PI], [46, Math.PI], [54, 0]];
+  for (const [lx, off] of legs) { const sw = air ? 0 : Math.round(Math.sin(ph + off) * (run ? 3 : 1.5)); shape([[lx + sw, 32 + bob, 6, 10 - bob, 'r']]); R(lx + sw - 1, 40, 8, 4, 'w'); R(lx + sw - 1, 43, 8, 1, 'k'); }
+  // corp cu solzi și franjuri
+  const by = 14 + bob + (rear ? -3 : 0);
+  shape([[24, by, 38, 20, 'r']]);
+  for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 6; xx++) { R(26 + xx * 6 + (yy % 2) * 3, by + 3 + yy * 6, 4, 2, 'g'); R(26 + xx * 6 + (yy % 2) * 3, by + 5 + yy * 6, 4, 1, 'G'); }
+  for (let i = 0; i < 9; i++) R(24 + i * 4 + (Math.floor(ph * 2 + i) % 2), by + 19, 3, 3, i % 2 ? 'w' : 'W');
+  // coadă pufoasă
+  const tw = Math.round(Math.sin(ph * 1.3) * 2);
+  shape([[60, by - 4 + tw, 6, 8, 'g']]); R(61, by - 6 + tw, 6, 4, 'w'); R(63, by - 8 + tw, 3, 3, 'w');
+  // cap mare
+  const hy = (rear ? -5 : crouch ? 4 : 0) + bob, hx = run ? -3 : 0;
+  // coama albă pufoasă în jurul capului
+  const mane = []; for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + Math.sin(ph + i) * 0.05; mane.push([18 + Math.round(Math.cos(a) * 19), 15 + Math.round(Math.sin(a) * 17)]); }
+  for (const [mx, my] of mane) R(hx + mx - 5, hy + my - 5, 10, 10, 'k');
+  mane.forEach(([mx, my], i) => { R(hx + mx - 4, hy + my - 4, 8, 8, i % 2 ? 'w' : 'W'); R(hx + mx - 3, hy + my - 4, 3, 2, 'w'); });
+  shape([[hx + 4, hy + 2, 28, 26, 'r']]);
+  R(hx + 4, hy + 2, 28, 3, 'g'); R(hx + 4, hy + 9, 3, 12, 'g'); R(hx + 29, hy + 9, 3, 12, 'g');
+  // corn și oglinjoara de pe frunte
+  shape([[hx + 15, hy - 4, 6, 6, 'g']]); R(hx + 17, hy - 6, 2, 2, 'g'); R(hx + 16, hy + 5, 4, 3, 'b'); R(hx + 16, hy + 5, 2, 1, 'w');
+  // sprâncene aurii pufoase
+  R(hx + 6, hy + 8, 10, 3, o.angry ? 'o' : 'g'); R(hx + 20, hy + 8, 10, 3, o.angry ? 'o' : 'g');
+  // ochi mari
+  if (tame || (o.blink && !o.angry) || o.sleep) { R(hx + 8, hy + 14, 7, 2, 'k'); R(hx + 21, hy + 14, 7, 2, 'k'); if (tame) { R(hx + 7, hy + 13, 2, 1, 'k'); R(hx + 14, hy + 13, 2, 1, 'k'); R(hx + 20, hy + 13, 2, 1, 'k'); R(hx + 27, hy + 13, 2, 1, 'k'); } }
+  else {
+    R(hx + 7, hy + 11, 9, 8, 'k'); R(hx + 8, hy + 12, 7, 6, 'w'); R(hx + 20, hy + 11, 9, 8, 'k'); R(hx + 21, hy + 12, 7, 6, 'w');
+    const px = crouch || run ? 0 : 1; R(hx + 8 + px, hy + 13, 4, 4, 'e'); R(hx + 21 + px, hy + 13, 4, 4, 'e'); R(hx + 9 + px, hy + 13, 1, 1, 'w'); R(hx + 22 + px, hy + 13, 1, 1, 'w');
+    if (crouch && frame % 6 < 3) { R(hx + 6, hy + 10, 2, 2, 'g'); R(hx + 29, hy + 10, 2, 2, 'g'); }
+  }
+  // nas și obrăjori
+  shape([[hx + 14, hy + 17, 8, 5, 'p']]); R(hx + 15, hy + 17, 3, 1, 'w'); R(hx + 5, hy + 19, 5, 3, 'p'); R(hx + 26, hy + 19, 5, 3, 'p');
+  // gura: se deschide la răget și înainte de atac
+  const open = !tame && (rear || crouch || run || air) ? 5 : 0;
+  R(hx + 7, hy + 23, 22, 2 + open, 'k'); if (open) { R(hx + 9, hy + 24, 18, open - 1, 'm'); R(hx + 9, hy + 23, 2, 2, 't'); R(hx + 25, hy + 23, 2, 2, 't'); }
+  else if (tame) { R(hx + 9, hy + 23, 18, 1, 'k'); R(hx + 13, hy + 24, 10, 2, 'm'); }
+  R(hx + 4, hy + 25 + open, 28, 3, 'g'); for (let i = 0; i < 7; i++) R(hx + 5 + i * 4, hy + 28 + open, 3, 3, 'w');
+  if (o.sleep) { const z = Math.floor(frame / 20) % 3; text('Z', sx + (face > 0 ? 54 : 6) + z * 2 * -face, sy - 8 - z * 5, 1, '#ffd93d', 'left'); }
+  if (o.mode === 'dizzy') for (let i = 0; i < 3; i++) { const a = frame * 0.15 + i * 2.1; drawStar(sx + 32 + Math.round(Math.cos(a) * 14), sy - 6 + Math.round(Math.sin(a) * 4), false); }
+  if (tame && frame % 40 < 20) ctx.drawImage(HEART, sx + 28, sy - 14 - Math.floor((frame % 40) / 4));
+}
+function drawCracker(x, y) {
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 3, y - 5, 7, 10);
+  ctx.fillStyle = '#e23b3b'; ctx.fillRect(x - 2, y - 4, 5, 8);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(x - 2, y - 1, 5, 2);
+  ctx.fillStyle = '#5e3a22'; ctx.fillRect(x, y - 7, 1, 2);
+  ctx.fillStyle = frame % 4 < 2 ? '#ffffff' : '#ffd93d'; ctx.fillRect(x - 1, y - 9, 2, 2);
+}
+function drawRock(x, y, life) {
+  const r = Math.floor(life / 6) % 2;
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 5, y - 4, 10, 8); ctx.fillRect(x - 4, y - 5, 8, 10);
+  ctx.fillStyle = '#8f8aa6'; ctx.fillRect(x - 4, y - 3, 8, 6); ctx.fillRect(x - 3, y - 4, 6, 8);
+  ctx.fillStyle = '#c4bcd6'; ctx.fillRect(x - 3 + r * 3, y - 3, 3, 2);
+  ctx.fillStyle = '#5e5878'; ctx.fillRect(x + 1 - r * 3, y + 1, 3, 2);
+}
+function drawWave(x, y, vx) {
+  const d = Math.sign(vx), w = Math.floor(frame / 4) % 2;
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 5, y - 6, 10, 6);
+  ctx.fillStyle = '#8f8aa6'; ctx.fillRect(x - 4, y - 5, 8, 5);
+  ctx.fillStyle = '#c4bcd6'; ctx.fillRect(x - 2 + d * 2, y - 9 - w, 3, 4); ctx.fillRect(x - 4 - d * 2, y - 7 + w, 2, 2);
+  ctx.fillStyle = '#5e5878'; ctx.fillRect(x - 4, y - 1, 8, 1);
+}
+
 function prerender() {
   levelCanvas = document.createElement('canvas');
   levelCanvas.width = LW * T; levelCanvas.height = tiles.length * T;
   const c = levelCanvas.getContext('2d');
   const each = fn => { for (let y = 0; y < tiles.length; y++) for (let x = 0; x < LW; x++) fn(tiles[y][x], x, y, x * T, y * T, hash(x, y)); };
+  const GD = { dirt: ['#c2794a', '#a35f38', '#d99a66'], top: ['#5ccf5c', '#9af08a', '#3fa34d'], ...(theme.ground || {}) };
   // decor în spate
-  each((t, x, y) => { if (t === 'K') drawCastle(c, x, y); });
+  each((t, x, y) => { if (t === 'K') drawCastle(c, x, y); else if (t === 'E') drawEiffel(c, x, y); else if (t === 'A') drawChalet(c, x, y); });
+  each((t, x, y) => { if (t === 'Z') drawPagoda(c, x, y); else if (t === 'Q') drawTorii(c, x, y); });
+  each((t, x, y) => { if (t === 'l') drawLamp(c, x, y); else if (t === 'R') drawRune(c, x, y); else if (t === 'N') drawPanda(c, x, y); });
   each((t, x, y) => { if (t === 't') drawTree(c, x, y); });
   each((t, x, y, sx, sy) => { if (t === 'b') { blob(c, sx + 8, sy + 12, 13, 6, '#2e6b3a'); blob(c, sx + 7, sy + 11, 11, 5, '#5cbf4a'); c.fillStyle = '#9af08a'; c.fillRect(sx + 3, sy + 8, 3, 1); } });
   each((t, x, y, sx, sy, h) => {
     if (t === '#') {
-      c.fillStyle = '#c2794a'; c.fillRect(sx, sy, T, T);
-      c.fillStyle = '#a35f38'; c.fillRect(sx + (h % 12) + 1, sy + ((h >> 4) % 10) + 4, 2, 2); c.fillRect(sx + ((h >> 8) % 12) + 1, sy + ((h >> 12) % 10) + 4, 2, 1);
-      c.fillStyle = '#d99a66'; c.fillRect(sx + ((h >> 16) % 12) + 2, sy + ((h >> 20) % 8) + 6, 1, 1);
+      const [dB, dD, dL] = GD.dirt, [gB, gL, gD] = GD.top;
+      c.fillStyle = dB; c.fillRect(sx, sy, T, T);
+      c.fillStyle = dD; c.fillRect(sx + (h % 12) + 1, sy + ((h >> 4) % 10) + 4, 2, 2); c.fillRect(sx + ((h >> 8) % 12) + 1, sy + ((h >> 12) % 10) + 4, 2, 1);
+      c.fillStyle = dL; c.fillRect(sx + ((h >> 16) % 12) + 2, sy + ((h >> 20) % 8) + 6, 1, 1);
       if (tileAt(x, y - 1) !== '#') {
-        c.fillStyle = '#5ccf5c'; c.fillRect(sx, sy, T, 5);
-        c.fillStyle = '#9af08a'; c.fillRect(sx, sy, T, 1); c.fillRect(sx + (h % 5) + 2, sy + 1, 2, 1);
-        c.fillStyle = '#3fa34d'; c.fillRect(sx, sy + 5, T, 1);
+        c.fillStyle = gB; c.fillRect(sx, sy, T, 5);
+        c.fillStyle = gL; c.fillRect(sx, sy, T, 1); c.fillRect(sx + (h % 5) + 2, sy + 1, 2, 1);
+        c.fillStyle = gD; c.fillRect(sx, sy + 5, T, 1);
         for (let i = 0; i < 4; i++) c.fillRect(sx + i * 4 + ((h >> i) & 1) * 2, sy + 6, 2, 1);
         if (tileAt(x - 1, y) !== '#') c.fillRect(sx, sy, 1, 6);
         if (tileAt(x + 1, y) !== '#') c.fillRect(sx + T - 1, sy, 1, 6);
       } else {
-        c.fillStyle = '#a35f38';
+        c.fillStyle = dD;
         if (tileAt(x - 1, y) !== '#') c.fillRect(sx, sy, 1, T);
         if (tileAt(x + 1, y) !== '#') c.fillRect(sx + T - 1, sy, 1, T);
       }
@@ -1233,9 +1808,10 @@ function prerender() {
       c.fillStyle = '#c4bcd6'; c.fillRect(sx, sy, 7, 1); c.fillRect(sx + 8, sy, 8, 1); c.fillRect(sx + 4, sy + 8, 7, 1);
       if (h % 3 === 0) { c.fillStyle = '#8f86aa'; c.fillRect(sx + (h % 5) + 1, sy + 3, 2, 1); }
       if (!SOLID.includes(tileAt(x, y - 1)) || tileAt(x, y - 1) === '=') {
-        c.fillStyle = '#4caf50'; c.fillRect(sx, sy, T, 2);
-        c.fillStyle = '#7fd36a'; c.fillRect(sx, sy, T, 1);
-        c.fillStyle = '#4caf50'; c.fillRect(sx + (h % 9) + 2, sy + 2, 1, 2 + (h >> 3) % 3); c.fillRect(sx + ((h >> 5) % 9) + 4, sy + 2, 1, 2);
+        const top = theme.ground && theme.ground.top;
+        c.fillStyle = top ? top[0] : '#4caf50'; c.fillRect(sx, sy, T, 2);
+        c.fillStyle = top ? top[1] : '#7fd36a'; c.fillRect(sx, sy, T, 1);
+        c.fillStyle = top ? top[2] : '#4caf50'; c.fillRect(sx + (h % 9) + 2, sy + 2, 1, 2 + (h >> 3) % 3); c.fillRect(sx + ((h >> 5) % 9) + 4, sy + 2, 1, 2);
       }
     } else if (t === '^') {
       for (let k = 0; k < 2; k++) for (let r = 0; r < 8; r++) {
@@ -1300,6 +1876,138 @@ function castles(off, par, col, lit) {
     }
   }
 }
+function parisBG(off, par, col) {
+  const period = 300, o = Math.floor(off * par) % period;
+  for (let k = -1; k < 3; k++) {
+    const bx = k * period - o;
+    towerShape(ctx, bx + 150, H - 34, 96, col, false);
+    ctx.fillStyle = col;
+    for (let i = 0; i < 300; i += 30) { const hh = 14 + (hash(i, k & 3) % 14); ctx.fillRect(bx + i, H - 34 - hh, 26, hh + 34); }
+    blob(ctx, bx + 60, H - 64, 18, 14, col); ctx.fillRect(bx + 59, H - 84, 2, 8);
+  }
+}
+function roofs(off, par, col) {
+  const sp = 40, o = off * par, start = Math.floor(o / sp) - 1;
+  for (let i = start; i < start + W / sp + 3; i++) {
+    const h = hash(i, 21), bx = Math.round(i * sp - o), bw = 34 + h % 7, bh = 34 + (h >> 3) % 22, top = H - bh;
+    ctx.fillStyle = col; ctx.fillRect(bx, top, bw, bh);
+    ctx.fillStyle = 'rgba(40,30,70,.35)'; for (let r = 0; r < 9; r++) ctx.fillRect(bx + 4 - Math.floor(r / 2), top - 9 + r, bw - 8 + Math.floor(r / 2) * 2, 1);
+    ctx.fillStyle = col; ctx.fillRect(bx + 6 + h % 10, top - 14, 4, 6); ctx.fillRect(bx + bw - 12, top - 13, 4, 5);
+    ctx.fillStyle = 'rgba(255,240,210,.35)';
+    for (let wy = top + 5; wy < H - 10; wy += 9) for (let wx = bx + 4; wx < bx + bw - 4; wx += 7) ctx.fillRect(wx, wy, 3, 5);
+  }
+}
+function domes(off, par, col) {
+  const period = 230, o = Math.floor(off * par) % period;
+  for (let k = -1; k < 3; k++) {
+    const bx = k * period - o;
+    ctx.fillStyle = col; ctx.fillRect(bx, H - 52, period, 52);
+    ctx.fillRect(bx + 40, H - 120, 14, 120); tri(ctx, bx + 47, H - 138, 18, 9, col); ctx.fillRect(bx + 38, H - 122, 18, 3);
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(bx + 43, H - 112, 3, 6); ctx.fillRect(bx + 48, H - 112, 3, 6);
+    blob(ctx, bx + 130, H - 62, 34, 22, col); blob(ctx, bx + 104, H - 58, 18, 14, col); blob(ctx, bx + 156, H - 58, 18, 14, col);
+    ctx.fillStyle = col; ctx.fillRect(bx + 128, H - 90, 4, 10); ctx.fillRect(bx + 103, H - 72, 2, 8); ctx.fillRect(bx + 155, H - 72, 2, 8);
+  }
+}
+function venice(off, par, cols) {
+  const sp = 36, o = off * par, start = Math.floor(o / sp) - 1, wl = H - 14;
+  for (let i = start; i < start + W / sp + 3; i++) {
+    const h = hash(i, 33), bx = Math.round(i * sp - o), bh = 40 + (h >> 2) % 24, top = wl - bh;
+    ctx.fillStyle = cols[h % cols.length]; ctx.fillRect(bx, top, sp, bh);
+    ctx.fillStyle = '#b0553a'; ctx.fillRect(bx - 1, top - 3, sp + 2, 3);
+    ctx.fillStyle = 'rgba(70,30,50,.55)';
+    for (let wy = top + 6; wy < wl - 10; wy += 12) for (let wx = bx + 5; wx < bx + sp - 6; wx += 9) { ctx.fillRect(wx, wy + 1, 4, 6); ctx.fillRect(wx + 1, wy, 2, 1); }
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(bx, top, 2, bh);
+  }
+  ctx.fillStyle = '#3f8fb0'; ctx.fillRect(0, wl, W, H - wl);
+  ctx.fillStyle = '#8fd3ff'; for (let i = 0; i < 12; i++) ctx.fillRect(((i * 53 - Math.floor(off * par)) % W + W) % W, wl + 3 + (i % 3) * 4, 6, 1);
+}
+function alps(off, par, col) {
+  const trw = t => 1 - 2 * Math.abs((t - Math.floor(t)) - 0.5);
+  for (let sx = 0; sx < W; sx += 2) {
+    const wx = sx + off * par, h = Math.round((54 + 52 * trw(wx / 110) + 22 * trw(wx / 41 + 0.3)) / 2) * 2;
+    ctx.fillStyle = col; ctx.fillRect(sx, H - h, 2, h);
+    const snow = Math.max(0, Math.min(18, h - 84 + (hash(Math.floor(wx / 2), 5) % 3) * 2));
+    if (snow) { ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, H - h, 2, snow); }
+    if (trw(wx / 110 + 0.25) > 0.5) { ctx.fillStyle = 'rgba(40,40,90,.12)'; ctx.fillRect(sx, H - h, 2, h); }
+  }
+}
+function fjord(off, par, col) {
+  for (let sx = 0; sx < W; sx += 2) {
+    const wx = sx + off * par, s = Math.abs(Math.sin(wx * 0.011)), h = Math.round((40 + Math.pow(s, 0.35) * 70 + Math.sin(wx * 0.05) * 4) / 2) * 2;
+    ctx.fillStyle = col; ctx.fillRect(sx, H - h, 2, h);
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(sx, H - h, 2, 2);
+  }
+  ctx.fillStyle = '#1a2c5a'; ctx.fillRect(0, H - 44, W, 44);
+  ctx.fillStyle = 'rgba(120,255,190,.25)'; for (let i = 0; i < 10; i++) ctx.fillRect(((i * 61 - Math.floor(off * par)) % W + W) % W, H - 40 + (i % 3) * 3, 10, 1);
+}
+function fuji(off, par, col) {
+  const period = 420, o = off * par;
+  hills(off, par, 30, 6, col, 2);
+  for (let sx = 0; sx < W; sx += 2) {
+    const wx = ((sx + o) % period + period) % period, dx = Math.abs(wx - 210), h = Math.min(104, 132 - dx * 0.62);
+    if (h <= 30) continue;
+    const hh = Math.round(h / 2) * 2;
+    ctx.fillStyle = col; ctx.fillRect(sx, H - hh, 2, hh);
+    const snow = Math.max(0, hh - 80 + (hash(Math.floor((sx + o) / 4), 3) % 3) * 3);
+    if (snow > 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, H - hh, 2, Math.min(snow, 26)); }
+  }
+}
+function blossoms(off, par, col) {
+  const sp = 30, o = off * par, start = Math.floor(o / sp) - 2, base = H - 22;
+  ctx.fillStyle = '#7ab36a'; ctx.fillRect(0, base, W, 22);
+  for (let i = start; i < start + W / sp + 4; i++) {
+    const h = hash(i, 41), tx = Math.round(i * sp - o + (h % 10)), r = 10 + (h >> 4) % 6;
+    ctx.fillStyle = '#6e4a4a'; ctx.fillRect(tx - 1, base - r - 4, 3, r + 4);
+    blob(ctx, tx, base - r - 8, r * 2, r, col); blob(ctx, tx - 2, base - r - 10, r * 2 - 6, r - 3, '#f7b6d2');
+  }
+}
+function bambooBG(off, par, col) {
+  const sp = 11, o = off * par, start = Math.floor(o / sp) - 1;
+  for (let i = start; i < start + W / sp + 3; i++) {
+    const h = hash(i, 51), bx = Math.round(i * sp - o + (h % 5)), top = (h >> 3) % 30;
+    ctx.fillStyle = h % 3 ? col : '#4a8a4a'; ctx.fillRect(bx, top, 4, H - top);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(bx, top, 1, H - top);
+    ctx.fillStyle = 'rgba(0,40,0,.35)'; for (let ny = top + 10 + (h % 8); ny < H; ny += 18) ctx.fillRect(bx, ny, 4, 1);
+    ctx.fillStyle = '#3f8a3f'; ctx.fillRect(bx + 4, top + 14 + (h % 20), 7, 2); ctx.fillRect(bx - 6, top + 40 + (h % 16), 6, 2);
+  }
+}
+function greatWall(off, par, col) {
+  const o = off * par;
+  for (let sx = 0; sx < W; sx += 2) {
+    const wx = sx + o, top = Math.round((H - 52 + Math.sin(wx * 0.011) * 16 + Math.sin(wx * 0.031) * 5) / 2) * 2;
+    ctx.fillStyle = '#7f9a6a'; ctx.fillRect(sx, top + 10, 2, H - top);
+    ctx.fillStyle = col; ctx.fillRect(sx, top, 2, 12);
+    if (Math.floor(wx / 4) % 2) ctx.fillRect(sx, top - 3, 2, 3);
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(sx, top + 9, 2, 3);
+    const tw = ((wx % 170) + 170) % 170;
+    if (tw < 20) { ctx.fillStyle = col; ctx.fillRect(sx, top - 16, 2, 16); if (tw > 7 && tw < 13) { ctx.fillStyle = 'rgba(60,30,30,.5)'; ctx.fillRect(sx, top - 11, 2, 5); } ctx.fillStyle = '#8a3a3a'; ctx.fillRect(sx, top - 20 + Math.round(Math.abs(tw - 10) / 4), 2, 3); }
+  }
+}
+function pagodas(off, par, col) {
+  const period = 210, o = Math.floor(off * par) % period;
+  for (let k = -1; k < 3; k++) {
+    const bx = k * period - o;
+    ctx.fillStyle = col; ctx.fillRect(bx, H - 50, period, 50);
+    for (const [px, n] of [[50, 5], [150, 3]]) {
+      let top = H - 50;
+      for (let t = 0; t < n; t++) { const w = 26 - t * 4; ctx.fillStyle = col; ctx.fillRect(bx + px - w / 2, top - 12, w, 12); ctx.fillRect(bx + px - w / 2 - 8, top - 14, w + 16, 3); ctx.fillRect(bx + px - w / 2 - 10, top - 16, 3, 2); ctx.fillRect(bx + px + w / 2 + 7, top - 16, 3, 2); top -= 14; }
+      ctx.fillRect(bx + px - 1, top - 8, 2, 8);
+      ctx.fillStyle = 'rgba(255,200,90,.6)'; ctx.fillRect(bx + px - 1, H - 58, 3, 4);
+    }
+  }
+}
+function temple(off, par, col) {
+  const sp = 90, o = off * par, start = Math.floor(o / sp) - 1;
+  for (let i = start; i < start + W / sp + 3; i++) {
+    const h = hash(i, 61), bx = Math.round(i * sp - o), top = H - 40 - (h % 10);
+    ctx.fillStyle = col; ctx.fillRect(bx + 6, top, 74, H - top);
+    ctx.fillRect(bx - 4, top - 6, 94, 6); ctx.fillRect(bx + 2, top - 10, 82, 4); ctx.fillRect(bx - 8, top - 9, 5, 3); ctx.fillRect(bx + 87, top - 9, 5, 3);
+    ctx.fillStyle = 'rgba(255,170,70,.75)'; for (let k = 0; k < 4; k++) ctx.fillRect(bx + 14 + k * 17, top + 8, 8, 10);
+    for (let k = 0; k < 3; k++) { const lx = bx + 20 + k * 22, ly = top + 1 + Math.round(Math.sin(frame * 0.04 + i + k));
+      ctx.fillStyle = '#e23b3b'; ctx.fillRect(lx, ly, 5, 6); ctx.fillStyle = '#ffd93d'; ctx.fillRect(lx + 2, ly + 6, 1, 2); }
+  }
+}
+const FLAKES = Array.from({ length: 50 }, (_, i) => ({ x: hash(i, 11) % W, y: hash(i, 13) % H, s: 0.3 + (hash(i, 17) % 10) / 15 }));
 function cloud(x, y, s) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(x + 4 * s, y, 8 * s, 2 * s); ctx.fillRect(x + 2 * s, y + 2 * s, 14 * s, 2 * s); ctx.fillRect(x, y + 4 * s, 20 * s, 3 * s);
@@ -1308,6 +2016,18 @@ function cloud(x, y, s) {
 function layer([type, col], cx, par, near) {
   if (type === 'hills') hills(cx, par, near ? 44 : 68, near ? 10 : 14, col, near ? 4 : 1);
   else if (type === 'pines') pines(cx, par, near ? 18 : 34, col, near ? 3 : 8);
+  else if (type === 'paris') parisBG(cx, par, col);
+  else if (type === 'roofs') roofs(cx, par, col);
+  else if (type === 'domes') domes(cx, par, col);
+  else if (type === 'venice') venice(cx, par, col);
+  else if (type === 'alps') alps(cx, par, col);
+  else if (type === 'fjord') fjord(cx, par, col);
+  else if (type === 'fuji') fuji(cx, par, col);
+  else if (type === 'blossoms') blossoms(cx, par, col);
+  else if (type === 'bamboo') bambooBG(cx, par, col);
+  else if (type === 'wall') greatWall(cx, par, col);
+  else if (type === 'pagodas') pagodas(cx, par, col);
+  else if (type === 'temple') temple(cx, par, col);
   else castles(cx, par, col, theme && theme.lit);
 }
 function drawBG(cx, th) {
@@ -1316,6 +2036,22 @@ function drawBG(cx, th) {
   ctx.fillStyle = b; ctx.fillRect(0, 60, W, 34);
   ctx.fillStyle = c; ctx.fillRect(0, 94, W, H - 94);
   if (th.stars) for (const s of STARS) { ctx.fillStyle = (frame + s.p * 13) % 90 < 70 ? '#ffffff' : '#8f86c8'; ctx.fillRect(s.x, s.y, 1, 1); }
+  if (th.fireworks) for (let k = 0; k < 3; k++) {
+    // artificii pe cerul templului
+    const cyc = 200, tt = (frame + k * 67) % cyc, n = Math.floor((frame + k * 67) / cyc), fx = 30 + hash(n, k) % 260, fy = 20 + hash(n, k + 9) % 50;
+    const col = ['#ffd93d', '#ff7aa2', '#8fe0c8', '#ff4d4d'][(n + k) % 4];
+    if (tt < 24) { ctx.fillStyle = '#ffd93d'; ctx.fillRect(fx, fy + 60 - tt * 2.5, 1, 3); }
+    else if (tt < 80) { const r = (tt - 24) * 0.5; ctx.fillStyle = col; ctx.globalAlpha = 1 - (tt - 24) / 56;
+      for (let a = 0; a < 12; a++) ctx.fillRect(Math.round(fx + Math.cos(a * 0.52) * r), Math.round(fy + Math.sin(a * 0.52) * r + (tt - 24) * 0.05), 2, 2);
+      ctx.globalAlpha = 1; }
+  }
+  if (th.aurora) for (let x = 0; x < W; x += 2) {
+    // aurora boreală
+    const y = Math.round(34 + Math.sin(x * 0.02 + frame * 0.012) * 12 + Math.sin(x * 0.055 - frame * 0.02) * 5);
+    ctx.fillStyle = 'rgba(90,240,160,.32)'; ctx.fillRect(x, y, 2, 14);
+    ctx.fillStyle = 'rgba(90,240,160,.18)'; ctx.fillRect(x, y + 14, 2, 10);
+    ctx.fillStyle = 'rgba(180,120,255,.25)'; ctx.fillRect(x, y - 8, 2, 8);
+  }
   if (th.sun) {
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(262, 14, 28, 28);
     ctx.fillStyle = '#fff6b0'; ctx.fillRect(266, 18, 20, 20); ctx.fillRect(264, 22, 24, 12); ctx.fillRect(270, 16, 12, 24);
@@ -1330,6 +2066,10 @@ function drawBG(cx, th) {
   }
   layer(th.far, cx, 0.22, false);
   layer(th.near, cx, 0.5, true);
+  if (th.snow || th.petals) for (const f of FLAKES) {
+    const y = (f.y + frame * f.s * (th.petals ? 0.6 : 1)) % H, x = ((f.x - cx * 0.6 * f.s + Math.sin(frame * 0.02 + f.y) * (th.petals ? 14 : 6)) % W + W) % W;
+    ctx.fillStyle = th.petals ? (f.s > 0.7 ? '#ff9ec4' : '#ffd6e8') : '#ffffff'; ctx.fillRect(Math.round(x), Math.round(y), f.s > 0.7 ? 2 : 1, f.s > 0.7 ? 2 : 1);
+  }
 }
 
 // ================== DESEN: LUME ==================
@@ -1551,7 +2291,7 @@ function drawWin() {
   ctx.fillStyle = '#b388ff'; ctx.fillRect(0, 10, W, 1); ctx.fillRect(0, H - 11, W, 1);
   const both = winners.length > 1, cat = winners.includes('cat');
   text(both ? 'AȚI CÂȘTIGAT!' : 'AI CÂȘTIGAT!', W / 2, 16, 3, '#ffd93d', 'center', '#4b2a9a');
-  text(both ? NAMES[winners[0]] + ' ȘI ' + NAMES[winners[1]] + ' AU SALVAT REGATUL' : (!twoP && cat ? 'MIȚU MAGICIANUL' : NAMES[winners[0]]) + ' A SALVAT REGATUL', W / 2, 38, 1, '#fff', 'center');
+  text(both ? NAMES[winners[0]] + ' ȘI ' + NAMES[winners[1]] + ' AU SALVAT LUMEA' : (!twoP && cat ? 'MIȚU MAGICIANUL' : NAMES[winners[0]]) + ' A SALVAT LUMEA', W / 2, 38, 1, '#fff', 'center');
   const groups = both ? [[winners[0], W / 2 - 74], [winners[1], W / 2 + 74]] : [[winners[0], W / 2]];
   groups.forEach(([kind, gx], k) => {
     const by = 122, hop = Math.round(Math.abs(Math.sin(frame * 0.08 + k * 1.6)) * -6);
@@ -1658,17 +2398,17 @@ function drawSuper() {
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, y + 2, W, 1); ctx.fillRect(0, y + bh - 3, W, 1);
 }
 function drawWorld() {
-  const sxShake = shake ? Math.round((Math.random() - 0.5) * 4) : 0;
+  const sxShake = shake && SET.tremur ? Math.round((Math.random() - 0.5) * 4) : 0;
   const cx = Math.round(camX) + sxShake;
   drawBG(cx, theme);
-  if (!dragon && sky.wait <= 0) drawSkyDragon();
+  if (!dragon && levelIdx < 3 && sky.wait <= 0) drawSkyDragon();
   ctx.drawImage(levelCanvas, cx, 0, W, H, 0, 0, W, H);
   const t0 = Math.max(0, Math.floor(cx / T)), t1 = Math.min(LW - 1, t0 + 21);
   for (let y = 0; y < tiles.length; y++) for (let x = t0; x <= t1; x++) {
     const t = tiles[y][x], sx = x * T - cx, sy = y * T;
     if (t === 'B') { const bt = bumps[x + ',' + y] || 0; drawBrick(sx, sy - Math.round(Math.sin(bt / 10 * Math.PI) * 4)); }
     else if (t === 'w') drawWater(x, y, sx, sy);
-    else if (t === 'L') { drawWater(x, y, sx, sy); drawLily(x, sx, sy); }
+    else if (t === 'L') { drawWater(x, y, sx, sy); if (theme.gondola) drawGondola(x, y, sx, sy); else drawLily(x, sx, sy); }
   }
   if (flag) {
     const fx = flag.x - cx;
@@ -1700,7 +2440,19 @@ function drawWorld() {
       else ctx.drawImage(img, sx, ey);
     } else if (e.squish > 0) ctx.drawImage(FROG, sx - 1, Math.round(e.y) + 7, 14, 3);
   }
-  if (dragon) {
+  if (statue && statue.kind === 'lion') drawLion(Math.round(statue.x - cx), Math.round(statue.y), statue.face, { tame: 1, t: frame });
+  else if (statue) drawTroll(Math.round(statue.x - cx), Math.round(statue.y), statue.face, { stone: 1, t: 0 });
+  if (dragon && dragon.kind === 'lion') {
+    const d = dragon, shakeX = d.mode === 'crouch' ? (frame % 4 < 2 ? 1 : -1) : 0;
+    drawLion(Math.round(d.x - cx) + shakeX, Math.round(d.y), d.face, { t: d.walk, flash: d.flash > 0, angry: d.hp <= d.max / 2 && !d.dead, tame: d.tame,
+      mode: d.mode, sleep: !d.active, blink: blinkAt(d.t) });
+  }
+  if (dragon && dragon.kind === 'troll') {
+    const d = dragon;
+    drawTroll(Math.round(d.x - cx), Math.round(d.y), d.face, { t: d.walk, flash: d.flash > 0, angry: d.hp <= d.max / 2 && !d.dead, stone: d.stone,
+      raise: d.mode === 'throw' ? (d.throwT > 12 ? 1 : 2) : 0, air: d.mode === 'jump', sleep: !d.active, blink: blinkAt(d.t), shield: d.shield, shieldMax: d.shieldMax });
+  }
+  else if (dragon && !dragon.kind) {
     const d = dragon, sx = Math.round(d.x - cx), sy = Math.round(d.y), angry = d.hp <= d.max / 2;
     // gura se deschide treptat înainte de foc și rămâne deschisă puțin după
     const open = d.dead ? 5 : d.fireT > 0 ? 5 : d.active && d.cd < 28 ? (28 - d.cd) / 28 * 5 : 0;
@@ -1708,6 +2460,10 @@ function drawWorld() {
   }
   for (const f of fireballs) {
     const x = Math.round(f.x - cx), y = Math.round(f.y);
+    if (f.rock) { drawRock(x, y, f.life); continue; }
+    if (f.wave) { drawWave(x, y, f.vx); continue; }
+    if (f.cracker) { drawCracker(x, y); continue; }
+    if (f.spark) { ctx.fillStyle = frame % 4 < 2 ? '#ffd93d' : '#ffffff'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = '#ff4d4d'; ctx.fillRect(x - 1, y - 1, 2, 2); continue; }
     ctx.fillStyle = '#d94141'; ctx.fillRect(x - 3, y - 2, 6, 4); ctx.fillRect(x - 2, y - 3, 4, 6);
     ctx.fillStyle = frame % 4 < 2 ? '#ff6b1a' : '#ff8c1a'; ctx.fillRect(x - 2, y - 2, 4, 4);
     ctx.fillStyle = '#ffd93d'; ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -1810,6 +2566,151 @@ function drawWorld() {
   for (const q of petals) drawPetal(Math.round(q.x - cx), Math.round(q.y), q.ph, q.c, q.s);
   for (const f of floats) text(f.s, Math.round(f.x - cx), Math.round(f.y), 1, '#fff', 'center');
 }
+// ================== ECRANUL DE SETĂRI ==================
+// ↑ ↓ alegi · ← → schimbi · Enter / Esc înapoi. Cu mouse-ul sau degetul: atingi săgețile.
+let setSel = 0, setFrom = 'title', confirmReset = false;
+const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const SET_ROWS = [
+  { k: 'muzica', name: 'MUZICĂ', min: 0, max: 10, step: 1, bar: true, show: v => v ? '' : 'OPRITĂ' },
+  { k: 'efecte', name: 'EFECTE SONORE', min: 0, max: 10, step: 1, bar: true, show: v => v ? '' : 'OPRITE' },
+  { k: 'lumina', name: 'LUMINOZITATE', min: 60, max: 140, step: 10, show: v => v + '%' },
+  { k: 'dificultate', name: 'DIFICULTATE', min: 0, max: 2, step: 1, show: v => DIFF[v].name },
+  { k: 'tremur', name: 'TREMURAT ȘI FULGER', show: v => v ? 'DA' : 'NU' },
+  { k: 'comenzi', name: 'COMENZI SUB JOC', show: v => v ? 'DA' : 'NU' },
+  { k: 'ecran', name: 'ECRAN COMPLET', show: () => !fsOK() ? 'INDISPONIBIL' : fsOn() ? 'DA' : 'NU' },
+  { k: 'implicit', name: 'VALORI INIȚIALE', show: () => 'ENTER' },
+  { k: 'sterge', name: 'ȘTERGE PROGRESUL', show: () => 'ENTER' },
+  { k: 'inapoi', name: 'ÎNAPOI', show: () => '' },
+];
+const bar = v => '+'.repeat(v) + '-'.repeat(10 - v);
+const SET_Y0 = 32, SET_DY = 12, SET_VX = 236;
+function gearBox() { return state === 'pause' ? { x: W / 2 - 30, y: 99, w: 18, h: 18 } : { x: W - 22, y: 4, w: 18, h: 18 }; }
+function inGear(q) { const b = gearBox(); return q.x >= b.x - 3 && q.x <= b.x + b.w + 3 && q.y >= b.y - 3 && q.y <= b.y + b.h + 3; }
+function changeSet(row, d) {
+  if (row.k === 'inapoi') { leaveSettings(); return; }
+  if (row.k === 'sterge') { confirmReset = true; SFX.bump(); return; }
+  if (row.k === 'ecran') { toggleFullscreen(); return; }
+  if (row.k === 'implicit') { Object.assign(SET, SET_DEF); SFX.heart(); }
+  else if (typeof SET[row.k] === 'boolean') { SET[row.k] = !SET[row.k]; SFX.jump(); }
+  else {
+    const v = Math.max(row.min, Math.min(row.max, SET[row.k] + d * row.step));
+    if (v === SET[row.k]) { SFX.bump(); return; }
+    SET[row.k] = v;
+  }
+  applySettings(); saveSet();
+  if (row.k === 'muzica') { const n = [72, 76, 79][SET.muzica % 3]; tone(midi(n), 0.15, 'square', 0.04, 0, 0, 'mus'); }
+  else if (row.k !== 'implicit' && typeof SET[row.k] !== 'boolean') SFX.coin();
+}
+function leaveSettings() { saveSet(); state = setFrom; if (setFrom === 'title') menuSel = 3; SFX.poof(); }
+function toggleFullscreen() {
+  if (!fsOK()) { SFX.bump(); return; }
+  const el = document.documentElement;
+  try {
+    const r = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+                     : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    if (r && r.catch) r.catch(() => SFX.bump());
+    SFX.jump();
+  } catch (e) { SFX.bump(); }
+}
+// șterge punctele, recordul și accesoriile (broscoiul cumpărat rămâne al tău)
+function resetProgress() {
+  bank = 0; wallet = 0; best = 0; newUnlocks = [];
+  acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
+  try { localStorage.removeItem('mitu_record'); } catch (e) {}
+  saveAcc(); SFX.boom(); floatMsg = 120;
+}
+let floatMsg = 0;
+function updateSettings() {
+  const n = SET_ROWS.length, row = SET_ROWS[setSel];
+  if (floatMsg > 0) floatMsg--;
+  if (confirmReset) {
+    // fereastra „Sigur?”: Enter / DA șterge, Esc / NU renunță
+    const tapYes = pressed.SetTap && ptr && ptr.y > 84 && ptr.y < 112 && ptr.x < W / 2;
+    const tapNo = pressed.SetTap && ptr && !tapYes;
+    if (pressed.Enter || tapYes) { confirmReset = false; resetProgress(); }
+    else if (pressed.Escape || pressed.Backspace || tapNo) { confirmReset = false; SFX.poof(); }
+    return;
+  }
+  if (pressed.ArrowDown || pressed.KeyS) { setSel = (setSel + 1) % n; SFX.step(); }
+  if (pressed.ArrowUp || pressed.KeyW) { setSel = (setSel + n - 1) % n; SFX.step(); }
+  if ((pressed.ArrowLeft || pressed.KeyA) && row.min !== undefined) changeSet(row, -1);
+  else if ((pressed.ArrowRight || pressed.KeyD) && row.min !== undefined) changeSet(row, 1);
+  else if ((pressed.ArrowLeft || pressed.ArrowRight || pressed.KeyA || pressed.KeyD) && typeof SET[row.k] === 'boolean') changeSet(row, 1);
+  else if (pressed.Enter || pressed.Space) changeSet(row, 1);
+  if (pressed.Escape || pressed.Digit4 || pressed.Numpad4) { leaveSettings(); return; }
+  if (pressed.SetTap && ptr) {
+    const i = Math.floor((ptr.y - SET_Y0 + 4) / SET_DY);
+    if (inGear(ptr)) { leaveSettings(); return; }
+    if (i >= 0 && i < n) {
+      setSel = i; const r = SET_ROWS[i];
+      if (r.min !== undefined) changeSet(r, ptr.x < SET_VX ? -1 : 1);
+      else changeSet(r, 1);
+    }
+  }
+}
+const GEAR_PX = [
+  '.....###.....',
+  '..#..#o#..#..',
+  '.#o###o###o#.',
+  '..#ooooooo#..',
+  '..#oo###oo#..',
+  '###o#...#o###',
+  '#ooo#...#ooo#',
+  '###o#...#o###',
+  '..#oo###oo#..',
+  '..#ooooooo#..',
+  '.#o###o###o#.',
+  '..#..#o#..#..',
+  '.....###.....',
+];
+function drawGear(cx, cy, col, dark, turn = 0) {
+  // rotiță dințată pixelată (13x13); turn = rotire în sferturi, pentru animație
+  const x0 = Math.round(cx) - 6, y0 = Math.round(cy) - 6;
+  for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) {
+    let sx = x, sy = y;
+    for (let t = 0; t < (turn & 1); t++) [sx, sy] = [12 - sy, sx];
+    const c = GEAR_PX[sy][sx];
+    if (c === '.') continue;
+    ctx.fillStyle = c === '#' ? dark : col; ctx.fillRect(x0 + x, y0 + y, 1, 1);
+  }
+}
+function drawSettings() {
+  if (setFrom === 'pause') { drawWorld(); drawHUD(); }
+  else { theme = THEMES[3]; drawBG(frame * 0.3, THEMES[3]); }
+  ctx.fillStyle = 'rgba(30,21,48,.86)'; ctx.fillRect(10, 8, W - 20, H - 16);
+  ctx.fillStyle = '#b388ff'; ctx.fillRect(10, 8, W - 20, 1); ctx.fillRect(10, H - 9, W - 20, 1); ctx.fillRect(10, 8, 1, H - 16); ctx.fillRect(W - 11, 8, 1, H - 16);
+  drawGear(28, 21, '#ffd93d', '#2b1d2e');
+  text('SETĂRI', W / 2, 15, 2, '#ffd93d', 'center', '#4b2a9a');
+  const b = gearBox();
+  text('X', b.x + b.w / 2 - 6, b.y + 6, 1, '#ff7aa2', 'left');
+  SET_ROWS.forEach((r, i) => {
+    const y = SET_Y0 + i * SET_DY, sel = i === setSel, col = sel ? '#ffd93d' : '#c9b8e8';
+    if (sel) { ctx.fillStyle = 'rgba(179,136,255,.18)'; ctx.fillRect(16, y - 3, W - 32, 11); if (blink()) text('>', 20, y, 1, '#ffd93d'); }
+    text(r.name, 28, y, 1, col);
+    const v = r.show(SET[r.k]);
+    if (r.min !== undefined) {
+      text('<', SET_VX - 36, y, 1, SET[r.k] > r.min ? col : '#5b4d7a');
+      text('>', SET_VX + 58, y, 1, SET[r.k] < r.max ? col : '#5b4d7a');
+      if (!r.bar) text(v, SET_VX + 9, y, 1, r.k === 'dificultate' ? ['#8fe0c8', '#fff', '#ff7aa2'][SET[r.k]] : '#fff', 'center');
+      else if (!SET[r.k]) text(v, SET_VX + 9, y, 1, '#ff7aa2', 'center');
+      else for (let j = 0; j < 10; j++) { ctx.fillStyle = j < SET[r.k] ? (j < 6 ? '#8fe0c8' : j < 8 ? '#ffd93d' : '#ff7aa2') : '#3d3060'; ctx.fillRect(SET_VX - 27 + j * 8, y + 3 - Math.floor(j / 3), 6, 3 + Math.floor(j / 3)); }
+    } else if (v) text(v, SET_VX + 9, y, 1, v === 'NU' ? '#ff7aa2' : v === 'DA' ? '#8fe0c8' : v === 'INDISPONIBIL' ? '#5b4d7a' : col, 'center');
+  });
+  const note = SET_ROWS[setSel].k === 'dificultate' && setFrom === 'pause' ? 'VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR'
+    : floatMsg > 0 ? 'PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!' : 'SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI';
+  text(note, W / 2, H - 18, 1, floatMsg > 0 ? '#ffd93d' : '#8f86aa', 'center', null);
+  if (confirmReset) {
+    ctx.fillStyle = 'rgba(15,10,25,.7)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ff7aa2'; ctx.fillRect(40, 48, W - 80, 72); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(41, 49, W - 82, 70);
+    text('SIGUR?', W / 2, 54, 2, '#ff7aa2', 'center');
+    text('SE ȘTERG PUNCTELE, RECORDUL', W / 2, 70, 1, '#fff', 'center');
+    text('ȘI ACCESORIILE DEBLOCATE', W / 2, 78, 1, '#fff', 'center');
+    ctx.fillStyle = '#d94141'; ctx.fillRect(70, 92, 70, 16); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(180, 92, 70, 16);
+    text('DA: ENTER', 105, 97, 1, '#fff', 'center'); text('NU: ESC', 215, 97, 1, '#fff', 'center');
+  }
+}
+
 function drawHUD() {
   if (!twoP) {
     for (let i = 0; i < Math.max(3, lives[0]); i++) ctx.drawImage(i < lives[0] ? HEART : HEART_E, 6 + i * 9, 6);
@@ -1829,10 +2730,17 @@ function drawHUD() {
   text('SCOR ' + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
   if (dragon && dragon.active && !dragon.dead) {
-    text('DRAGONUL', W / 2, 16, 1, '#ff6b6b', 'center');
+    const bk = dragon.kind, bn = { troll: ['TROLUL', '#8fe0c8'], lion: ['LEUL CHINEZESC', '#ffd93d'] }[bk] || ['DRAGONUL', '#ff6b6b'];
+    text(bn[0], W / 2, 16, 1, bn[1], 'center');
     ctx.fillStyle = '#2b1d2e'; ctx.fillRect(W / 2 - 41, 24, 82, 6);
     ctx.fillStyle = '#5e2a3a'; ctx.fillRect(W / 2 - 40, 25, 80, 4);
     ctx.fillStyle = '#ff4d4d'; ctx.fillRect(W / 2 - 40, 25, Math.round(80 * dragon.hp / dragon.max), 4);
+    if (dragon.shield > 0) {
+      // scutul se vede ca o bară albastră peste viață
+      ctx.fillStyle = '#2b1d2e'; ctx.fillRect(W / 2 - 41, 31, 82, 5);
+      ctx.fillStyle = '#8fd3ff'; ctx.fillRect(W / 2 - 40, 32, Math.round(80 * dragon.shield / dragon.shieldMax), 3);
+      text('SCUT', W / 2 - 46, 31, 1, '#8fd3ff', 'right');
+    }
   }
 }
 function panel(y, h) {
@@ -1864,24 +2772,35 @@ function draw() {
     text('RECORD ' + best + '   PUNCTE ' + wallet, W / 2, 99, 1, '#ffd93d', 'center');
     const gy = Math.round(Math.abs(Math.sin(frame * 0.07 + 1.5)) * -10), gimg = gy < -3 ? (Math.floor(frame / 5) % 2 ? PIG.fly : PIG.jump) : PIG.idle;
     ctx.save(); ctx.translate(W / 2 + 70, 0); ctx.scale(-1, 1); ctx.drawImage(gimg, 0, 126 + gy, 24, 24); drawAcc(ctx, 'pigeon', acc.pigeon, 0, 126 + gy, 2); ctx.restore();
-    text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE', 4, H - 8, 1, '#fff4e0', 'left', null);
+    { const g = gearBox(), sel = menuSel === 3, hov = sel && blink();
+      ctx.fillStyle = sel ? '#ffd93d' : '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2);
+      ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
+      drawGear(g.x + g.w / 2, g.y + g.h / 2, hov ? '#fff4e0' : '#ffd93d', '#2b1d2e', sel ? Math.floor(frame / 12) : 0);
+      if (sel) text('SETĂRI', g.x + g.w / 2 - 4, g.y + g.h + 4, 1, '#ffd93d', 'center'); }
+    text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI', 4, H - 8, 1, '#fff4e0', 'left', null);
     return;
   }
   if (state === 'wardrobe') { drawWardrobe(); return; }
+  if (state === 'settings') { drawSettings(); return; }
   drawWorld(); drawHUD();
-  if (flashT > 0) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
+  if (flashT > 0 && SET.tremur) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
   if (superT > 0 && state !== 'title') drawSuper();
   if (state === 'play' && banner > 0) {
     panel(58, 42);
     text('NIVEL ' + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
   }
-  if (state === 'pause') { panel(66, 40); text('PAUZĂ', W / 2, 74, 3, '#fff', 'center'); text('P PENTRU A CONTINUA', W / 2, 96, 1, '#ffd93d', 'center'); }
+  if (state === 'pause') {
+    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text('P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
+    const g = gearBox(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
+    drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text('4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
+  }
   if (state === 'clear') {
     panel(58, 42);
     const boss = levelIdx === LEVELS.length - 1;
+    const msg = { 3: 'DRAGONUL A FOST ÎNVINS', 7: 'TROLUL S-A FĂCUT PIATRĂ', 11: 'LEUL A FOST ÎMBLÂNZIT' }[levelIdx] || 'NIVEL TERMINAT';
     text(boss ? 'VICTORIE!' : 'BRAVO!', W / 2, 64, 3, '#ffd93d', 'center');
-    text(boss ? 'DRAGONUL A FOST ÎNVINS' : 'NIVEL TERMINAT', W / 2, 88, 1, '#fff', 'center');
+    text(msg, W / 2, 88, 1, '#fff', 'center');
   }
   if (state === 'over') {
     panel(46, 76);
@@ -1910,7 +2829,7 @@ function fit() {
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
   document.getElementById('pad').style.width = W * s + 'px';
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); fit(); applySettings();
 // pentru teste: ?nivel=4 sare direct la un nivel, ?jucatori=2 pornește cu porumbelul
 const lvParam = +(new URLSearchParams(location.search).get('nivel') || 0);
 const twoParam = new URLSearchParams(location.search).get('jucatori') === '2';

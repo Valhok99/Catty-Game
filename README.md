@@ -2,7 +2,7 @@
 
 Un joc de platforme retro, în stil pixel art, făcut doar cu **HTML, CSS și JavaScript** — fără biblioteci, fără imagini externe. Personajele, fontul pixel și muzica chiptune sunt generate din cod.
 
-Mițu, o pisicuță magician (singur sau împreună cu Gugu, un porumbel) cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și la final se luptă cu un dragon.
+Mițu, o pisicuță magician (singur sau împreună cu Gugu, un porumbel) cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și se luptă cu un dragon. Apoi pleacă prin Europa: Paris, Veneția, Alpi și fiordurile Norvegiei, unde îl așteaptă trolul. La final ajunge în Asia: Japonia, pădurea de bambus, Marele Zid și templul unde îl păzește leul chinezesc, boss-ul final.
 
 ## Cum joc
 
@@ -81,12 +81,27 @@ Pentru testare: în `index.html`, `const FROG_FOR_POINTS = false;` devine `true`
 
 ## Premiile de la final 🏆
 
-După ce dragonul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
+După ce leul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
 
 - **Mițu** primește un ghem de lână violet pe o pernuță aurie.
 - **Gugu** primește o cupă de aur cu o baghetă înăuntru.
 
 Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul dintre voi a ieșit (a rămas fără vieți) în ultimul nivel, apare doar premiul celui care a câștigat.
+
+## Setări ⚙️
+
+Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sau tasta **4**, sau coboară cu ↓ până la ea și Enter). Din **pauză** (P) intri tot cu **4** sau cu rotița.
+
+- **Muzică** și **Efecte sonore**: volum separat, de la 0 (oprit) la 10
+- **Luminozitate**: 60% – 140%
+- **Dificultate**: UȘOR (5 vieți, broaștele sar mai rar, dragonul scuipă mai rar), NORMAL (3 vieți), GREU (2 vieți, totul mai rapid)
+- **Tremurat și fulger**: oprește tremuratul ecranului și fulgerele albe
+- **Comenzi sub joc**: ascunde textul cu taste de sub ecran
+- **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
+- **Valori inițiale**: pune setările înapoi cum erau
+- **Șterge progresul**: după confirmare, șterge punctele, recordul și accesoriile deblocate (broscoiul cumpărat rămâne)
+
+↑ ↓ alegi, ← → schimbi, Esc înapoi. Pe telefon atingi săgețile. Setările rămân salvate în browser.
 
 ## Niveluri
 
@@ -94,6 +109,36 @@ Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul
 2. Lacul de cristal
 3. Zidurile castelului
 4. Turnul dragonului (boss)
+5. Parisul de poveste: acoperișuri pariziene, felinare și Turnul Eiffel la final
+6. Veneția pe apă: canale cu gondole pe care sari, poduri și case colorate
+7. Alpii înzăpeziți: munți cu zăpadă, brazi, cabane de lemn și ninsoare
+8. Fiordul trolului (boss): noapte cu aurora boreală
+9. Grădina cireșilor: Muntele Fuji, cireși înfloriți, porți torii, petale care cad și un iaz cu nuferi
+10. Pădurea de bambus: bambus cât vezi cu ochii și urși panda care ronțăie
+11. Marele Zid: mergi pe zid, printre turnuri de pază și lampioane
+12. Templul leului (boss final): noapte cu artificii, pagode și lampioane
+
+## Trolul 🧌
+
+Trolul are un **scut rotund de lemn**: până nu-l spargi, toate loviturile ajung în scut (bara albastră „SCUT” de sub viața lui), iar scutul crapă tot mai tare. Abia după ce se sparge îi poți scădea viața.
+
+Trolul doarme până te apropii. Apoi:
+- merge după tine cu bâta în mână,
+- aruncă bolovani în arc (când e furios, trei deodată),
+- sare și, când aterizează, pornesc pe jos două valuri de pietre: sari peste ele!
+
+Îl lovești ca pe dragon: sari pe capul lui, cu stele, cu laserul, cu fulgerele lui Gugu. Când e învins se face piatră, ca în poveștile din Norvegia, și rămâne statuie.
+
+## Leul chinezesc 🦁
+
+Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
+- se ghemuiește și tremură (ochii îi sclipesc), apoi se năpustește în fugă de-a lungul templului: sari peste el sau urcă pe o platformă,
+- când se lovește de perete amețește câteva clipe (îi zboară stele deasupra capului): atunci e momentul să-l lovești,
+- aruncă petarde care explodează în scântei,
+- sare peste tine și, când aterizează, pornesc valuri pe jos,
+- când e furios (sub jumătate de viață), rage și scuipă un cerc de flăcări, iar totul merge mai repede.
+
+În timp ce fuge, loviturile îl ating doar pe jumătate. Când e învins, leul se îmblânzește, se așază și îi zboară inimioare.
 
 ## Cum modific nivelurile
 
@@ -112,10 +157,16 @@ Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul
 | `h` | inimă |
 | `g` | broască rea |
 | `D` | dragon |
+| `X` | trolul (boss) |
+| `Y` | leul chinezesc (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
+| `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
+| `Q` `N` `Z` | decor: poartă torii, panda, pagodă |
+
+Pe nivelul Veneției, `L` se desenează ca gondolă în loc de nufăr. În Asia, felinarul `l` devine lampion roșu, iar copacul `t` devine cireș înflorit sau bambus.
 
 Toate rândurile unui nivel trebuie să aibă aceeași lungime.
 
-Pentru testare, poți sări direct la un nivel: `index.html?nivel=4`.
+Pentru testare, poți sări direct la un nivel: `index.html?nivel=12`.
