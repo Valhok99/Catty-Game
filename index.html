@@ -19,6 +19,33 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 .btn.a{background:#ff7aa2}.btn.m{background:#ffd93d;color:#4b2a9a}
 .btn.on{transform:translateY(4px);box-shadow:0 1px 0 #160f24}
 @media (pointer:coarse){#pad{display:flex}.hint{display:none}}
+/* butoane mici pe telefon: pauză și setări */
+#pad .mid{flex-direction:column;gap:10px}
+.sbtn{width:48px;height:48px;border-radius:12px;background:#2b1d4e;border:3px solid #160f24;color:#ffd93d;font:700 20px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:0}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
+/* panoul de setări pentru telefon (degete mari, butoane mari) */
+#setp{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(14,9,26,.78);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));touch-action:pan-y}
+#setp.on{display:flex}
+#setp .card{width:100%;max-width:460px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1e1530;border:4px solid #7b4bd6;border-radius:10px;box-shadow:0 0 0 4px #160f24,0 20px 50px rgba(0,0,0,.6);padding:14px 16px 16px;touch-action:pan-y}
+#setp h2{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;color:#ffd93d;font-size:22px;letter-spacing:2px}
+#setp .x{width:48px;height:48px;border-radius:10px;border:3px solid #160f24;background:#ff7aa2;color:#fff;font:700 22px ui-monospace,monospace;touch-action:manipulation}
+#setp .row{padding:10px 0;border-top:1px solid #3d3060}
+#setp .lab{display:flex;justify-content:space-between;font-size:16px;color:#f4e9ff;margin-bottom:8px}
+#setp .lab b{color:#ffd93d;font-weight:700}
+#setp .ctl{display:flex;align-items:center;gap:10px}
+#setp .st{flex:none;width:48px;height:48px;border-radius:10px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 24px ui-monospace,monospace;touch-action:manipulation;padding:0}
+#setp input[type=range]{flex:1;height:48px;accent-color:#ffd93d;touch-action:pan-x}
+#setp .seg{display:flex;gap:8px}
+#setp .seg button,#setp .tog,#setp .wide{flex:1;min-height:48px;border-radius:10px;border:3px solid #160f24;background:#3d3060;color:#c9b8e8;font:700 16px ui-monospace,monospace;touch-action:manipulation}
+#setp .seg button.on{background:#ffd93d;color:#2b1d2e}
+#setp .tog{width:100%}
+#setp .tog.on{background:#3fb59a;color:#fff}
+#setp .wide{width:100%;margin-top:6px}
+#setp .danger{background:#d94141;color:#fff}
+#setp .go{background:#ffd93d;color:#2b1d2e;font-size:18px}
+#setp .ask{display:none;gap:8px;margin-top:8px}
+#setp .ask.on{display:flex}
+#setp .note{font-size:13px;color:#8fe0c8;min-height:18px;margin-top:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -26,8 +53,32 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 <div id="wrap"><canvas id="game" width="320" height="176"></canvas></div>
 <p class="hint">Singur: <b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie (ține apăsat = laser) · <b>Shift</b> fugă · <b>P</b> pauză · <b>M</b> sunet<br>
 2 jucători: 🐱 Mițu <b>A D</b> mers · <b>W</b> săritură · <b>X</b> magie (ține = laser) · <b>Shift stânga</b> fugă &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> mers · <b>↑</b> săritură/zbor · <b>↓</b> pene (ține = fulgere) · <b>Shift dreapta</b> fugă</p>
+<div id="setp" role="dialog" aria-modal="true" aria-label="Setări">
+  <div class="card">
+    <h2><span>⚙ SETĂRI</span><button class="x" data-a="close" aria-label="Închide">✕</button></h2>
+    <div class="row"><div class="lab">Muzică <b id="v_muzica"></b></div>
+      <div class="ctl"><button class="st" data-k="muzica" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_muzica" min="0" max="10" step="1"><button class="st" data-k="muzica" data-d="1" aria-label="Mai tare">+</button></div></div>
+    <div class="row"><div class="lab">Efecte sonore <b id="v_efecte"></b></div>
+      <div class="ctl"><button class="st" data-k="efecte" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_efecte" min="0" max="10" step="1"><button class="st" data-k="efecte" data-d="1" aria-label="Mai tare">+</button></div></div>
+    <div class="row"><div class="lab">Luminozitate <b id="v_lumina"></b></div>
+      <div class="ctl"><button class="st" data-k="lumina" data-d="-1" aria-label="Mai întunecat">−</button><input type="range" id="r_lumina" min="60" max="140" step="10"><button class="st" data-k="lumina" data-d="1" aria-label="Mai luminos">+</button></div></div>
+    <div class="row"><div class="lab">Dificultate</div>
+      <div class="seg" id="seg_dif"><button data-v="0">UȘOR</button><button data-v="1">NORMAL</button><button data-v="2">GREU</button></div>
+      <div class="note" id="n_dif"></div></div>
+    <div class="row"><div class="lab">Tremurat și fulger</div><button class="tog" id="t_tremur"></button></div>
+    <div class="row" id="row_fs"><div class="lab">Ecran complet</div><button class="tog" id="t_ecran"></button></div>
+    <div class="row">
+      <button class="wide" data-a="def">Valori inițiale</button>
+      <button class="wide danger" data-a="reset">Șterge progresul</button>
+      <div class="ask" id="ask"><button class="wide danger" data-a="yes">DA, șterge</button><button class="wide" data-a="no">NU</button></div>
+      <div class="note" id="n_reset"></div>
+    </div>
+    <button class="wide go" data-a="close">Înapoi la joc</button>
+  </div>
+</div>
 <div id="pad">
   <div><button class="btn" data-k="left" aria-label="Stânga">◀</button><button class="btn" data-k="right" aria-label="Dreapta">▶</button></div>
+  <div class="mid"><button class="sbtn" id="b_pause" aria-label="Pauză">II</button><button class="sbtn" id="b_set" aria-label="Setări">⚙</button></div>
   <div><button class="btn m" data-k="magic" aria-label="Magie">✦</button><button class="btn a" data-k="jump" aria-label="Sari">A</button></div>
 </div>
 <script>
@@ -1392,7 +1443,7 @@ function update() {
   if (state === 'title') {
     if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 4;
     if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 3) % 4;
-    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 3)) { setFrom = 'title'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 3)) openSettings('title');
     else if (TWO_KEY()) startGame(true);
     else if (ONE_KEY()) startGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
@@ -1415,7 +1466,7 @@ function update() {
     if (pressed.ArrowLeft) step('pigeon', -1); if (pressed.ArrowRight) step('pigeon', 1);
     if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
   }
-  else if (state === 'settings') updateSettings();
+  else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -1426,7 +1477,7 @@ function update() {
     else { updatePlay(); updateCommon(); }
   }
   else if (state === 'pause') {
-    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) { setFrom = 'pause'; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic(); }
+    if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) openSettings('pause');
     else if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play';
   }
   else if (state === 'dying') {
@@ -2603,6 +2654,61 @@ function changeSet(row, d) {
   else if (row.k !== 'implicit' && typeof SET[row.k] !== 'boolean') SFX.coin();
 }
 function leaveSettings() { saveSet(); state = setFrom; if (setFrom === 'title') menuSel = 3; SFX.poof(); }
+// ---------- setările pe telefon: un panou mare, cu butoane pentru degete ----------
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches;
+const SP = document.getElementById('setp');
+let panelOn = false;
+function openSettings(from) {
+  setFrom = from; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic();
+  if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
+}
+function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
+function syncPanel() {
+  for (const k of ['muzica', 'efecte', 'lumina']) document.getElementById('r_' + k).value = SET[k];
+  document.getElementById('v_muzica').textContent = SET.muzica ? SET.muzica + ' / 10' : 'OPRITĂ';
+  document.getElementById('v_efecte').textContent = SET.efecte ? SET.efecte + ' / 10' : 'OPRITE';
+  document.getElementById('v_lumina').textContent = SET.lumina + '%';
+  document.querySelectorAll('#seg_dif button').forEach(b => b.classList.toggle('on', +b.dataset.v === SET.dificultate));
+  document.getElementById('n_dif').textContent = ['5 vieți, dușmanii sunt mai blânzi', '3 vieți, jocul obișnuit', '2 vieți, totul e mai rapid'][SET.dificultate] + (setFrom === 'pause' ? ' (viețile se schimbă la jocul următor)' : '');
+  const tr = document.getElementById('t_tremur'); tr.textContent = SET.tremur ? 'DA' : 'NU'; tr.classList.toggle('on', SET.tremur);
+  document.getElementById('row_fs').style.display = fsOK() ? '' : 'none';
+  const fs = document.getElementById('t_ecran'); fs.textContent = fsOn() ? 'DA' : 'NU'; fs.classList.toggle('on', fsOn());
+}
+function setVal(k, v) {
+  const row = SET_ROWS.find(r => r.k === k);
+  v = Math.max(row.min, Math.min(row.max, v));
+  if (v === SET[k]) return;
+  SET[k] = v; applySettings(); saveSet(); syncPanel();
+  if (k === 'muzica') { if (v) tone(midi([72, 76, 79][v % 3]), 0.15, 'square', 0.04, 0, 0, 'mus'); } else SFX.coin();
+}
+for (const k of ['muzica', 'efecte', 'lumina']) document.getElementById('r_' + k).addEventListener('input', e => { audioInit(); setVal(k, +e.target.value); });
+SP.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  audioInit();
+  const a = b.dataset.a, row = SET_ROWS.find(r => r.k === b.dataset.k);
+  if (b.dataset.d) setVal(b.dataset.k, SET[b.dataset.k] + (+b.dataset.d) * row.step);
+  else if (b.parentElement.id === 'seg_dif') { SET.dificultate = +b.dataset.v; saveSet(); syncPanel(); SFX.coin(); }
+  else if (b.id === 't_tremur') { SET.tremur = !SET.tremur; saveSet(); syncPanel(); SFX.jump(); }
+  else if (b.id === 't_ecran') { toggleFullscreen(); setTimeout(syncPanel, 300); }
+  else if (a === 'def') { Object.assign(SET, SET_DEF); applySettings(); saveSet(); syncPanel(); SFX.heart(); }
+  else if (a === 'reset') { document.getElementById('ask').classList.add('on'); document.getElementById('n_reset').textContent = 'Sigur? Se șterg punctele, recordul și accesoriile.'; SFX.bump(); }
+  else if (a === 'no') { document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; SFX.poof(); }
+  else if (a === 'yes') { resetProgress(); document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = 'Progres șters. O luăm de la început!'; }
+  else if (a === 'close') closePanel();
+});
+SP.addEventListener('pointerdown', e => e.stopPropagation());
+document.addEventListener('fullscreenchange', () => { if (panelOn) syncPanel(); fit(); });
+// butoanele mici de pe telefon: pauză și setări
+document.getElementById('b_pause').addEventListener('click', () => {
+  audioInit();
+  if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play';
+});
+document.getElementById('b_set').addEventListener('click', () => {
+  audioInit();
+  if (state === 'title') openSettings('title');
+  else if (state === 'play' || state === 'pause') { state = 'pause'; openSettings('pause'); }
+});
+['b_pause', 'b_set'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation()));
 function toggleFullscreen() {
   if (!fsOK()) { SFX.bump(); return; }
   const el = document.documentElement;
@@ -2791,9 +2897,9 @@ function draw() {
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
   }
   if (state === 'pause') {
-    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text('P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
+    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text(IS_TOUCH ? 'ATINGE ECRANUL CA SĂ CONTINUI' : 'P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
     const g = gearBox(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
-    drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text('4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
+    drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text(IS_TOUCH ? 'SETĂRI' : '4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
   }
   if (state === 'clear') {
     panel(58, 42);

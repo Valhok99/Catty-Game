@@ -101,7 +101,9 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Valori inițiale**: pune setările înapoi cum erau
 - **Șterge progresul**: după confirmare, șterge punctele, recordul și accesoriile deblocate (broscoiul cumpărat rămâne)
 
-↑ ↓ alegi, ← → schimbi, Esc înapoi. Pe telefon atingi săgețile. Setările rămân salvate în browser.
+↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
+
+**Pe telefon** se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
 
 ## Niveluri
 
