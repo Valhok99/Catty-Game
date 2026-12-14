@@ -97,6 +97,8 @@ Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul
 
 Cine mănâncă acadeaua poate face **dublă săritură** până la sfârșitul nivelului: mai apeși o dată pe săritură în aer. Gugu primește o bătaie de aripi în plus. Acadeaua apare și sus, lângă monede sau inimi, cât timp ai puterea ei.
 
+La **nivelul 12, cu leul chinezesc**, acadeaua e **de aur**: pe lângă dubla săritură îți dă **5 secunde de invincibilitate**. Cât ține, personajul strălucește într-o aură aurie, iar sus apare o bară aurie care se golește. În ultima secundă aura clipește.
+
 ## Setări ⚙️
 
 Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sau tasta **4**, sau coboară cu ↓ până la ea și Enter). Din **pauză** (P) intri tot cu **4** sau cu rotița.

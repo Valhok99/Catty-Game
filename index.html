@@ -817,7 +817,8 @@ function breakCrate(tx, ty) {
   if (tileAt(tx, ty) !== 'O') return false;
   tiles[ty][tx] = '.'; SFX.stomp(); tone(260, 0.1, 'square', 0.05, -120, 0.04);
   puff(tx * T + 8, ty * T + 8, 14, ['#b07a4a', '#8a5a3a', '#e0b07a', '#5e3a22'], 2.2);
-  lollies.push({ x: tx * T + 4, y: ty * T + 2, vy: -3.2, t: 0 });
+  // la leul chinezesc (ultimul nivel) acadeaua e de aur
+  lollies.push({ x: tx * T + 4, y: ty * T + 2, vy: -3.2, t: 0, gold: levelIdx === LEVELS.length - 1 });
   score += 100; floatText('100', tx * T + 8, ty * T);
   return true;
 }
@@ -880,8 +881,9 @@ const STORM = ['#8fd3ff', '#ffffff', '#ffd93d', '#b388ff'];
 const FEATHERS = ['#d6dbe6', '#9aa3b8', '#3fb59a', '#ffffff'];
 function floatText(s, x, y) { floats.push({ s, x, y, life: 50 }); }
 
+const GOLD_T = 300; // 5 secunde de invincibilitate de la acadeaua de aur
 function hurt(p, fromX) {
-  if (p.inv > 0 || state !== 'play') return;
+  if (p.inv > 0 || p.gold > 0 || state !== 'play') return;
   lives[p.slot]--; shake = 10; SFX.hurt();
   if (p.kind === 'pigeon') puff(p.x + 5, p.y + 6, 8, FEATHERS, 1.4);
   if (lives[p.slot] <= 0) { knockOut(p); return; }
@@ -1150,6 +1152,12 @@ function updatePlayer(p) {
   if (p.running && p.anim % 10 === 0) SFX.step();
   if (p.running && frame % 4 === 0) puff(p.x + 5 - p.face * 4, p.y + p.h, 2, ['#fff4e0', '#e8d8c8'], 0.5, 0.4);
   if (p.inv > 0) p.inv--;
+  if (p.gold > 0) {
+    p.gold--;
+    if (frame % 3 === 0) particles.push({ x: p.x + Math.random() * 10, y: p.y + p.h - Math.random() * 14, vx: (Math.random() - 0.5) * 0.6, vy: -0.8 - Math.random(), life: 20, c: ['#ffd93d', '#fff6b0', '#e8a317'][frame % 3] });
+    if (p.gold < 60 && p.gold % 15 === 0) tone(1320, 0.05, 'triangle', 0.04);
+    if (p.gold === 0) { SFX.poof(); puff(p.x + 5, p.y + 6, 10, ['#ffd93d', '#fff6b0'], 1.4); }
+  }
 
   // țepi
   const l = Math.floor(p.x / T), r = Math.floor((p.x + p.w - 0.01) / T), b = Math.floor((p.y + p.h - 0.01) / T);
@@ -1186,8 +1194,10 @@ function updatePlay() {
       const l = lollies[i];
       if (overlap(p, { x: l.x, y: l.y, w: 8, h: 12 })) {
         lollies.splice(i, 1); p.candy = true; p.airJumps = 1; if (p.kind === 'pigeon') p.flaps = 3;
-        SFX.heart(); SFX.yay(); score += 500; floatText('DUBLĂ SĂRITURĂ!', p.x + 5, p.y - 8);
-        puff(l.x + 4, l.y + 4, 14, ['#5ccf5c', '#ffffff', '#9af08a', '#ffd93d'], 1.8);
+        SFX.heart(); SFX.yay(); score += 500;
+        if (l.gold) { p.gold = GOLD_T; p.candyGold = true; SFX.superMitu(); floatText('INVINCIBIL 5 SECUNDE!', p.x + 5, p.y - 8); }
+        else floatText('DUBLĂ SĂRITURĂ!', p.x + 5, p.y - 8);
+        puff(l.x + 4, l.y + 4, 14, l.gold ? ['#ffd93d', '#fff6b0', '#e8a317', '#ffffff'] : ['#5ccf5c', '#ffffff', '#9af08a', '#ffd93d'], 1.8);
       }
     }
     for (let i = hearts.length - 1; i >= 0; i--) {
@@ -2214,14 +2224,16 @@ function drawCrate(sx, sy) {
   ctx.fillStyle = '#e0b07a'; ctx.fillRect(sx + 3, sy + 3, 4, 1); ctx.fillRect(sx + 1, sy + 1, T - 2, 1);
   ctx.fillStyle = '#5e3a22'; ctx.fillRect(sx + 2, sy + 2, 1, 1); ctx.fillRect(sx + T - 3, sy + 2, 1, 1); ctx.fillRect(sx + 2, sy + T - 3, 1, 1); ctx.fillRect(sx + T - 3, sy + T - 3, 1, 1);
 }
-function drawLolly(x, y, sc = 1) {
+function drawLolly(x, y, sc = 1, gold = false) {
   // acadea în ambalaj verde cu alb (dungi), legată cu fundiță, pe bețișor alb
   const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a * sc, y + b * sc, w * sc, h * sc); };
   R(3, 7, 2, 6, '#2b1d2e'); R(3, 7, 1, 6, '#ffffff'); R(4, 7, 1, 6, '#d6dbe6');
   R(1, -1, 6, 1, '#2b1d2e'); R(0, 0, 8, 6, '#2b1d2e'); R(1, 6, 6, 1, '#2b1d2e');
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((j === 0 || j === 5) && (i === 0 || i === 7)) continue; R(i, j, 1, 1, ((i + j) >> 1) % 2 ? '#ffffff' : '#3fb54a'); }
+  const A = gold ? '#e8a317' : '#3fb54a', B = gold ? '#ffd93d' : '#ffffff';
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((j === 0 || j === 5) && (i === 0 || i === 7)) continue; R(i, j, 1, 1, ((i + j) >> 1) % 2 ? B : A); }
   R(1, 0, 2, 1, '#ffffff');
-  R(1, 7, 2, 2, '#3fb54a'); R(5, 7, 2, 2, '#3fb54a'); R(3, 7, 2, 1, '#ffffff'); R(0, 8, 1, 1, '#3fb54a'); R(7, 8, 1, 1, '#3fb54a');
+  R(1, 7, 2, 2, A); R(5, 7, 2, 2, A); R(3, 7, 2, 1, B); R(0, 8, 1, 1, A); R(7, 8, 1, 1, A);
+  if (gold && frame % 40 < 20) R(6, 1, 1, 1, '#ffffff');
 }
 function drawStar(x, y, big) {
   ctx.fillStyle = '#ffd93d';
@@ -2558,7 +2570,7 @@ function drawWorld() {
     const s = Math.abs(Math.cos(frame * 0.08 + c.ph)), w = Math.max(2, Math.round(8 * s));
     ctx.drawImage(COIN, Math.round(sx + 4 - w / 2), Math.round(c.y + Math.sin(frame * 0.06 + c.ph) * 1.5), w, 8);
   }
-  for (const l of lollies) { const sx = Math.round(l.x - cx); if (sx > -12 && sx < W) { const by = l.vy === null ? Math.round(Math.sin(l.t * 0.08) * 2) : 0; if (l.t % 30 < 15) drawStar(sx + 10, Math.round(l.y) + by, false); drawLolly(sx, Math.round(l.y) + by); } }
+  for (const l of lollies) { const sx = Math.round(l.x - cx); if (sx > -12 && sx < W) { const by = l.vy === null ? Math.round(Math.sin(l.t * 0.08) * 2) : 0; if (l.t % 30 < 15) drawStar(sx + 10, Math.round(l.y) + by, false); drawLolly(sx, Math.round(l.y) + by, 1, l.gold); } }
   for (const h of hearts) { const sx = h.x - cx; if (sx > -10 && sx < W) ctx.drawImage(HEART, sx, h.y + Math.round(Math.sin(frame * 0.1) * 1.5)); }
   for (const e of enemies) {
     const sx = Math.round(e.x - cx); if (sx < -16 || sx > W + 4) continue;
@@ -2608,6 +2620,15 @@ function drawWorld() {
     else if (isCat && (p.charge > 12 || p.proud > 0) && p.onGround) img = CAT.charge;
     if (state === 'dying') img = S.jump;
     let sx = Math.round(p.x - cx - 1), sy = Math.round(p.y + p.h - img.height);
+    if (p.gold > 0 && (p.gold > 60 || Math.floor(p.gold / 5) % 2)) {
+      // aura aurie: două inele care pulsează și raze care se rotesc
+      const ax = sx + img.width / 2, ay = sy + img.height / 2, pr = Math.sin(frame * 0.25) * 1.5;
+      ctx.globalCompositeOperation = 'lighter';
+      pDisc(Math.round(ax), Math.round(ay), Math.round(img.height * 0.85 + pr), 'rgba(255,170,20,.38)');
+      pDisc(Math.round(ax), Math.round(ay), Math.round(img.height * 0.6 + pr), 'rgba(255,220,90,.4)');
+      ctx.globalCompositeOperation = 'source-over';
+      for (let k = 0; k < 8; k++) { const a = frame * 0.08 + k * Math.PI / 4, r = img.height * 0.75 + 3 + pr; ctx.fillStyle = k % 2 ? '#ffd93d' : '#fff6b0'; ctx.fillRect(Math.round(ax + Math.cos(a) * r) - 1, Math.round(ay + Math.sin(a) * r) - 1, 2, 2); }
+    }
     if (!pig && p.charge > 12 && state === 'play') {
       // se leagănă fericit cât se încarcă, apoi tremură de nerăbdare
       if (p.charge >= CHARGE_FULL) sx += frame % 4 < 2 ? -1 : 1;
@@ -2909,7 +2930,8 @@ function drawHUD() {
     });
     ctx.drawImage(COIN, 6, 26); text('X' + coinCount, 17, 28);
   }
-  players.forEach((p, k) => { if (p.candy) drawLolly(twoP ? 104 : 34 + k * 10, twoP ? 5 + p.slot * 10 : 15, 1); });
+  players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
+    if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
   text('NIVEL ' + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
   text('SCOR ' + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
