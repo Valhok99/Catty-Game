@@ -51,29 +51,31 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="320" height="176"></canvas></div>
-<p class="hint">Singur: <b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie (ține apăsat = laser) · <b>Shift</b> fugă · <b>P</b> pauză · <b>M</b> sunet<br>
+<p class="hint" id="hint">Singur: <b>← →</b> mers · <b>Spațiu</b> / <b>↑</b> săritură · <b>X</b> / <b>J</b> magie (ține apăsat = laser) · <b>Shift</b> fugă · <b>P</b> pauză · <b>M</b> sunet<br>
 2 jucători: 🐱 Mițu <b>A D</b> mers · <b>W</b> săritură · <b>X</b> magie (ține = laser) · <b>Shift stânga</b> fugă &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> mers · <b>↑</b> săritură/zbor · <b>↓</b> pene (ține = fulgere) · <b>Shift dreapta</b> fugă</p>
 <div id="setp" role="dialog" aria-modal="true" aria-label="Setări">
   <div class="card">
-    <h2><span>⚙ SETĂRI</span><button class="x" data-a="close" aria-label="Închide">✕</button></h2>
-    <div class="row"><div class="lab">Muzică <b id="v_muzica"></b></div>
+    <h2><span data-i="title">⚙ SETĂRI</span><button class="x" data-a="close" aria-label="Închide">✕</button></h2>
+    <div class="row"><div class="lab" data-i="lang">Limbă</div>
+      <div class="seg" id="seg_lang"><button data-v="0">ROMÂNĂ</button><button data-v="1">ENGLISH</button><button data-v="2">ITALIANO</button></div></div>
+    <div class="row"><div class="lab"><span data-i="mus">Muzică</span> <b id="v_muzica"></b></div>
       <div class="ctl"><button class="st" data-k="muzica" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_muzica" min="0" max="10" step="1"><button class="st" data-k="muzica" data-d="1" aria-label="Mai tare">+</button></div></div>
-    <div class="row"><div class="lab">Efecte sonore <b id="v_efecte"></b></div>
+    <div class="row"><div class="lab"><span data-i="sfx">Efecte sonore</span> <b id="v_efecte"></b></div>
       <div class="ctl"><button class="st" data-k="efecte" data-d="-1" aria-label="Mai încet">−</button><input type="range" id="r_efecte" min="0" max="10" step="1"><button class="st" data-k="efecte" data-d="1" aria-label="Mai tare">+</button></div></div>
-    <div class="row"><div class="lab">Luminozitate <b id="v_lumina"></b></div>
+    <div class="row"><div class="lab"><span data-i="lum">Luminozitate</span> <b id="v_lumina"></b></div>
       <div class="ctl"><button class="st" data-k="lumina" data-d="-1" aria-label="Mai întunecat">−</button><input type="range" id="r_lumina" min="60" max="140" step="10"><button class="st" data-k="lumina" data-d="1" aria-label="Mai luminos">+</button></div></div>
-    <div class="row"><div class="lab">Dificultate</div>
+    <div class="row"><div class="lab" data-i="dif">Dificultate</div>
       <div class="seg" id="seg_dif"><button data-v="0">UȘOR</button><button data-v="1">NORMAL</button><button data-v="2">GREU</button></div>
       <div class="note" id="n_dif"></div></div>
-    <div class="row"><div class="lab">Tremurat și fulger</div><button class="tog" id="t_tremur"></button></div>
-    <div class="row" id="row_fs"><div class="lab">Ecran complet</div><button class="tog" id="t_ecran"></button></div>
+    <div class="row"><div class="lab" data-i="shk">Tremurat și fulger</div><button class="tog" id="t_tremur"></button></div>
+    <div class="row" id="row_fs"><div class="lab" data-i="fs">Ecran complet</div><button class="tog" id="t_ecran"></button></div>
     <div class="row">
-      <button class="wide" data-a="def">Valori inițiale</button>
-      <button class="wide danger" data-a="reset">Șterge progresul</button>
-      <div class="ask" id="ask"><button class="wide danger" data-a="yes">DA, șterge</button><button class="wide" data-a="no">NU</button></div>
+      <button class="wide" data-a="def" data-i="def">Valori inițiale</button>
+      <button class="wide danger" data-a="reset" data-i="reset">Șterge progresul</button>
+      <div class="ask" id="ask"><button class="wide danger" data-a="yes" data-i="yes">DA, șterge</button><button class="wide" data-a="no" data-i="no">NU</button></div>
       <div class="note" id="n_reset"></div>
     </div>
-    <button class="wide go" data-a="close">Înapoi la joc</button>
+    <button class="wide go" data-a="close" data-i="close">Înapoi la joc</button>
   </div>
 </div>
 <div id="pad">
@@ -592,10 +594,10 @@ const FONT = {
   V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
   0:[7,5,5,5,7],1:[2,6,2,2,7],2:[6,1,2,4,7],3:[6,1,2,1,6],4:[5,5,7,1,1],5:[7,4,6,1,6],6:[3,4,6,5,2],
   7:[7,1,2,2,2],8:[2,5,2,5,2],9:[2,5,3,1,6],'!':[2,2,2,0,2],'.':[0,0,0,0,2],':':[0,2,0,2,0],
-  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],'%':[5,1,2,4,5],',':[0,0,0,2,4],
+  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],'%':[5,1,2,4,5],"'":[2,2,0,0,0],',':[0,0,0,2,4],
 };
-const DIAC = { 'Ă':['A','breve'], 'Â':['A','hat'], 'Î':['I','hat'], 'Ș':['S','dot'], 'Ş':['S','dot'], 'Ț':['T','dot'], 'Ţ':['T','dot'] };
-const MARKS = { breve:[[0,-2],[1,-1],[2,-2]], hat:[[0,-1],[1,-2],[2,-1]], dot:[[1,6]] };
+const DIAC = { 'À':['A','grave'], 'È':['E','grave'], 'É':['E','acute'], 'Ì':['I','grave'], 'Ò':['O','grave'], 'Ù':['U','grave'], 'Ă':['A','breve'], 'Â':['A','hat'], 'Î':['I','hat'], 'Ș':['S','dot'], 'Ş':['S','dot'], 'Ț':['T','dot'], 'Ţ':['T','dot'] };
+const MARKS = { grave:[[0,-2],[1,-1]], acute:[[2,-2],[1,-1]], breve:[[0,-2],[1,-1],[2,-2]], hat:[[0,-1],[1,-2],[2,-1]], dot:[[1,6]] };
 function rawText(s, x, y, sc, col) {
   ctx.fillStyle = col;
   for (let i = 0; i < s.length; i++) {
@@ -606,8 +608,20 @@ function rawText(s, x, y, sc, col) {
     if (mark) for (const [mx, my] of MARKS[mark]) ctx.fillRect(ox + mx * sc, y + my * sc, sc, sc);
   }
 }
+// ================== LIMBI ==================
+// textele jocului sunt scrise în română; aici sunt traducerile (cheia = textul românesc)
+const LANGS = ['ro', 'en', 'it'], LANG_NAMES = ['ROMÂNĂ', 'ENGLISH', 'ITALIANO'];
+const TR = { en: {"MONEDE": "COINS", "PUNCTE": "POINTS", "PUNCTE STRÂNSE": "POINTS EARNED", "RECORD": "BEST", "TOTAL STRÂNSE": "TOTAL EARNED", "A IEȘIT": "IS OUT", "A SALVAT LUMEA": "SAVED THE WORLD", "AU SALVAT LUMEA": "SAVED THE WORLD", "ȘI": "AND", "+1 VIAȚĂ": "+1 LIFE", "1 JUCĂTOR": "1 PLAYER", "2 JUCĂTORI:": "2 PLAYERS:", "4 SETĂRI": "4 SETTINGS", "< > ACCESORIU": "< > ACCESSORY", "A D ACCESORIU   W S PERSONAJ": "A D ACCESSORY   W S CHARACTER", "ACCESORIU NOU:": "NEW ACCESSORY:", "AFARĂ": "OUT", "AI CÂȘTIGAT!": "YOU WON!", "AȚI CÂȘTIGAT!": "YOU WON!", "ALPII ÎNZĂPEZIȚI": "THE SNOWY ALPS", "APASĂ C SĂ-L CUMPERI": "PRESS C TO BUY IT", "ATINGE ECRANUL CA SĂ CONTINUI": "TAP THE SCREEN TO CONTINUE", "BLOCAT:": "LOCKED:", "BRAVO!": "WELL DONE!", "BROSCOIUL RĂU": "THE BAD FROG", "COIF DE VIKING": "VIKING HELMET", "COMENZI SUB JOC": "CONTROLS BELOW GAME", "COROANĂ DE AUR": "GOLDEN CROWN", "CUPA CU BAGHETĂ": "CUP WITH BAGUETTE", "DA: ENTER": "YES: ENTER", "DIFICULTATE": "DIFFICULTY", "DRAGONUL": "THE DRAGON", "DRAGONUL A FOST ÎNVINS": "THE DRAGON IS DEFEATED", "DUBLĂ SĂRITURĂ!": "DOUBLE JUMP!", "ECRAN COMPLET": "FULL SCREEN", "EFECTE SONORE": "SOUND EFFECTS", "ENTER PENTRU MENIU": "ENTER FOR MENU", "ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI": "ENTER START  1/2 PLAYERS  3 CHARACTERS  4 SETTINGS", "ENTER: GATA": "ENTER: DONE", "EȘARFĂ DE IARNĂ": "WINTER SCARF", "FIORDUL TROLULUI": "THE TROLL'S FJORD", "FUNDIȚĂ ROZ": "PINK BOW", "FURTUNA DE FULGERE": "LIGHTNING STORM", "FURTUNA DE PETALE": "PETAL STORM", "FĂRĂ ACCESORIU": "NO ACCESSORY", "GHEM DE LÂNĂ": "BALL OF YARN", "GREU": "HARD", "UȘOR": "EASY", "NORMAL": "NORMAL", "GRĂDINA CIREȘILOR": "THE CHERRY GARDEN", "INDISPONIBIL": "NOT AVAILABLE", "INVINCIBIL 5 SECUNDE!": "INVINCIBLE FOR 5 SECONDS!", "JUCĂTORUL 1": "PLAYER 1", "LACUL DE CRISTAL": "THE CRYSTAL LAKE", "LEUL A FOST ÎMBLÂNZIT": "THE LION IS TAMED", "LEUL CHINEZESC": "THE CHINESE LION", "LUMINOZITATE": "BRIGHTNESS", "MAGICIANUL": "THE MAGICIAN", "MIȚU MAGICIANUL": "MIȚU THE MAGICIAN", "MARELE ZID": "THE GREAT WALL", "MUZICĂ": "MUSIC", "MUȘTĂ DE AUR": "GOLDEN FLY", "NIVEL": "LEVEL", "NIVEL TERMINAT": "LEVEL COMPLETE", "NU: ESC": "NO: ESC", "NUFĂR PE CAP": "WATER LILY HAT", "OCHELARI DE AVIATOR": "PILOT GOGGLES", "OCHELARI DE SOARE": "SUNGLASSES", "OPRITE": "OFF", "OPRITĂ": "OFF", "P PENTRU A CONTINUA": "P TO CONTINUE", "PAPION ALBASTRU": "BLUE BOW TIE", "PARISUL DE POVESTE": "FAIRYTALE PARIS", "PAUZĂ": "PAUSE", "PERSONAJE ȘI ACCESORII": "CHARACTERS AND ACCESSORIES", "PREȚ:": "PRICE:", "PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!": "PROGRESS DELETED. FRESH START!", "PUNCTE DE CHELTUIT": "POINTS TO SPEND", "PURTAT": "WORN", "PĂDUREA DE BAMBUS": "THE BAMBOO FOREST", "PĂDUREA FERMECATĂ": "THE ENCHANTED FOREST", "PĂLĂRIE DE PIRAT": "PIRATE HAT", "SALTUL CUTREMUR": "EARTHQUAKE JUMP", "SCOR": "SCORE", "SCUT": "SHIELD", "SCUTUL S-A SPART!": "THE SHIELD BROKE!", "SE ȘTERG PUNCTELE, RECORDUL": "THIS DELETES YOUR POINTS, BEST", "ȘI ACCESORIILE DEBLOCATE": "SCORE AND UNLOCKED ACCESSORIES", "SETĂRI": "SETTINGS", "SIGUR?": "SURE?", "SUNET OPRIT": "SOUND OFF", "SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI": "UP/DOWN CHOOSE   < > CHANGE   ESC BACK", "TEMPLUL LEULUI": "THE LION TEMPLE", "TREMURAT ȘI FULGER": "SHAKE AND FLASH", "TROLUL": "THE TROLL", "TROLUL S-A FĂCUT PIATRĂ": "THE TROLL TURNED TO STONE", "TURNUL DRAGONULUI": "THE DRAGON TOWER", "VALORI INIȚIALE": "DEFAULTS", "VENEȚIA PE APĂ": "VENICE ON THE WATER", "VICTORIE!": "VICTORY!", "VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR": "LIVES CHANGE IN THE NEXT GAME", "ZIDURILE CASTELULUI": "THE CASTLE WALLS", "ÎN CURÂND ÎN MAGAZIN": "COMING SOON TO THE SHOP", "ÎNAPOI": "BACK", "ȘAPCĂ ROȘIE": "RED CAP", "ȘTERGE PROGRESUL": "DELETE PROGRESS", "DA": "YES", "NU": "NO", "ENTER": "ENTER", "LIMBĂ": "LANGUAGE", "SUPER MIȚU!": "SUPER MIȚU!"}, it: {"MONEDE": "MONETE", "PUNCTE": "PUNTI", "PUNCTE STRÂNSE": "PUNTI RACCOLTI", "RECORD": "RECORD", "TOTAL STRÂNSE": "TOTALE", "A IEȘIT": "È FUORI", "A SALVAT LUMEA": "HA SALVATO IL MONDO", "AU SALVAT LUMEA": "HANNO SALVATO IL MONDO", "ȘI": "E", "+1 VIAȚĂ": "+1 VITA", "1 JUCĂTOR": "1 GIOCATORE", "2 JUCĂTORI:": "2 GIOCATORI:", "4 SETĂRI": "4 OPZIONI", "< > ACCESORIU": "< > ACCESSORIO", "A D ACCESORIU   W S PERSONAJ": "A D ACCESSORIO   W S PERSONAGGIO", "ACCESORIU NOU:": "NUOVO ACCESSORIO:", "AFARĂ": "FUORI", "AI CÂȘTIGAT!": "HAI VINTO!", "AȚI CÂȘTIGAT!": "AVETE VINTO!", "ALPII ÎNZĂPEZIȚI": "LE ALPI INNEVATE", "APASĂ C SĂ-L CUMPERI": "PREMI C PER COMPRARLO", "ATINGE ECRANUL CA SĂ CONTINUI": "TOCCA LO SCHERMO PER CONTINUARE", "BLOCAT:": "BLOCCATO:", "BRAVO!": "BRAVO!", "BROSCOIUL RĂU": "IL ROSPO CATTIVO", "COIF DE VIKING": "ELMO VICHINGO", "COMENZI SUB JOC": "COMANDI SOTTO IL GIOCO", "COROANĂ DE AUR": "CORONA D'ORO", "CUPA CU BAGHETĂ": "COPPA CON BAGUETTE", "DA: ENTER": "SÌ: ENTER", "DIFICULTATE": "DIFFICOLTÀ", "DRAGONUL": "IL DRAGO", "DRAGONUL A FOST ÎNVINS": "IL DRAGO È SCONFITTO", "DUBLĂ SĂRITURĂ!": "DOPPIO SALTO!", "ECRAN COMPLET": "SCHERMO INTERO", "EFECTE SONORE": "EFFETTI SONORI", "ENTER PENTRU MENIU": "ENTER PER IL MENU", "ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI": "ENTER VIA  1/2 GIOCATORI  3 PERSONAGGI  4 OPZIONI", "ENTER: GATA": "ENTER: FATTO", "EȘARFĂ DE IARNĂ": "SCIARPA INVERNALE", "FIORDUL TROLULUI": "IL FIORDO DEL TROLL", "FUNDIȚĂ ROZ": "FIOCCO ROSA", "FURTUNA DE FULGERE": "TEMPESTA DI FULMINI", "FURTUNA DE PETALE": "TEMPESTA DI PETALI", "FĂRĂ ACCESORIU": "NESSUN ACCESSORIO", "GHEM DE LÂNĂ": "GOMITOLO DI LANA", "GREU": "DIFFICILE", "UȘOR": "FACILE", "NORMAL": "NORMALE", "GRĂDINA CIREȘILOR": "IL GIARDINO DEI CILIEGI", "INDISPONIBIL": "NON DISPONIBILE", "INVINCIBIL 5 SECUNDE!": "INVINCIBILE PER 5 SECONDI!", "JUCĂTORUL 1": "GIOCATORE 1", "LACUL DE CRISTAL": "IL LAGO DI CRISTALLO", "LEUL A FOST ÎMBLÂNZIT": "IL LEONE È DOMATO", "LEUL CHINEZESC": "IL LEONE CINESE", "LUMINOZITATE": "LUMINOSITÀ", "MAGICIANUL": "IL MAGO", "MIȚU MAGICIANUL": "MIȚU IL MAGO", "MARELE ZID": "LA GRANDE MURAGLIA", "MUZICĂ": "MUSICA", "MUȘTĂ DE AUR": "MOSCA D'ORO", "NIVEL": "LIVELLO", "NIVEL TERMINAT": "LIVELLO COMPLETATO", "NU: ESC": "NO: ESC", "NUFĂR PE CAP": "NINFEA IN TESTA", "OCHELARI DE AVIATOR": "OCCHIALI DA AVIATORE", "OCHELARI DE SOARE": "OCCHIALI DA SOLE", "OPRITE": "SPENTI", "OPRITĂ": "SPENTA", "P PENTRU A CONTINUA": "P PER CONTINUARE", "PAPION ALBASTRU": "PAPILLON BLU", "PARISUL DE POVESTE": "PARIGI DA FAVOLA", "PAUZĂ": "PAUSA", "PERSONAJE ȘI ACCESORII": "PERSONAGGI E ACCESSORI", "PREȚ:": "PREZZO:", "PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!": "PROGRESSI CANCELLATI. SI RICOMINCIA!", "PUNCTE DE CHELTUIT": "PUNTI DA SPENDERE", "PURTAT": "INDOSSATO", "PĂDUREA DE BAMBUS": "LA FORESTA DI BAMBÙ", "PĂDUREA FERMECATĂ": "LA FORESTA INCANTATA", "PĂLĂRIE DE PIRAT": "CAPPELLO DA PIRATA", "SALTUL CUTREMUR": "SALTO TERREMOTO", "SCOR": "PUNTI", "SCUT": "SCUDO", "SCUTUL S-A SPART!": "LO SCUDO SI È ROTTO!", "SE ȘTERG PUNCTELE, RECORDUL": "SI CANCELLANO PUNTI, RECORD", "ȘI ACCESORIILE DEBLOCATE": "E ACCESSORI SBLOCCATI", "SETĂRI": "OPZIONI", "SIGUR?": "SICURO?", "SUNET OPRIT": "AUDIO SPENTO", "SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI": "SU/GIÙ SCEGLI   < > CAMBIA   ESC INDIETRO", "TEMPLUL LEULUI": "IL TEMPIO DEL LEONE", "TREMURAT ȘI FULGER": "TREMOLIO E LAMPI", "TROLUL": "IL TROLL", "TROLUL S-A FĂCUT PIATRĂ": "IL TROLL È DIVENTATO PIETRA", "TURNUL DRAGONULUI": "LA TORRE DEL DRAGO", "VALORI INIȚIALE": "VALORI INIZIALI", "VENEȚIA PE APĂ": "VENEZIA SULL'ACQUA", "VICTORIE!": "VITTORIA!", "VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR": "LE VITE CAMBIANO NELLA PROSSIMA PARTITA", "ZIDURILE CASTELULUI": "LE MURA DEL CASTELLO", "ÎN CURÂND ÎN MAGAZIN": "PRESTO NEL NEGOZIO", "ÎNAPOI": "INDIETRO", "ȘAPCĂ ROȘIE": "BERRETTO ROSSO", "ȘTERGE PROGRESUL": "CANCELLA PROGRESSI", "DA": "SÌ", "NU": "NO", "ENTER": "ENTER", "LIMBĂ": "LINGUA", "SUPER MIȚU!": "SUPER MIȚU!"} };
+let LANG = 'ro';
+// t('SCOR ') păstrează spațiile din jur și traduce doar cuvintele
+function t(s) {
+  if (LANG === 'ro') return s;
+  const m = /^(\s*)(.*?)(\s*)$/.exec(String(s)), k = m[2].toUpperCase();
+  return m[1] + (TR[LANG][k] || m[2]) + m[3];
+}
 function text(s, x, y, sc = 1, col = '#fff', align = 'left', shadow = '#2b1d2e') {
   s = String(s).toUpperCase();
+  if (LANG !== 'ro' && TR[LANG][s]) s = TR[LANG][s];
   const w = s.length * 4 * sc - sc;
   if (align === 'center') x -= Math.floor(w / 2); else if (align === 'right') x -= w;
   if (shadow) rawText(s, x + sc, y + sc, sc, shadow);
@@ -618,6 +632,8 @@ function text(s, x, y, sc = 1, col = '#fff', align = 'left', shadow = '#2b1d2e')
 let AC = null, muted = false;
 // ================== SETĂRI (salvate în localStorage 'mitu_setari') ==================
 const SET_DEF = { muzica: 8, efecte: 8, lumina: 100, dificultate: 1, tremur: true, comenzi: true };
+// limba implicită: după limba browserului (italiană, engleză), altfel română
+const LANG_AUTO = (() => { const l = (navigator.language || 'ro').slice(0, 2); return l === 'it' ? 2 : l === 'en' ? 1 : 0; })();
 // dificultatea: vieți la start, câte vieți poți avea, cât stai invincibil după o lovitură, cât de des sar broaștele, cât de des scuipă dragonul
 const DIFF = [
   { name: 'UȘOR',   lives: 5, max: 7, inv: 130, frogWait: 110, frogRnd: 60, frogSp: 0.8, fire: 1.4 },
@@ -626,11 +642,13 @@ const DIFF = [
 ];
 const dif = () => DIFF[SET.dificultate] || DIFF[1];
 const SET = { ...SET_DEF };
+SET.limba = LANG_AUTO;
 try { Object.assign(SET, JSON.parse(localStorage.getItem('mitu_setari') || '{}')); } catch (e) {}
 function saveSet() { try { localStorage.setItem('mitu_setari', JSON.stringify(SET)); } catch (e) {} }
 const volGain = v => Math.pow(v / 10, 1.6) * 1.25; // 8 ≈ volumul de dinainte
 let BUS = null;
 function applySettings() {
+  LANG = LANGS[SET.limba] || 'ro'; if (typeof applyLangDOM === 'function') applyLangDOM();
   cv.style.filter = SET.lumina === 100 ? '' : 'brightness(' + SET.lumina / 100 + ')';
   const h = document.querySelector('.hint'); if (h) h.style.visibility = SET.comenzi ? '' : 'hidden';
   if (BUS) { BUS.mus.gain.value = volGain(SET.muzica); BUS.sfx.gain.value = volGain(SET.efecte); }
@@ -897,7 +915,7 @@ function knockOut(p) {
   p.out = true; players.splice(players.indexOf(p), 1);
   ghosts.push({ p, x: p.x, y: Math.min(p.y, tiles.length * T - 20), t: 0 });
   SFX.over(); shake = 12;
-  floatText(NAMES[p.kind] + ' A IEȘIT', p.x + 5, Math.min(p.y, tiles.length * T - 30) - 10);
+  floatText(NAMES[p.kind] + t(' A IEȘIT'), p.x + 5, Math.min(p.y, tiles.length * T - 30) - 10);
 }
 function fallReset(p, water) {
   if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
@@ -1816,55 +1834,77 @@ function drawTroll(sx, sy, face, o) {
   }
 }
 function drawLion(sx, sy, face, o) {
-  // leul chinezesc (ca la dansul leului): cap mare roșu cu auriu, coamă albă pufoasă, corn, ochi mari, corp cu solzi
+  // leul de la dansul tradițional chinezesc: cap mare și rotund cu oglindă și corn, sprâncene pufoase,
+  // ochi mari cu pleoape, falcă ce se deschide, barbă albă, trup de pânză cu solzi și blană pe spate,
+  // picioarele dansatorilor în pantaloni galbeni pufoși și cizme-labe
   const W8 = o.flash ? '#ffffff' : null, tame = (o.tame || 0) >= 1;
   const C = {
-    k: '#2b1d2e', r: W8 || '#e23b3b', R: W8 || '#a8202e', g: W8 || '#ffd93d', G: W8 || '#e8a317', w: W8 || '#ffffff', W: W8 || '#e6e0f0',
-    o: W8 || '#ff8c3a', p: W8 || '#ff7aa2', e: o.angry ? '#ff3b3b' : '#2b1d2e', t: '#fff4e0', m: W8 || '#7a1f2e', b: W8 || '#4fa8e8',
+    k: '#2b1d2e', r: W8 || '#e23b3b', R: W8 || '#a8202e', g: W8 || '#ffd93d', G: W8 || '#e8a317', w: W8 || '#ffffff', W: W8 || '#ffe9c4',
+    o: W8 || '#ff8c3a', p: W8 || '#ff7aa2', v: W8 || '#3fb54a', V: W8 || '#2e7a3a', b: W8 || '#8fd3ff', m: W8 || '#7a1f2e', t: W8 || '#ff6b8a',
+    e: o.angry ? '#ff3b3b' : '#2b1d2e',
   };
   const run = o.mode === 'charge', crouch = o.mode === 'crouch', air = o.mode === 'pounce', rear = o.mode === 'throw' || o.mode === 'roar';
   const ph = o.t * (run ? 0.35 : 0.15), bob = air ? -2 : crouch ? 3 : Math.round(Math.abs(Math.sin(ph)) * -1.5);
   const R = (x, y, w, h, col) => { ctx.fillStyle = C[col] || col; ctx.fillRect(face > 0 ? sx + 64 - x - w : sx + x, sy + y, w, h); };
-  const shape = list => { for (const [x, y, w, h] of list) R(x - 1, y - 1, w + 2, h + 2, 'k'); for (const [x, y, w, h, col] of list) R(x, y, w, h, col); };
-  // picioare (4), cu blăniță albă la glezne
-  const legs = [[20, 0], [28, Math.PI], [46, Math.PI], [54, 0]];
-  for (const [lx, off] of legs) { const sw = air ? 0 : Math.round(Math.sin(ph + off) * (run ? 3 : 1.5)); shape([[lx + sw, 32 + bob, 6, 10 - bob, 'r']]); R(lx + sw - 1, 40, 8, 4, 'w'); R(lx + sw - 1, 43, 8, 1, 'k'); }
-  // corp cu solzi și franjuri
-  const by = 14 + bob + (rear ? -3 : 0);
-  shape([[24, by, 38, 20, 'r']]);
-  for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 6; xx++) { R(26 + xx * 6 + (yy % 2) * 3, by + 3 + yy * 6, 4, 2, 'g'); R(26 + xx * 6 + (yy % 2) * 3, by + 5 + yy * 6, 4, 1, 'G'); }
-  for (let i = 0; i < 9; i++) R(24 + i * 4 + (Math.floor(ph * 2 + i) % 2), by + 19, 3, 3, i % 2 ? 'w' : 'W');
-  // coadă pufoasă
-  const tw = Math.round(Math.sin(ph * 1.3) * 2);
-  shape([[60, by - 4 + tw, 6, 8, 'g']]); R(61, by - 6 + tw, 6, 4, 'w'); R(63, by - 8 + tw, 3, 3, 'w');
-  // cap mare
-  const hy = (rear ? -5 : crouch ? 4 : 0) + bob, hx = run ? -3 : 0;
-  // coama albă pufoasă în jurul capului
-  const mane = []; for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + Math.sin(ph + i) * 0.05; mane.push([18 + Math.round(Math.cos(a) * 19), 15 + Math.round(Math.sin(a) * 17)]); }
-  for (const [mx, my] of mane) R(hx + mx - 5, hy + my - 5, 10, 10, 'k');
-  mane.forEach(([mx, my], i) => { R(hx + mx - 4, hy + my - 4, 8, 8, i % 2 ? 'w' : 'W'); R(hx + mx - 3, hy + my - 4, 3, 2, 'w'); });
-  shape([[hx + 4, hy + 2, 28, 26, 'r']]);
-  R(hx + 4, hy + 2, 28, 3, 'g'); R(hx + 4, hy + 9, 3, 12, 'g'); R(hx + 29, hy + 9, 3, 12, 'g');
-  // corn și oglinjoara de pe frunte
-  shape([[hx + 15, hy - 4, 6, 6, 'g']]); R(hx + 17, hy - 6, 2, 2, 'g'); R(hx + 16, hy + 5, 4, 3, 'b'); R(hx + 16, hy + 5, 2, 1, 'w');
-  // sprâncene aurii pufoase
-  R(hx + 6, hy + 8, 10, 3, o.angry ? 'o' : 'g'); R(hx + 20, hy + 8, 10, 3, o.angry ? 'o' : 'g');
-  // ochi mari
-  if (tame || (o.blink && !o.angry) || o.sleep) { R(hx + 8, hy + 14, 7, 2, 'k'); R(hx + 21, hy + 14, 7, 2, 'k'); if (tame) { R(hx + 7, hy + 13, 2, 1, 'k'); R(hx + 14, hy + 13, 2, 1, 'k'); R(hx + 20, hy + 13, 2, 1, 'k'); R(hx + 27, hy + 13, 2, 1, 'k'); } }
-  else {
-    R(hx + 7, hy + 11, 9, 8, 'k'); R(hx + 8, hy + 12, 7, 6, 'w'); R(hx + 20, hy + 11, 9, 8, 'k'); R(hx + 21, hy + 12, 7, 6, 'w');
-    const px = crouch || run ? 0 : 1; R(hx + 8 + px, hy + 13, 4, 4, 'e'); R(hx + 21 + px, hy + 13, 4, 4, 'e'); R(hx + 9 + px, hy + 13, 1, 1, 'w'); R(hx + 22 + px, hy + 13, 1, 1, 'w');
-    if (crouch && frame % 6 < 3) { R(hx + 6, hy + 10, 2, 2, 'g'); R(hx + 29, hy + 10, 2, 2, 'g'); }
+  const E = (cx, cy, rx, ry, col) => { for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(1 - (dy / (ry + 0.5)) ** 2)); R(cx - w, cy + dy, w * 2 + 1, 1, col); } };
+  const EO = (cx, cy, rx, ry, col) => { E(cx, cy, rx + 1, ry + 1, 'k'); E(cx, cy, rx, ry, col); };
+  // --- picioare: pantaloni galbeni cu blană și cizme-labe roșii ---
+  const legs = [[10, 0], [18, Math.PI], [42, Math.PI], [50, 0]];
+  for (const [lx, off] of legs) {
+    const sw = air ? 0 : Math.round(Math.sin(ph + off) * (run ? 3 : 1.5)), top = 30 + (crouch ? 2 : 0);
+    R(lx + sw - 1, top, 8, 40 - top, 'k'); R(lx + sw, top, 6, 39 - top, 'g');
+    R(lx + sw, top + 2, 2, 2, 'o'); R(lx + sw + 3, top + 5, 2, 2, 'o'); R(lx + sw + 4, top, 2, 1, 'W');
+    R(lx + sw - 2, 39, 10, 5, 'k'); R(lx + sw - 1, 40, 8, 3, 'r'); R(lx + sw - 1, 40, 8, 1, 'g');
+    R(lx + sw - 1, 43, 2, 1, 'w'); R(lx + sw + 2, 43, 2, 1, 'w'); R(lx + sw + 5, 43, 2, 1, 'w');
   }
-  // nas și obrăjori
-  shape([[hx + 14, hy + 17, 8, 5, 'p']]); R(hx + 15, hy + 17, 3, 1, 'w'); R(hx + 5, hy + 19, 5, 3, 'p'); R(hx + 26, hy + 19, 5, 3, 'p');
-  // gura: se deschide la răget și înainte de atac
-  const open = !tame && (rear || crouch || run || air) ? 5 : 0;
-  R(hx + 7, hy + 23, 22, 2 + open, 'k'); if (open) { R(hx + 9, hy + 24, 18, open - 1, 'm'); R(hx + 9, hy + 23, 2, 2, 't'); R(hx + 25, hy + 23, 2, 2, 't'); }
-  else if (tame) { R(hx + 9, hy + 23, 18, 1, 'k'); R(hx + 13, hy + 24, 10, 2, 'm'); }
-  R(hx + 4, hy + 25 + open, 28, 3, 'g'); for (let i = 0; i < 7; i++) R(hx + 5 + i * 4, hy + 28 + open, 3, 3, 'w');
+  // --- trupul de pânză: coboară de la cap spre coadă ---
+  const lift = rear ? -4 : 0;
+  for (let x = 22; x <= 61; x++) {
+    const top = Math.round(8 + lift * (1 - (x - 22) / 39) + (x - 22) * 9 / 39 + Math.sin(ph + x * 0.25) * 0.8) + bob, bot = 31 + (crouch ? 2 : 0);
+    R(x, top - 1, 1, bot - top + 2, 'k'); R(x, top, 1, bot - top, 'r');
+    for (let y = top + 2; y < bot - 1; y += 4) { const row = Math.floor((y - top) / 4); if ((x + row * 2) % 4 === 0) { R(x, y, 1, 2, 'g'); R(x + 1, y + 1, 1, 1, 'G'); } }
+    if (x % 3 === 0) { R(x - 1, top - 3, 3, 3, x % 6 ? 'w' : 'o'); }
+    if (x % 3 === 1) R(x, bot, 2, 3, x % 6 < 3 ? 'w' : 'W');
+    if (x === 40) R(x, top + 1, 6, 1, 'v');
+  }
+  // coadă pufoasă care dă din ea
+  const tw = Math.round(Math.sin(ph * 1.3) * 2);
+  EO(62, 15 + tw + bob, 4, 4, 'g'); E(63, 13 + tw + bob, 2, 2, 'w'); R(64, 18 + tw + bob, 2, 2, 'o');
+  // --- capul mare ---
+  const hy = (rear ? -6 : crouch ? 4 : 0) + bob, hx = run ? -2 : 0, cx = 16 + hx;
+  const open = !tame && (rear || crouch || run || air) ? 5 : tame ? 1 : Math.max(0, Math.round(Math.sin(o.t * 0.08) * 2));
+  // coamă de blană în jur (alb și portocaliu)
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + Math.sin(ph + i) * 0.06, mx = cx + Math.round(Math.cos(a) * 17), my = hy + 14 + Math.round(Math.sin(a) * 15); R(mx - 4, my - 4, 9, 9, 'k'); }
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + Math.sin(ph + i) * 0.06, mx = cx + Math.round(Math.cos(a) * 17), my = hy + 14 + Math.round(Math.sin(a) * 15); R(mx - 3, my - 3, 7, 7, i % 2 ? 'w' : 'o'); R(mx - 2, my - 3, 3, 2, 'W'); }
+  EO(cx, hy + 13, 14, 12, 'r');
+  // frunte: bandă aurie și verde, corn, oglinjoara care alungă spiritele rele
+  R(cx - 11, hy + 3, 23, 2, 'g'); R(cx - 9, hy + 5, 19, 1, 'v');
+  R(cx - 2, hy - 4, 5, 6, 'k'); R(cx - 1, hy - 3, 3, 5, 'g'); R(cx, hy - 5, 1, 2, 'g');
+  R(cx - 3, hy + 6, 7, 5, 'k'); R(cx - 2, hy + 7, 5, 3, 'b'); R(cx - 2, hy + 7, 2, 1, 'w'); R(cx - 3, hy + 6, 7, 1, 'g');
+  // sprâncene mari și pufoase
+  EO(cx - 8, hy + 8, 5, 2, 'w'); EO(cx + 8, hy + 8, 5, 2, 'w'); R(cx - 12, hy + 7, 3, 1, 'v'); R(cx + 10, hy + 7, 3, 1, 'v');
+  // ochi mari, cu pleoape aurii care clipesc
+  const lid = o.sleep || (o.blink && !o.angry) || tame;
+  for (const ex of [cx - 7, cx + 7]) {
+    EO(ex, hy + 13, 4, 3, 'w');
+    if (lid) { E(ex, hy + 13, 4, 3, 'g'); R(ex - 4, hy + 14, 9, 1, 'k'); if (tame) { R(ex - 3, hy + 13, 2, 1, 'k'); R(ex + 2, hy + 13, 2, 1, 'k'); } }
+    else { const px = crouch || run ? -1 : 0; E(ex + px, hy + 13, 2, 2, 'e'); R(ex + px - 1, hy + 12, 1, 1, 'w'); R(ex - 4, hy + 10, 9, 1, 'k'); for (let l = -3; l <= 3; l += 3) R(ex + l, hy + 9, 1, 1, 'k'); }
+  }
+  if (crouch && frame % 6 < 3) { R(cx - 12, hy + 12, 2, 2, 'g'); R(cx + 11, hy + 12, 2, 2, 'g'); }
+  // nas mare și obrăjori aurii
+  EO(cx, hy + 18, 4, 2, 'p'); R(cx - 2, hy + 17, 2, 1, 'w'); R(cx - 2, hy + 19, 1, 1, 'k'); R(cx + 2, hy + 19, 1, 1, 'k');
+  E(cx - 10, hy + 19, 3, 2, 'g'); E(cx + 10, hy + 19, 3, 2, 'g'); R(cx - 10, hy + 19, 2, 1, 'G'); R(cx + 9, hy + 19, 2, 1, 'G');
+  // gura: buza de sus aurie cu dinți, falca de jos se deschide
+  R(cx - 12, hy + 21, 25, 4, 'k'); R(cx - 11, hy + 22, 23, 2, 'g');
+  for (let i = 0; i < 6; i++) R(cx - 10 + i * 4, hy + 24, 2, 2, 'w');
+  if (open > 0) { R(cx - 10, hy + 24, 21, open + 1, 'k'); R(cx - 9, hy + 25, 19, open, 'm'); if (open > 2) E(cx, hy + 24 + open, 4, 1, 't'); }
+  const jy = hy + 25 + open;
+  R(cx - 11, jy, 23, 5, 'k'); R(cx - 10, jy + 1, 21, 3, 'r'); R(cx - 10, jy + 1, 21, 1, 'g');
+  for (let i = 0; i < 5; i++) R(cx - 8 + i * 4, jy - 1, 2, 2, 'w');
+  // barbă albă
+  for (let i = 0; i < 6; i++) { R(cx - 11 + i * 4, jy + 4, 5, 5, 'k'); R(cx - 10 + i * 4, jy + 4, 3, 4 + (i % 2), i % 2 ? 'w' : 'W'); }
   if (o.sleep) { const z = Math.floor(frame / 20) % 3; text('Z', sx + (face > 0 ? 54 : 6) + z * 2 * -face, sy - 8 - z * 5, 1, '#ffd93d', 'left'); }
-  if (o.mode === 'dizzy') for (let i = 0; i < 3; i++) { const a = frame * 0.15 + i * 2.1; drawStar(sx + 32 + Math.round(Math.cos(a) * 14), sy - 6 + Math.round(Math.sin(a) * 4), false); }
+  if (o.mode === 'dizzy') for (let i = 0; i < 3; i++) { const a = frame * 0.15 + i * 2.1; drawStar(sx + 32 + Math.round(Math.cos(a) * 14), sy - 8 + Math.round(Math.sin(a) * 4), false); }
   if (tame && frame % 40 < 20) ctx.drawImage(HEART, sx + 28, sy - 14 - Math.floor((frame % 40) / 4));
 }
 function drawCracker(x, y) {
@@ -2383,7 +2423,7 @@ function drawWardrobe() {
   drawBG(frame * 0.4, THEMES[3]);
   ctx.fillStyle = 'rgba(30,21,48,.6)'; ctx.fillRect(0, 0, W, H);
   text('PERSONAJE ȘI ACCESORII', W / 2, 6, 1, '#ffd93d', 'center', '#4b2a9a');
-  text('PUNCTE DE CHELTUIT ' + wallet + '   TOTAL STRÂNSE ' + bank, W / 2, 16, 1, '#fff', 'center');
+  text(t('PUNCTE DE CHELTUIT ') + wallet + t('   TOTAL STRÂNSE ') + bank, W / 2, 16, 1, '#fff', 'center');
   [[p1View, W / 4, 'A D ACCESORIU   W S PERSONAJ'], ['pigeon', W * 3 / 4, '< > ACCESORIU']].forEach(([k, cx, keysTxt]) => {
     const notOwned = k === 'frog' && !frogOwned;
     const a = ACC[k][accView[k]], locked = !accUnlocked(k, accView[k]), worn = acc[k] === accView[k] && !locked;
@@ -2403,14 +2443,14 @@ function drawWardrobe() {
       lock(cx - 6, 60);
       text('BROSCOIUL RĂU', cx, 118, 1, '#fff', 'center');
       if (FROG_FOR_POINTS) {
-        text('PREȚ: ' + FROG_PRICE + ' PUNCTE', cx, 128, 1, '#ff7aa2', 'center');
+        text(t('PREȚ: ') + FROG_PRICE + t(' PUNCTE'), cx, 128, 1, '#ff7aa2', 'center');
         text(wallet >= FROG_PRICE ? (blink() ? 'APASĂ C SĂ-L CUMPERI' : '') : 'NU AI DESTULE PUNCTE', cx, 138, 1, wallet >= FROG_PRICE ? '#9af08a' : '#8f86aa', 'center');
       } else {
         text('ÎN CURÂND ÎN MAGAZIN', cx, 128, 1, '#ff7aa2', 'center');
       }
     } else {
       text(a.n, cx, 118, 1, '#fff', 'center');
-      if (locked) { lock(cx + 16, 80); text('BLOCAT: ' + a.c + ' PUNCTE', cx, 128, 1, '#ff7aa2', 'center'); }
+      if (locked) { lock(cx + 16, 80); text(t('BLOCAT: ') + a.c + t(' PUNCTE'), cx, 128, 1, '#ff7aa2', 'center'); }
       else text(worn ? 'PURTAT' : '', cx, 128, 1, '#9af08a', 'center');
       ACC[k].forEach((it, i) => { ctx.fillStyle = i === accView[k] ? '#ffd93d' : accUnlocked(k, i) ? '#b388ff' : '#5e5478'; ctx.fillRect(cx - ACC[k].length * 3 + i * 6, 138, 4, 4); });
     }
@@ -2429,7 +2469,7 @@ function drawWin() {
   ctx.fillStyle = '#b388ff'; ctx.fillRect(0, 10, W, 1); ctx.fillRect(0, H - 11, W, 1);
   const both = winners.length > 1, cat = winners.includes('cat');
   text(both ? 'AȚI CÂȘTIGAT!' : 'AI CÂȘTIGAT!', W / 2, 16, 3, '#ffd93d', 'center', '#4b2a9a');
-  text(both ? NAMES[winners[0]] + ' ȘI ' + NAMES[winners[1]] + ' AU SALVAT LUMEA' : (!twoP && cat ? 'MIȚU MAGICIANUL' : NAMES[winners[0]]) + ' A SALVAT LUMEA', W / 2, 38, 1, '#fff', 'center');
+  text(both ? NAMES[winners[0]] + t(' ȘI ') + NAMES[winners[1]] + t(' AU SALVAT LUMEA') : (!twoP && cat ? t('MIȚU MAGICIANUL') : NAMES[winners[0]]) + t(' A SALVAT LUMEA'), W / 2, 38, 1, '#fff', 'center');
   const groups = both ? [[winners[0], W / 2 - 74], [winners[1], W / 2 + 74]] : [[winners[0], W / 2]];
   groups.forEach(([kind, gx], k) => {
     const by = 122, hop = Math.round(Math.abs(Math.sin(frame * 0.08 + k * 1.6)) * -6);
@@ -2444,8 +2484,8 @@ function drawWin() {
     if (frame % 40 < 20) drawStar(gx + 16 + (k ? -18 : 18), by - 44, true);
     text(kind === 'cat' ? 'GHEM DE LÂNĂ' : kind === 'frog' ? 'MUȘTĂ DE AUR' : 'CUPA CU BAGHETĂ', gx, by + 6, 1, kind === 'cat' ? '#c9a8ff' : kind === 'frog' ? '#c9e07a' : '#ffd93d', 'center');
   });
-  if (newUnlocks.length) text('ACCESORIU NOU: ' + newUnlocks[Math.floor(frame / 90) % newUnlocks.length], W / 2, 137, 1, '#8fe0c8', 'center');
-  text('SCOR ' + score + '   MONEDE ' + coinCount + '   RECORD ' + best, W / 2, 147, 1, '#fff', 'center');
+  if (newUnlocks.length) text(t('ACCESORIU NOU: ') + newUnlocks[Math.floor(frame / 90) % newUnlocks.length].split(': ').map(t).join(': '), W / 2, 137, 1, '#8fe0c8', 'center');
+  text(t('SCOR ') + score + t('   MONEDE ') + coinCount + t('   RECORD ') + best, W / 2, 147, 1, '#fff', 'center');
   if (blink()) text('ENTER PENTRU MENIU', W / 2, 157, 1, '#ffd93d', 'center');
 }
 function drawSuperFrog() {
@@ -2721,6 +2761,7 @@ let setSel = 0, setFrom = 'title', confirmReset = false;
 const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const SET_ROWS = [
+  { k: 'limba', name: 'LIMBĂ', min: 0, max: 2, step: 1, show: v => LANG_NAMES[v] },
   { k: 'muzica', name: 'MUZICĂ', min: 0, max: 10, step: 1, bar: true, show: v => v ? '' : 'OPRITĂ' },
   { k: 'efecte', name: 'EFECTE SONORE', min: 0, max: 10, step: 1, bar: true, show: v => v ? '' : 'OPRITE' },
   { k: 'lumina', name: 'LUMINOZITATE', min: 60, max: 140, step: 10, show: v => v + '%' },
@@ -2733,14 +2774,14 @@ const SET_ROWS = [
   { k: 'inapoi', name: 'ÎNAPOI', show: () => '' },
 ];
 const bar = v => '+'.repeat(v) + '-'.repeat(10 - v);
-const SET_Y0 = 32, SET_DY = 12, SET_VX = 236;
+const SET_Y0 = 31, SET_DY = 11, SET_VX = 236;
 function gearBox() { return state === 'pause' ? { x: W / 2 - 30, y: 99, w: 18, h: 18 } : { x: W - 22, y: 4, w: 18, h: 18 }; }
 function inGear(q) { const b = gearBox(); return q.x >= b.x - 3 && q.x <= b.x + b.w + 3 && q.y >= b.y - 3 && q.y <= b.y + b.h + 3; }
 function changeSet(row, d) {
   if (row.k === 'inapoi') { leaveSettings(); return; }
   if (row.k === 'sterge') { confirmReset = true; SFX.bump(); return; }
   if (row.k === 'ecran') { toggleFullscreen(); return; }
-  if (row.k === 'implicit') { Object.assign(SET, SET_DEF); SFX.heart(); }
+  if (row.k === 'implicit') { const l = SET.limba; Object.assign(SET, SET_DEF); SET.limba = l; SFX.heart(); }
   else if (typeof SET[row.k] === 'boolean') { SET[row.k] = !SET[row.k]; SFX.jump(); }
   else {
     const v = Math.max(row.min, Math.min(row.max, SET[row.k] + d * row.step));
@@ -2761,16 +2802,28 @@ function openSettings(from) {
   if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
 }
 function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
+const DOMTR = {"ro": {"lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul și accesoriile.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score and accessories.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record e accessori.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
+const dt = k => DOMTR[LANG][k];
+let HINT_RO = null;
+function applyLangDOM() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('#setp [data-i]').forEach(el => { el.textContent = dt(el.dataset.i); });
+  const h = document.getElementById('hint'); if (HINT_RO === null) HINT_RO = h.innerHTML;
+  h.innerHTML = LANG === 'ro' ? HINT_RO : dt('hint');
+  if (panelOn) syncPanel();
+}
 function syncPanel() {
   for (const k of ['muzica', 'efecte', 'lumina']) document.getElementById('r_' + k).value = SET[k];
-  document.getElementById('v_muzica').textContent = SET.muzica ? SET.muzica + ' / 10' : 'OPRITĂ';
-  document.getElementById('v_efecte').textContent = SET.efecte ? SET.efecte + ' / 10' : 'OPRITE';
+  document.getElementById('v_muzica').textContent = SET.muzica ? SET.muzica + ' / 10' : dt('mOff');
+  document.getElementById('v_efecte').textContent = SET.efecte ? SET.efecte + ' / 10' : dt('sOff');
+  document.querySelectorAll('#seg_lang button').forEach(b => b.classList.toggle('on', +b.dataset.v === SET.limba));
+  document.querySelectorAll('#seg_dif button').forEach((b, i) => b.textContent = t(['UȘOR', 'NORMAL', 'GREU'][i]));
   document.getElementById('v_lumina').textContent = SET.lumina + '%';
   document.querySelectorAll('#seg_dif button').forEach(b => b.classList.toggle('on', +b.dataset.v === SET.dificultate));
-  document.getElementById('n_dif').textContent = ['5 vieți, dușmanii sunt mai blânzi', '3 vieți, jocul obișnuit', '2 vieți, totul e mai rapid'][SET.dificultate] + (setFrom === 'pause' ? ' (viețile se schimbă la jocul următor)' : '');
-  const tr = document.getElementById('t_tremur'); tr.textContent = SET.tremur ? 'DA' : 'NU'; tr.classList.toggle('on', SET.tremur);
+  document.getElementById('n_dif').textContent = dt('d' + SET.dificultate) + (setFrom === 'pause' ? dt('next') : '');
+  const tr = document.getElementById('t_tremur'); tr.textContent = SET.tremur ? dt('on') : dt('off'); tr.classList.toggle('on', SET.tremur);
   document.getElementById('row_fs').style.display = fsOK() ? '' : 'none';
-  const fs = document.getElementById('t_ecran'); fs.textContent = fsOn() ? 'DA' : 'NU'; fs.classList.toggle('on', fsOn());
+  const fs = document.getElementById('t_ecran'); fs.textContent = fsOn() ? dt('on') : dt('off'); fs.classList.toggle('on', fsOn());
 }
 function setVal(k, v) {
   const row = SET_ROWS.find(r => r.k === k);
@@ -2785,13 +2838,14 @@ SP.addEventListener('click', e => {
   audioInit();
   const a = b.dataset.a, row = SET_ROWS.find(r => r.k === b.dataset.k);
   if (b.dataset.d) setVal(b.dataset.k, SET[b.dataset.k] + (+b.dataset.d) * row.step);
+  else if (b.parentElement.id === 'seg_lang') { SET.limba = +b.dataset.v; applySettings(); saveSet(); syncPanel(); SFX.coin(); }
   else if (b.parentElement.id === 'seg_dif') { SET.dificultate = +b.dataset.v; saveSet(); syncPanel(); SFX.coin(); }
   else if (b.id === 't_tremur') { SET.tremur = !SET.tremur; saveSet(); syncPanel(); SFX.jump(); }
   else if (b.id === 't_ecran') { toggleFullscreen(); setTimeout(syncPanel, 300); }
-  else if (a === 'def') { Object.assign(SET, SET_DEF); applySettings(); saveSet(); syncPanel(); SFX.heart(); }
-  else if (a === 'reset') { document.getElementById('ask').classList.add('on'); document.getElementById('n_reset').textContent = 'Sigur? Se șterg punctele, recordul și accesoriile.'; SFX.bump(); }
+  else if (a === 'def') { const l = SET.limba; Object.assign(SET, SET_DEF); SET.limba = l; applySettings(); saveSet(); syncPanel(); SFX.heart(); }
+  else if (a === 'reset') { document.getElementById('ask').classList.add('on'); document.getElementById('n_reset').textContent = dt('sure'); SFX.bump(); }
   else if (a === 'no') { document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; SFX.poof(); }
-  else if (a === 'yes') { resetProgress(); document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = 'Progres șters. O luăm de la început!'; }
+  else if (a === 'yes') { resetProgress(); document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = dt('done'); }
   else if (a === 'close') closePanel();
 });
 SP.addEventListener('pointerdown', e => e.stopPropagation());
@@ -2890,7 +2944,7 @@ function drawSettings() {
   text('X', b.x + b.w / 2 - 6, b.y + 6, 1, '#ff7aa2', 'left');
   SET_ROWS.forEach((r, i) => {
     const y = SET_Y0 + i * SET_DY, sel = i === setSel, col = sel ? '#ffd93d' : '#c9b8e8';
-    if (sel) { ctx.fillStyle = 'rgba(179,136,255,.18)'; ctx.fillRect(16, y - 3, W - 32, 11); if (blink()) text('>', 20, y, 1, '#ffd93d'); }
+    if (sel) { ctx.fillStyle = 'rgba(179,136,255,.18)'; ctx.fillRect(16, y - 3, W - 32, 10); if (blink()) text('>', 20, y, 1, '#ffd93d'); }
     text(r.name, 28, y, 1, col);
     const v = r.show(SET[r.k]);
     if (r.min !== undefined) {
@@ -2901,9 +2955,9 @@ function drawSettings() {
       else for (let j = 0; j < 10; j++) { ctx.fillStyle = j < SET[r.k] ? (j < 6 ? '#8fe0c8' : j < 8 ? '#ffd93d' : '#ff7aa2') : '#3d3060'; ctx.fillRect(SET_VX - 27 + j * 8, y + 3 - Math.floor(j / 3), 6, 3 + Math.floor(j / 3)); }
     } else if (v) text(v, SET_VX + 9, y, 1, v === 'NU' ? '#ff7aa2' : v === 'DA' ? '#8fe0c8' : v === 'INDISPONIBIL' ? '#5b4d7a' : col, 'center');
   });
-  const note = SET_ROWS[setSel].k === 'dificultate' && setFrom === 'pause' ? 'VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR'
+  const note = SET_ROWS[setSel].k === 'limba' ? 'ROMÂNĂ / ENGLISH / ITALIANO' : SET_ROWS[setSel].k === 'dificultate' && setFrom === 'pause' ? 'VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR'
     : floatMsg > 0 ? 'PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!' : 'SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI';
-  text(note, W / 2, H - 18, 1, floatMsg > 0 ? '#ffd93d' : '#8f86aa', 'center', null);
+  text(note, W / 2, H - 16, 1, floatMsg > 0 ? '#ffd93d' : '#8f86aa', 'center', null);
   if (confirmReset) {
     ctx.fillStyle = 'rgba(15,10,25,.7)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#ff7aa2'; ctx.fillRect(40, 48, W - 80, 72); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(41, 49, W - 82, 70);
@@ -2932,8 +2986,8 @@ function drawHUD() {
   }
   players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
     if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
-  text('NIVEL ' + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
-  text('SCOR ' + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
+  text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
+  text(t('SCOR ') + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
   if (dragon && dragon.active && !dragon.dead) {
     const bk = dragon.kind, bn = { troll: ['TROLUL', '#8fe0c8'], lion: ['LEUL CHINEZESC', '#ffd93d'] }[bk] || ['DRAGONUL', '#ff6b6b'];
@@ -2969,13 +3023,13 @@ function draw() {
     if (frame % 50 < 25) drawStar(W / 2 + 17, 130 + by, true);
     for (let i = 0; i < 4; i++) { const a = frame * 0.05 + i * 1.57; ctx.fillStyle = SPARK[i]; ctx.fillRect(W / 2 + Math.round(Math.cos(a) * 30), 132 + by + Math.round(Math.sin(a) * 12), 2, 2); }
     ctx.drawImage(FROG, 46, 134, 24, 20);
-    const opts = ['1 JUCĂTOR', '2 JUCĂTORI: ' + NAMES[p1Kind] + ' + GUGU', 'PERSONAJE ȘI ACCESORII'];
+    const opts = ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU', 'PERSONAJE ȘI ACCESORII'];
     opts.forEach((o, i) => {
       const sel = i === menuSel, y = 70 + i * 9;
       text(o, W / 2, y, 1, sel ? '#ffd93d' : '#c9b8e8', 'center');
       if (sel && blink()) { const w = o.length * 4; text('>', W / 2 - w / 2 - 8, y, 1, '#ffd93d'); text('<', W / 2 + w / 2 + 4, y, 1, '#ffd93d'); }
     });
-    text('RECORD ' + best + '   PUNCTE ' + wallet, W / 2, 99, 1, '#ffd93d', 'center');
+    text(t('RECORD ') + best + t('   PUNCTE ') + wallet, W / 2, 99, 1, '#ffd93d', 'center');
     const gy = Math.round(Math.abs(Math.sin(frame * 0.07 + 1.5)) * -10), gimg = gy < -3 ? (Math.floor(frame / 5) % 2 ? PIG.fly : PIG.jump) : PIG.idle;
     ctx.save(); ctx.translate(W / 2 + 70, 0); ctx.scale(-1, 1); ctx.drawImage(gimg, 0, 126 + gy, 24, 24); drawAcc(ctx, 'pigeon', acc.pigeon, 0, 126 + gy, 2); ctx.restore();
     { const g = gearBox(), sel = menuSel === 3, hov = sel && blink();
@@ -2993,7 +3047,7 @@ function draw() {
   if (superT > 0 && state !== 'title') drawSuper();
   if (state === 'play' && banner > 0) {
     panel(58, 42);
-    text('NIVEL ' + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
+    text(t('NIVEL ') + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
   }
   if (state === 'pause') {
@@ -3011,9 +3065,9 @@ function draw() {
   if (state === 'over') {
     panel(46, 76);
     text('GAME OVER', W / 2, 56, 3, '#ff7aa2', 'center');
-    text('SCOR ' + score, W / 2, 82, 1, '#fff', 'center');
-    text('RECORD ' + best + '   PUNCTE STRÂNSE ' + bank, W / 2, 92, 1, '#ffd93d', 'center');
-    if (newUnlocks.length) text('ACCESORIU NOU: ' + newUnlocks[Math.floor(frame / 90) % newUnlocks.length], W / 2, 101, 1, '#8fe0c8', 'center');
+    text(t('SCOR ') + score, W / 2, 82, 1, '#fff', 'center');
+    text(t('RECORD ') + best + t('   PUNCTE STRÂNSE ') + bank, W / 2, 92, 1, '#ffd93d', 'center');
+    if (newUnlocks.length) text(t('ACCESORIU NOU: ') + newUnlocks[Math.floor(frame / 90) % newUnlocks.length].split(': ').map(t).join(': '), W / 2, 101, 1, '#8fe0c8', 'center');
     if (blink()) text('ENTER PENTRU MENIU', W / 2, 111, 1, '#fff', 'center');
   }
   if (state === 'win') drawWin();

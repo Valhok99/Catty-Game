@@ -103,6 +103,7 @@ La **nivelul 12, cu leul chinezesc**, acadeaua e **de aur**: pe lângă dubla s�
 
 Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sau tasta **4**, sau coboară cu ↓ până la ea și Enter). Din **pauză** (P) intri tot cu **4** sau cu rotița.
 
+- **Limbă**: ROMÂNĂ, ENGLISH sau ITALIANO. Prima dată jocul alege singur limba browserului; toate textele (meniuri, bannere, pauză, panoul de pe telefon) se schimbă pe loc
 - **Muzică** și **Efecte sonore**: volum separat, de la 0 (oprit) la 10
 - **Luminozitate**: 60% – 140%
 - **Dificultate**: UȘOR (5 vieți, broaștele sar mai rar, dragonul scuipă mai rar), NORMAL (3 vieți), GREU (2 vieți, totul mai rapid)
@@ -143,6 +144,8 @@ Trolul doarme până te apropii. Apoi:
 Îl lovești ca pe dragon: sari pe capul lui, cu stele, cu laserul, cu fulgerele lui Gugu. Când e învins se face piatră, ca în poveștile din Norvegia, și rămâne statuie.
 
 ## Leul chinezesc 🦁
+
+Arată ca un leu din dansul tradițional chinezesc: cap mare roșu cu coamă albă și portocalie, oglinjoară și corn pe frunte, sprâncene albe și pleoape aurii care clipesc, gura cu buză aurie care se deschide și barbă albă, iar corpul e o pânză roșie cu solzi aurii, cu pantaloni galbeni și lăbuțe roșii.
 
 Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
 - se ghemuiește și tremură (ochii îi sclipesc), apoi se năpustește în fugă de-a lungul templului: sari peste el sau urcă pe o platformă,
