@@ -70,10 +70,23 @@ Pe ecranul de start alege **PERSONAJE ȘI ACCESORII** (sau apasă **3**). Acolo:
 
 | Puncte | Mițu | Gugu |
 |---|---|---|
+| 300 | monoclu | eșarfă de pilot |
 | 500 | ochelari de soare | șapcă roșie |
+| 800 | mustață creață | mustață franțuzească |
+| 1000 | papion roșu | bandană de ninja |
 | 1500 | fundiță roz | papion albastru |
+| 2000 | floare la ureche | căști cu muzică |
+| 2500 | stea pe pălărie | beretă pariziană |
 | 3000 | eșarfă de iarnă | ochelari de aviator |
+| 3500 | — | ghiozdan |
+| 4000 | medalion magic | coif de petrecere |
+| 5000 | pană de păun | pălărie de cowboy |
 | 6000 | coroană de aur | coroană de aur |
+| 7000 | costum de supererou | medalie de aur |
+| 8000 | aripi de zână | baghetă (o ține sub aripă) |
+| 10000 | aură de înger | — |
+
+Fiecare are câte 14 accesorii. Alegerile salvate înainte de accesoriile noi se păstrează.
 
 **Broscoiul rău** e un personaj care se va cumpăra cu bani reali, dintr-un magazin care încă nu există. Până atunci rămâne blocat („în curând”). După ce îl ai, își deblochează accesoriile cu puncte: coif de viking (800), pălărie de pirat (2000), nufăr pe cap (4000), coroană de aur (8000). Broscoiul sare mai sus, atacă cu limba (X), iar atacul încărcat e **SUPER BROSCOI – Saltul cutremur**: sare foarte sus, cade ca un bolovan și învinge broaștele din jur. La final primește o muscă de aur.
 
