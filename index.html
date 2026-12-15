@@ -22,6 +22,16 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 /* meniul principal pe telefon: butoane mari sub joc, în locul manetei */
 #tmenu{display:none;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;padding:0 12px;box-sizing:border-box}
 #tmenu.on{display:grid}#pad.off{display:none!important}
+/* doi jucători pe un singur telefon: Mițu în stânga, Gugu în dreapta, câte 4 butoane */
+#pad2{display:none;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:760px;padding:0 6px;box-sizing:border-box}
+#pad2.on{display:flex}
+#pad2 .pl{position:relative;display:grid;grid-template-columns:50px 50px;gap:6px;padding:6px;border-radius:14px;border:3px solid #ffa94d;background:rgba(43,29,78,.6)}
+#pad2 .pl.gugu{border-color:#3fb59a}
+#pad2 .who{position:absolute;top:-12px;left:8px;font:700 12px ui-monospace,monospace;padding:1px 6px;border-radius:8px;background:#ffa94d;color:#2b1d2e}
+#pad2 .gugu .who{background:#3fb59a;left:auto;right:8px}
+#pad2 .btn{width:50px;height:50px;font-size:18px}
+#pad2 .mid{display:flex;flex-direction:column;gap:8px}
+@media (pointer:coarse) and (orientation:landscape){#pad2 .pl{grid-template-columns:44px 44px;gap:5px;padding:4px}#pad2 .btn{width:44px;height:44px;font-size:16px}#pad2 .sbtn{width:42px;height:42px}}
 #tmenu button{min-height:54px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px}
 @media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(4,1fr);max-width:720px;gap:8px}#tmenu button{min-height:46px;font-size:14px}}
 #tmenu button.go{background:#ffd93d;color:#4b2a9a}#tmenu button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
@@ -87,6 +97,11 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 <div id="tmenu">
   <button class="go" data-m="1" data-i="m1">▶ 1 JUCĂTOR</button><button class="go" data-m="2" data-i="m2">▶ 2 JUCĂTORI</button>
   <button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="4" data-i="m4">⚙ SETĂRI</button>
+</div>
+<div id="pad2">
+  <div class="pl"><span class="who">🐱 MIȚU</span><button class="btn m" data-k="magic" aria-label="Magie Mițu">✦</button><button class="btn a" data-k="jump" aria-label="Sari Mițu">A</button><button class="btn" data-k="left" aria-label="Stânga Mițu">◀</button><button class="btn" data-k="right" aria-label="Dreapta Mițu">▶</button></div>
+  <div class="mid"><button class="sbtn" id="b_pause2" aria-label="Pauză">II</button><button class="sbtn" id="b_set2" aria-label="Setări">⚙</button></div>
+  <div class="pl gugu"><span class="who">🐦 GUGU</span><button class="btn m" data-k="g_magic" aria-label="Pene Gugu">✦</button><button class="btn a" data-k="g_jump" aria-label="Zbor Gugu">A</button><button class="btn" data-k="g_left" aria-label="Stânga Gugu">◀</button><button class="btn" data-k="g_right" aria-label="Dreapta Gugu">▶</button></div>
 </div>
 <div id="pad">
   <div><button class="btn" data-k="left" aria-label="Stânga">◀</button><button class="btn" data-k="right" aria-label="Dreapta">▶</button></div>
@@ -758,7 +773,7 @@ function music(song) {
 }
 
 // ================== INPUT ==================
-const keys = {}, pressed = {}, touch = { left: false, right: false, jump: false, magic: false };
+const keys = {}, pressed = {}, touch = { left: false, right: false, jump: false, magic: false, g_left: false, g_right: false, g_jump: false, g_magic: false };
 const GAME_KEYS = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyZ','KeyX','KeyJ','KeyK','KeyF','Enter','ShiftLeft','ShiftRight','KeyP','Escape','KeyM','Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3','Digit4','Numpad4','KeyS','KeyC'];
 addEventListener('keydown', e => {
   if (GAME_KEYS.includes(e.code)) e.preventDefault();
@@ -767,9 +782,9 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-document.querySelectorAll('#pad .btn').forEach(b => {
+document.querySelectorAll('#pad .btn, #pad2 .btn').forEach(b => {
   const k = b.dataset.k;
-  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; touch[k] = true; b.classList.add('on'); };
+  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; if (!touch[k] && k === 'g_jump') pressed.TouchGJump = true; if (!touch[k] && k === 'g_magic') pressed.TouchGMagic = true; touch[k] = true; b.classList.add('on'); };
   const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on);
   ['pointerup','pointerleave','pointercancel'].forEach(t => b.addEventListener(t, off));
@@ -802,8 +817,9 @@ const CTL_P1 = {
   MP: () => pressed.KeyX || pressed.KeyF || pressed.TouchMagic,
 };
 const CTL_P2 = {
-  L: () => keys.ArrowLeft, R: () => keys.ArrowRight, RUN: () => keys.ShiftRight, JH: () => keys.ArrowUp, JP: () => pressed.ArrowUp,
-  MH: () => keys.ArrowDown || keys.Enter, MP: () => pressed.ArrowDown || pressed.Enter,
+  L: () => keys.ArrowLeft || touch.g_left, R: () => keys.ArrowRight || touch.g_right, RUN: () => keys.ShiftRight,
+  JH: () => keys.ArrowUp || touch.g_jump, JP: () => pressed.ArrowUp || pressed.TouchGJump,
+  MH: () => keys.ArrowDown || keys.Enter || touch.g_magic, MP: () => pressed.ArrowDown || pressed.Enter || pressed.TouchGMagic,
 };
 const TWO_KEY = () => pressed.Digit2 || pressed.Numpad2;
 const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
@@ -2904,16 +2920,16 @@ SP.addEventListener('click', e => {
 SP.addEventListener('pointerdown', e => e.stopPropagation());
 document.addEventListener('fullscreenchange', () => { if (panelOn) syncPanel(); fit(); });
 // butoanele mici de pe telefon: pauză și setări
-document.getElementById('b_pause').addEventListener('click', () => {
+['b_pause', 'b_pause2'].forEach(id => document.getElementById(id).addEventListener('click', () => {
   audioInit();
   if (state === 'play') state = 'pause'; else if (state === 'pause') state = 'play';
-});
-document.getElementById('b_set').addEventListener('click', () => {
+}));
+['b_set', 'b_set2'].forEach(id => document.getElementById(id).addEventListener('click', () => {
   audioInit();
   if (state === 'title') openSettings('title');
   else if (state === 'play' || state === 'pause') { state = 'pause'; openSettings('pause'); }
-});
-['b_pause', 'b_set'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation()));
+}));
+['b_pause', 'b_set', 'b_pause2', 'b_set2'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.stopPropagation()));
 function toggleFullscreen() {
   if (!fsOK()) { SFX.bump(); return; }
   const el = document.documentElement;
@@ -3130,10 +3146,14 @@ function draw() {
 // ================== BUCLĂ ==================
 let last = performance.now(), accum = 0;
 // pe telefon, pe ecranul de start, maneta se ascunde și apar butoane mari de meniu
-const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'); let tmOn = false;
+// la doi jucători, maneta se împarte: Mițu în stânga, Gugu în dreapta
+const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'), PAD2 = document.getElementById('pad2'); let tmMode = '';
 function syncTouchUI() {
-  const on = IS_TOUCH && state === 'title' && !panelOn;
-  if (on !== tmOn) { tmOn = on; TM.classList.toggle('on', on); PADEL.classList.toggle('off', on); }
+  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' ? 'two' : 'one';
+  if (mode === tmMode) return;
+  tmMode = mode; TM.classList.toggle('on', mode === 'menu'); PAD2.classList.toggle('on', mode === 'two'); PADEL.classList.toggle('off', mode === 'menu' || mode === 'two');
+  for (const k in touch) touch[k] = false;
+  document.querySelectorAll('#pad .btn.on, #pad2 .btn.on').forEach(b => b.classList.remove('on'));
 }
 TM.querySelectorAll('button').forEach(b => {
   b.addEventListener('pointerdown', e => e.stopPropagation());
@@ -3152,7 +3172,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 function fit() {
-  const pad = matchMedia('(pointer:coarse)').matches ? 120 : 70;
+  const pad = matchMedia('(pointer:coarse)').matches ? 132 : 70;
   let s = Math.min((innerWidth - 24) / W, (innerHeight - pad) / H);
   if (s >= 2) s = Math.floor(s);
   s = Math.max(1, s);
