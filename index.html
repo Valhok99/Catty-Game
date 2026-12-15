@@ -19,6 +19,12 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 .btn.a{background:#ff7aa2}.btn.m{background:#ffd93d;color:#4b2a9a}
 .btn.on{transform:translateY(4px);box-shadow:0 1px 0 #160f24}
 @media (pointer:coarse){#pad{display:flex}.hint{display:none}}
+/* meniul principal pe telefon: butoane mari sub joc, în locul manetei */
+#tmenu{display:none;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;padding:0 12px;box-sizing:border-box}
+#tmenu.on{display:grid}#pad.off{display:none!important}
+#tmenu button{min-height:54px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px}
+@media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(4,1fr);max-width:720px;gap:8px}#tmenu button{min-height:46px;font-size:14px}}
+#tmenu button.go{background:#ffd93d;color:#4b2a9a}#tmenu button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
 /* butoane mici pe telefon: pauză și setări */
 #pad .mid{flex-direction:column;gap:10px}
 .sbtn{width:48px;height:48px;border-radius:12px;background:#2b1d4e;border:3px solid #160f24;color:#ffd93d;font:700 20px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:0}
@@ -78,6 +84,10 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
     <button class="wide go" data-a="close" data-i="close">Înapoi la joc</button>
   </div>
 </div>
+<div id="tmenu">
+  <button class="go" data-m="1" data-i="m1">▶ 1 JUCĂTOR</button><button class="go" data-m="2" data-i="m2">▶ 2 JUCĂTORI</button>
+  <button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="4" data-i="m4">⚙ SETĂRI</button>
+</div>
 <div id="pad">
   <div><button class="btn" data-k="left" aria-label="Stânga">◀</button><button class="btn" data-k="right" aria-label="Dreapta">▶</button></div>
   <div class="mid"><button class="sbtn" id="b_pause" aria-label="Pauză">II</button><button class="sbtn" id="b_set" aria-label="Setări">⚙</button></div>
@@ -90,7 +100,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // c monedă  h inimă  g broască rea  D dragon  P start  F steag
 // decor: t copac  f floare  b tufiș  K castel
 // Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
-// O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde acadeaua
+// O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde bomboana
 // Asia: Q poartă torii  N panda  Z pagodă / turn de pază  Y leul chinezesc (boss final)
 // în Asia felinarul l devine lampion roșu, copacul t devine cireș sau bambus
 // pe nivelul Veneției, nufărul L devine gondolă
@@ -635,6 +645,8 @@ function rawText(s, x, y, sc, col) {
 // textele jocului sunt scrise în română; aici sunt traducerile (cheia = textul românesc)
 const LANGS = ['ro', 'en', 'it'], LANG_NAMES = ['ROMÂNĂ', 'ENGLISH', 'ITALIANO'];
 const TR = { en: {"MONEDE": "COINS", "PUNCTE": "POINTS", "PUNCTE STRÂNSE": "POINTS EARNED", "RECORD": "BEST", "TOTAL STRÂNSE": "TOTAL EARNED", "A IEȘIT": "IS OUT", "A SALVAT LUMEA": "SAVED THE WORLD", "AU SALVAT LUMEA": "SAVED THE WORLD", "ȘI": "AND", "+1 VIAȚĂ": "+1 LIFE", "1 JUCĂTOR": "1 PLAYER", "2 JUCĂTORI:": "2 PLAYERS:", "4 SETĂRI": "4 SETTINGS", "< > ACCESORIU": "< > ACCESSORY", "A D ACCESORIU   W S PERSONAJ": "A D ACCESSORY   W S CHARACTER", "ACCESORIU NOU:": "NEW ACCESSORY:", "AFARĂ": "OUT", "AI CÂȘTIGAT!": "YOU WON!", "AȚI CÂȘTIGAT!": "YOU WON!", "ALPII ÎNZĂPEZIȚI": "THE SNOWY ALPS", "APASĂ C SĂ-L CUMPERI": "PRESS C TO BUY IT", "ATINGE ECRANUL CA SĂ CONTINUI": "TAP THE SCREEN TO CONTINUE", "BLOCAT:": "LOCKED:", "BRAVO!": "WELL DONE!", "BROSCOIUL RĂU": "THE BAD FROG", "COIF DE VIKING": "VIKING HELMET", "COMENZI SUB JOC": "CONTROLS BELOW GAME", "COROANĂ DE AUR": "GOLDEN CROWN", "CUPA CU BAGHETĂ": "CUP WITH BAGUETTE", "DA: ENTER": "YES: ENTER", "DIFICULTATE": "DIFFICULTY", "DRAGONUL": "THE DRAGON", "DRAGONUL A FOST ÎNVINS": "THE DRAGON IS DEFEATED", "DUBLĂ SĂRITURĂ!": "DOUBLE JUMP!", "ECRAN COMPLET": "FULL SCREEN", "EFECTE SONORE": "SOUND EFFECTS", "ENTER PENTRU MENIU": "ENTER FOR MENU", "ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI": "ENTER START  1/2 PLAYERS  3 CHARACTERS  4 SETTINGS", "ENTER: GATA": "ENTER: DONE", "EȘARFĂ DE IARNĂ": "WINTER SCARF", "FIORDUL TROLULUI": "THE TROLL'S FJORD", "FUNDIȚĂ ROZ": "PINK BOW", "FURTUNA DE FULGERE": "LIGHTNING STORM", "FURTUNA DE PETALE": "PETAL STORM", "FĂRĂ ACCESORIU": "NO ACCESSORY", "GHEM DE LÂNĂ": "BALL OF YARN", "GREU": "HARD", "UȘOR": "EASY", "NORMAL": "NORMAL", "GRĂDINA CIREȘILOR": "THE CHERRY GARDEN", "INDISPONIBIL": "NOT AVAILABLE", "INVINCIBIL 5 SECUNDE!": "INVINCIBLE FOR 5 SECONDS!", "JUCĂTORUL 1": "PLAYER 1", "LACUL DE CRISTAL": "THE CRYSTAL LAKE", "LEUL A FOST ÎMBLÂNZIT": "THE LION IS TAMED", "LEUL CHINEZESC": "THE CHINESE LION", "LUMINOZITATE": "BRIGHTNESS", "MAGICIANUL": "THE MAGICIAN", "MIȚU MAGICIANUL": "MIȚU THE MAGICIAN", "MARELE ZID": "THE GREAT WALL", "MUZICĂ": "MUSIC", "MUȘTĂ DE AUR": "GOLDEN FLY", "NIVEL": "LEVEL", "NIVEL TERMINAT": "LEVEL COMPLETE", "NU: ESC": "NO: ESC", "NUFĂR PE CAP": "WATER LILY HAT", "OCHELARI DE AVIATOR": "PILOT GOGGLES", "OCHELARI DE SOARE": "SUNGLASSES", "OPRITE": "OFF", "OPRITĂ": "OFF", "P PENTRU A CONTINUA": "P TO CONTINUE", "PAPION ALBASTRU": "BLUE BOW TIE", "PARISUL DE POVESTE": "FAIRYTALE PARIS", "PAUZĂ": "PAUSE", "PERSONAJE ȘI ACCESORII": "CHARACTERS AND ACCESSORIES", "PREȚ:": "PRICE:", "PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!": "PROGRESS DELETED. FRESH START!", "PUNCTE DE CHELTUIT": "POINTS TO SPEND", "PURTAT": "WORN", "PĂDUREA DE BAMBUS": "THE BAMBOO FOREST", "PĂDUREA FERMECATĂ": "THE ENCHANTED FOREST", "PĂLĂRIE DE PIRAT": "PIRATE HAT", "SALTUL CUTREMUR": "EARTHQUAKE JUMP", "SCOR": "SCORE", "SCUT": "SHIELD", "SCUTUL S-A SPART!": "THE SHIELD BROKE!", "SE ȘTERG PUNCTELE, RECORDUL": "THIS DELETES YOUR POINTS, BEST", "ȘI ACCESORIILE DEBLOCATE": "SCORE AND UNLOCKED ACCESSORIES", "SETĂRI": "SETTINGS", "SIGUR?": "SURE?", "SUNET OPRIT": "SOUND OFF", "SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI": "UP/DOWN CHOOSE   < > CHANGE   ESC BACK", "TEMPLUL LEULUI": "THE LION TEMPLE", "TREMURAT ȘI FULGER": "SHAKE AND FLASH", "TROLUL": "THE TROLL", "TROLUL S-A FĂCUT PIATRĂ": "THE TROLL TURNED TO STONE", "TURNUL DRAGONULUI": "THE DRAGON TOWER", "VALORI INIȚIALE": "DEFAULTS", "VENEȚIA PE APĂ": "VENICE ON THE WATER", "VICTORIE!": "VICTORY!", "VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR": "LIVES CHANGE IN THE NEXT GAME", "ZIDURILE CASTELULUI": "THE CASTLE WALLS", "ÎN CURÂND ÎN MAGAZIN": "COMING SOON TO THE SHOP", "ÎNAPOI": "BACK", "ȘAPCĂ ROȘIE": "RED CAP", "ȘTERGE PROGRESUL": "DELETE PROGRESS", "DA": "YES", "NU": "NO", "ENTER": "ENTER", "LIMBĂ": "LANGUAGE", "SUPER MIȚU!": "SUPER MIȚU!"}, it: {"MONEDE": "MONETE", "PUNCTE": "PUNTI", "PUNCTE STRÂNSE": "PUNTI RACCOLTI", "RECORD": "RECORD", "TOTAL STRÂNSE": "TOTALE", "A IEȘIT": "È FUORI", "A SALVAT LUMEA": "HA SALVATO IL MONDO", "AU SALVAT LUMEA": "HANNO SALVATO IL MONDO", "ȘI": "E", "+1 VIAȚĂ": "+1 VITA", "1 JUCĂTOR": "1 GIOCATORE", "2 JUCĂTORI:": "2 GIOCATORI:", "4 SETĂRI": "4 OPZIONI", "< > ACCESORIU": "< > ACCESSORIO", "A D ACCESORIU   W S PERSONAJ": "A D ACCESSORIO   W S PERSONAGGIO", "ACCESORIU NOU:": "NUOVO ACCESSORIO:", "AFARĂ": "FUORI", "AI CÂȘTIGAT!": "HAI VINTO!", "AȚI CÂȘTIGAT!": "AVETE VINTO!", "ALPII ÎNZĂPEZIȚI": "LE ALPI INNEVATE", "APASĂ C SĂ-L CUMPERI": "PREMI C PER COMPRARLO", "ATINGE ECRANUL CA SĂ CONTINUI": "TOCCA LO SCHERMO PER CONTINUARE", "BLOCAT:": "BLOCCATO:", "BRAVO!": "BRAVO!", "BROSCOIUL RĂU": "IL ROSPO CATTIVO", "COIF DE VIKING": "ELMO VICHINGO", "COMENZI SUB JOC": "COMANDI SOTTO IL GIOCO", "COROANĂ DE AUR": "CORONA D'ORO", "CUPA CU BAGHETĂ": "COPPA CON BAGUETTE", "DA: ENTER": "SÌ: ENTER", "DIFICULTATE": "DIFFICOLTÀ", "DRAGONUL": "IL DRAGO", "DRAGONUL A FOST ÎNVINS": "IL DRAGO È SCONFITTO", "DUBLĂ SĂRITURĂ!": "DOPPIO SALTO!", "ECRAN COMPLET": "SCHERMO INTERO", "EFECTE SONORE": "EFFETTI SONORI", "ENTER PENTRU MENIU": "ENTER PER IL MENU", "ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI": "ENTER VIA  1/2 GIOCATORI  3 PERSONAGGI  4 OPZIONI", "ENTER: GATA": "ENTER: FATTO", "EȘARFĂ DE IARNĂ": "SCIARPA INVERNALE", "FIORDUL TROLULUI": "IL FIORDO DEL TROLL", "FUNDIȚĂ ROZ": "FIOCCO ROSA", "FURTUNA DE FULGERE": "TEMPESTA DI FULMINI", "FURTUNA DE PETALE": "TEMPESTA DI PETALI", "FĂRĂ ACCESORIU": "NESSUN ACCESSORIO", "GHEM DE LÂNĂ": "GOMITOLO DI LANA", "GREU": "DIFFICILE", "UȘOR": "FACILE", "NORMAL": "NORMALE", "GRĂDINA CIREȘILOR": "IL GIARDINO DEI CILIEGI", "INDISPONIBIL": "NON DISPONIBILE", "INVINCIBIL 5 SECUNDE!": "INVINCIBILE PER 5 SECONDI!", "JUCĂTORUL 1": "GIOCATORE 1", "LACUL DE CRISTAL": "IL LAGO DI CRISTALLO", "LEUL A FOST ÎMBLÂNZIT": "IL LEONE È DOMATO", "LEUL CHINEZESC": "IL LEONE CINESE", "LUMINOZITATE": "LUMINOSITÀ", "MAGICIANUL": "IL MAGO", "MIȚU MAGICIANUL": "MIȚU IL MAGO", "MARELE ZID": "LA GRANDE MURAGLIA", "MUZICĂ": "MUSICA", "MUȘTĂ DE AUR": "MOSCA D'ORO", "NIVEL": "LIVELLO", "NIVEL TERMINAT": "LIVELLO COMPLETATO", "NU: ESC": "NO: ESC", "NUFĂR PE CAP": "NINFEA IN TESTA", "OCHELARI DE AVIATOR": "OCCHIALI DA AVIATORE", "OCHELARI DE SOARE": "OCCHIALI DA SOLE", "OPRITE": "SPENTI", "OPRITĂ": "SPENTA", "P PENTRU A CONTINUA": "P PER CONTINUARE", "PAPION ALBASTRU": "PAPILLON BLU", "PARISUL DE POVESTE": "PARIGI DA FAVOLA", "PAUZĂ": "PAUSA", "PERSONAJE ȘI ACCESORII": "PERSONAGGI E ACCESSORI", "PREȚ:": "PREZZO:", "PROGRES ȘTERS. O LUĂM DE LA ÎNCEPUT!": "PROGRESSI CANCELLATI. SI RICOMINCIA!", "PUNCTE DE CHELTUIT": "PUNTI DA SPENDERE", "PURTAT": "INDOSSATO", "PĂDUREA DE BAMBUS": "LA FORESTA DI BAMBÙ", "PĂDUREA FERMECATĂ": "LA FORESTA INCANTATA", "PĂLĂRIE DE PIRAT": "CAPPELLO DA PIRATA", "SALTUL CUTREMUR": "SALTO TERREMOTO", "SCOR": "PUNTI", "SCUT": "SCUDO", "SCUTUL S-A SPART!": "LO SCUDO SI È ROTTO!", "SE ȘTERG PUNCTELE, RECORDUL": "SI CANCELLANO PUNTI, RECORD", "ȘI ACCESORIILE DEBLOCATE": "E ACCESSORI SBLOCCATI", "SETĂRI": "OPZIONI", "SIGUR?": "SICURO?", "SUNET OPRIT": "AUDIO SPENTO", "SUS/JOS ALEGI   < > SCHIMBI   ESC ÎNAPOI": "SU/GIÙ SCEGLI   < > CAMBIA   ESC INDIETRO", "TEMPLUL LEULUI": "IL TEMPIO DEL LEONE", "TREMURAT ȘI FULGER": "TREMOLIO E LAMPI", "TROLUL": "IL TROLL", "TROLUL S-A FĂCUT PIATRĂ": "IL TROLL È DIVENTATO PIETRA", "TURNUL DRAGONULUI": "LA TORRE DEL DRAGO", "VALORI INIȚIALE": "VALORI INIZIALI", "VENEȚIA PE APĂ": "VENEZIA SULL'ACQUA", "VICTORIE!": "VITTORIA!", "VIEȚILE SE SCHIMBĂ LA JOCUL URMĂTOR": "LE VITE CAMBIANO NELLA PROSSIMA PARTITA", "ZIDURILE CASTELULUI": "LE MURA DEL CASTELLO", "ÎN CURÂND ÎN MAGAZIN": "PRESTO NEL NEGOZIO", "ÎNAPOI": "INDIETRO", "ȘAPCĂ ROȘIE": "BERRETTO ROSSO", "ȘTERGE PROGRESUL": "CANCELLA PROGRESSI", "DA": "SÌ", "NU": "NO", "ENTER": "ENTER", "LIMBĂ": "LINGUA", "SUPER MIȚU!": "SUPER MIȚU!"} };
+Object.assign(TR.en, {"ALEGE DE MAI JOS SAU ATINGE O OPȚIUNE": "PICK BELOW OR TAP AN OPTION", "ATINGE < >": "TAP < >", "ATINGE < > SAU NUMELE": "TAP < > OR THE NAME", "ATINGE AICI: GATA": "TAP HERE: DONE"});
+Object.assign(TR.it, {"ALEGE DE MAI JOS SAU ATINGE O OPȚIUNE": "SCEGLI SOTTO O TOCCA UN'OPZIONE", "ATINGE < >": "TOCCA < >", "ATINGE < > SAU NUMELE": "TOCCA < > O IL NOME", "ATINGE AICI: GATA": "TOCCA QUI: FATTO"});
 // accesoriile noi
 Object.assign(TR.en, {"MONOCLU": "MONOCLE", "MUSTAȚĂ CREAȚĂ": "CURLY MOUSTACHE", "PAPION ROȘU": "RED BOW TIE", "FLOARE LA URECHE": "FLOWER BY THE EAR", "STEA PE PĂLĂRIE": "STAR ON THE HAT", "MEDALION MAGIC": "MAGIC PENDANT", "PANĂ DE PĂUN": "PEACOCK FEATHER", "COSTUM DE SUPEREROU": "SUPERHERO SUIT", "ARIPI DE ZÂNĂ": "FAIRY WINGS", "AURĂ DE ÎNGER": "ANGEL HALO", "EȘARFĂ DE PILOT": "PILOT SCARF", "MUSTAȚĂ FRANȚUZEASCĂ": "FRENCH MOUSTACHE", "BANDANĂ DE NINJA": "NINJA BANDANA", "CĂȘTI CU MUZICĂ": "HEADPHONES", "BERETĂ PARIZIANĂ": "PARIS BERET", "GHIOZDAN": "BACKPACK", "COIF DE PETRECERE": "PARTY HAT", "PĂLĂRIE DE COWBOY": "COWBOY HAT", "MEDALIE DE AUR": "GOLD MEDAL", "BAGHETĂ": "BAGUETTE"});
 Object.assign(TR.it, {"MONOCLU": "MONOCOLO", "MUSTAȚĂ CREAȚĂ": "BAFFI ARRICCIATI", "PAPION ROȘU": "PAPILLON ROSSO", "FLOARE LA URECHE": "FIORE ALL'ORECCHIO", "STEA PE PĂLĂRIE": "STELLA SUL CAPPELLO", "MEDALION MAGIC": "MEDAGLIONE MAGICO", "PANĂ DE PĂUN": "PIUMA DI PAVONE", "COSTUM DE SUPEREROU": "COSTUME DA SUPEREROE", "ARIPI DE ZÂNĂ": "ALI DA FATA", "AURĂ DE ÎNGER": "AUREOLA D'ANGELO", "EȘARFĂ DE PILOT": "SCIARPA DA PILOTA", "MUSTAȚĂ FRANȚUZEASCĂ": "BAFFI FRANCESI", "BANDANĂ DE NINJA": "BANDANA DA NINJA", "CĂȘTI CU MUZICĂ": "CUFFIE", "BERETĂ PARIZIANĂ": "BASCO PARIGINO", "GHIOZDAN": "ZAINETTO", "COIF DE PETRECERE": "CAPPELLINO DA FESTA", "PĂLĂRIE DE COWBOY": "CAPPELLO DA COWBOY", "MEDALIE DE AUR": "MEDAGLIA D'ORO", "BAGHETĂ": "BAGUETTE"});
@@ -769,7 +781,7 @@ cv.addEventListener('pointerdown', e => {
   ptr = { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
   if ((state === 'title' || state === 'pause') && inGear(ptr)) pressed.Gear = true;
   else if (state === 'settings') pressed.SetTap = true;
-  else pressed.Touch = true;
+  else { pressed.Touch = true; pressed.Tap = true; }
 });
 const L = () => keys.ArrowLeft || keys.KeyA || touch.left;
 const R = () => keys.ArrowRight || keys.KeyD || touch.right;
@@ -800,7 +812,7 @@ const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
 let players = [], twoP = false, menuSel = 0;
 const TROLL_H = 58, LION_H = 44;
-let statue = null, lollies = []; // acadeaua din cutie // trolul învins rămâne o statuie de piatră
+let statue = null, lollies = []; // bomboana din cutie // trolul învins rămâne o statuie de piatră
 let enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, camX = 0, shake = 0, timer = 0, banner = 0;
 let sky = { x: 400, y: 26, dir: -1, t: 0, wait: 120 }; // dragonul de pe cer (doar decor)
 let superT = 0, superP = null, strikes = [], flashT = 0, petals = [], petalGen = 0, petalP = null; // atacul încărcat al lui Gugu
@@ -842,7 +854,7 @@ function loadLevel(i) {
   placeCrate();
   camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
 }
-// o singură cutie pe nivel, pusă la întâmplare pe pământ; în ea e acadeaua verde cu alb
+// o singură cutie pe nivel, pusă la întâmplare pe pământ; în ea e bomboana verde cu alb
 function placeCrate() {
   lollies = [];
   const px = players.length ? Math.floor(players[0].x / T) : 0, fx = flag ? Math.floor(flag.x / T) : LW;
@@ -861,7 +873,7 @@ function breakCrate(tx, ty) {
   if (tileAt(tx, ty) !== 'O') return false;
   tiles[ty][tx] = '.'; SFX.stomp(); tone(260, 0.1, 'square', 0.05, -120, 0.04);
   puff(tx * T + 8, ty * T + 8, 14, ['#b07a4a', '#8a5a3a', '#e0b07a', '#5e3a22'], 2.2);
-  // la leul chinezesc (ultimul nivel) acadeaua e de aur
+  // la leul chinezesc (ultimul nivel) bomboana e de aur
   lollies.push({ x: tx * T + 4, y: ty * T + 2, vy: -3.2, t: 0, gold: levelIdx === LEVELS.length - 1 });
   score += 100; floatText('100', tx * T + 8, ty * T);
   return true;
@@ -925,7 +937,7 @@ const STORM = ['#8fd3ff', '#ffffff', '#ffd93d', '#b388ff'];
 const FEATHERS = ['#d6dbe6', '#9aa3b8', '#3fb59a', '#ffffff'];
 function floatText(s, x, y) { floats.push({ s, x, y, life: 50 }); }
 
-const GOLD_T = 300; // 5 secunde de invincibilitate de la acadeaua de aur
+const GOLD_T = 300; // 5 secunde de invincibilitate de la bomboana de aur
 function hurt(p, fromX) {
   if (p.inv > 0 || p.gold > 0 || state !== 'play') return;
   lives[p.slot]--; shake = 10; SFX.hurt();
@@ -1145,7 +1157,7 @@ function updatePlayer(p) {
     p.vy = pig ? -5.7 : p.kind === 'frog' ? -7.3 : JUMP; p.jumpBuf = 0; p.coyote = 0; pig ? SFX.flap() : SFX.jump();
     puff(p.x + 5, p.y + p.h, 4, ['#fff4e0', '#e8d8c8'], 0.8, 0.5);
   } else if (!pig && p.candy && jp && !p.onGround && p.coyote <= 0 && p.airJumps > 0 && p.quake !== 2) {
-    // DUBLĂ SĂRITURĂ datorită acadelei
+    // DUBLĂ SĂRITURĂ datorită bomboanei
     p.vy = p.kind === 'frog' ? -6.6 : JUMP * 0.95; p.airJumps--; p.jumpBuf = 0;
     tone(660, 0.08, 'square', 0.05, 500); tone(990, 0.1, 'triangle', 0.05, 400, 0.05);
     puff(p.x + 5, p.y + p.h, 8, ['#5ccf5c', '#ffffff', '#9af08a'], 1.2, 0.2);
@@ -1236,7 +1248,7 @@ function updatePlay() {
     }
     for (let i = lollies.length - 1; i >= 0; i--) {
       const l = lollies[i];
-      if (overlap(p, { x: l.x, y: l.y, w: 8, h: 12 })) {
+      if (overlap(p, { x: l.x - 3, y: l.y, w: 14, h: 9 })) {
         lollies.splice(i, 1); p.candy = true; p.airJumps = 1; if (p.kind === 'pigeon') p.flaps = 3;
         SFX.heart(); SFX.yay(); score += 500;
         if (l.gold) { p.gold = GOLD_T; p.candyGold = true; SFX.superMitu(); floatText('INVINCIBIL 5 SECUNDE!', p.x + 5, p.y - 8); }
@@ -1512,8 +1524,8 @@ function updateLollies() {
     l.t++;
     if (l.vy !== null) {
       l.vy = Math.min(l.vy + 0.25, 4); l.y += l.vy;
-      const ty = Math.floor((l.y + 12) / T), tx = Math.floor((l.x + 4) / T);
-      if (l.vy > 0 && solid(tx, ty)) { l.y = ty * T - 12; l.vy = null; }
+      const ty = Math.floor((l.y + 10) / T), tx = Math.floor((l.x + 4) / T);
+      if (l.vy > 0 && solid(tx, ty)) { l.y = ty * T - 10; l.vy = null; }
     }
   }
 }
@@ -1559,7 +1571,8 @@ function update() {
     else if (ONE_KEY()) startGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
     else if (pressed.Enter || pressed.Space) startGame(menuSel === 1);
-    else if (pressed.Touch) startGame(false);
+    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) startGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } }
+    else if (pressed.Touch) startGame(menuSel === 1);
   }
   else if (state === 'wardrobe') {
     // Mițu: A D · Gugu: ← → · Enter/Esc: înapoi
@@ -1575,7 +1588,14 @@ function update() {
     }
     if (pressed.KeyA) step(p1View, -1); if (pressed.KeyD) step(p1View, 1);
     if (pressed.ArrowLeft) step('pigeon', -1); if (pressed.ArrowRight) step('pigeon', 1);
-    if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
+    if (pressed.Tap && ptr) {
+      // pe telefon: atingi săgețile de lângă personaj, numele lui (schimbă Mițu/broscoi) sau jos ca să ieși
+      const left = ptr.x < W / 2, cx = left ? W / 4 : W * 3 / 4, k = left ? p1View : 'pigeon';
+      if (ptr.y >= H - 22) { saveAcc(); state = 'title'; }
+      else if (left && ptr.y < 46 && ptr.y > 20) { p1View = p1View === 'cat' ? 'frog' : 'cat'; if (p1View === 'cat' || frogOwned) p1Kind = p1View; SFX.jump(); }
+      else if (ptr.y > 40 && ptr.y < 146 && Math.abs(ptr.x - cx) > 16) step(k, ptr.x < cx ? -1 : 1);
+    }
+    else if (pressed.Enter || pressed.Escape || pressed.Space || pressed.Touch) { saveAcc(); state = 'title'; }
   }
   else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'play') {
@@ -2291,15 +2311,20 @@ function drawCrate(sx, sy) {
   ctx.fillStyle = '#5e3a22'; ctx.fillRect(sx + 2, sy + 2, 1, 1); ctx.fillRect(sx + T - 3, sy + 2, 1, 1); ctx.fillRect(sx + 2, sy + T - 3, 1, 1); ctx.fillRect(sx + T - 3, sy + T - 3, 1, 1);
 }
 function drawLolly(x, y, sc = 1, gold = false) {
-  // acadea în ambalaj verde cu alb (dungi), legată cu fundiță, pe bețișor alb
+  // bomboană în ambalaj verde cu alb (dungi), răsucit la capete ca o fundiță
   const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a * sc, y + b * sc, w * sc, h * sc); };
-  R(3, 7, 2, 6, '#2b1d2e'); R(3, 7, 1, 6, '#ffffff'); R(4, 7, 1, 6, '#d6dbe6');
-  R(1, -1, 6, 1, '#2b1d2e'); R(0, 0, 8, 6, '#2b1d2e'); R(1, 6, 6, 1, '#2b1d2e');
-  const A = gold ? '#e8a317' : '#3fb54a', B = gold ? '#ffd93d' : '#ffffff';
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((j === 0 || j === 5) && (i === 0 || i === 7)) continue; R(i, j, 1, 1, ((i + j) >> 1) % 2 ? B : A); }
-  R(1, 0, 2, 1, '#ffffff');
-  R(1, 7, 2, 2, A); R(5, 7, 2, 2, A); R(3, 7, 2, 1, B); R(0, 8, 1, 1, A); R(7, 8, 1, 1, A);
-  if (gold && frame % 40 < 20) R(6, 1, 1, 1, '#ffffff');
+  const K = '#2b1d2e', A = gold ? '#e8a317' : '#3fb54a', B = gold ? '#ffd93d' : '#ffffff', S = gold ? '#fff6b0' : '#c9f5c0';
+  // contur: capetele ambalajului (evantai), răsucitura și corpul rotunjit
+  R(-4, 0, 3, 8, K); R(9, 0, 3, 8, K); R(-1, 2, 2, 4, K); R(7, 2, 2, 4, K);
+  R(1, 0, 6, 8, K); R(0, 1, 8, 6, K);
+  // capetele: dungi în evantai
+  R(-3, 1, 2, 6, A); R(-3, 2, 1, 1, B); R(-3, 5, 1, 1, B); R(-2, 3, 1, 2, B);
+  R(9, 1, 2, 6, A); R(10, 2, 1, 1, B); R(10, 5, 1, 1, B); R(9, 3, 1, 2, B);
+  R(-1, 3, 1, 2, A); R(8, 3, 1, 2, A);
+  // corpul: dungi oblice verde și alb
+  for (let j = 1; j < 7; j++) for (let i = 0; i < 8; i++) { if ((i === 0 || i === 7) && (j === 1 || j === 6)) continue; R(i, j, 1, 1, (i + j) % 3 === 0 ? B : A); }
+  R(1, 2, 1, 1, S);
+  if (gold && frame % 40 < 20) R(5, 2, 1, 1, '#ffffff');
 }
 function drawStar(x, y, big) {
   ctx.fillStyle = '#ffd93d';
@@ -2481,9 +2506,9 @@ function drawWardrobe() {
       ACC[k].forEach((it, i) => { ctx.fillStyle = i === accView[k] ? '#ffd93d' : accUnlocked(k, i) ? '#b388ff' : '#5e5478'; ctx.fillRect(cx - ACC[k].length * 3 + i * 6, 138, 4, 4); });
     }
     if (k !== 'pigeon' && p1Kind === k && !notOwned) text('JUCĂTORUL 1', cx, 38, 1, '#9af08a', 'center');
-    text(keysTxt, cx, 150, 1, '#c9b8e8', 'center');
+    text(IS_TOUCH ? (k === 'pigeon' ? 'ATINGE < >' : 'ATINGE < > SAU NUMELE') : keysTxt, cx, 150, 1, '#c9b8e8', 'center');
   });
-  text('ENTER: GATA', W / 2, H - 9, 1, '#fff4e0', 'center', null);
+  text(IS_TOUCH ? 'ATINGE AICI: GATA' : 'ENTER: GATA', W / 2, H - 9, 1, '#fff4e0', 'center', null);
 }
 function drawWin() {
   // ecran de sărbătoare: confetti, premii și câștigătorii
@@ -2636,7 +2661,7 @@ function drawWorld() {
     const s = Math.abs(Math.cos(frame * 0.08 + c.ph)), w = Math.max(2, Math.round(8 * s));
     ctx.drawImage(COIN, Math.round(sx + 4 - w / 2), Math.round(c.y + Math.sin(frame * 0.06 + c.ph) * 1.5), w, 8);
   }
-  for (const l of lollies) { const sx = Math.round(l.x - cx); if (sx > -12 && sx < W) { const by = l.vy === null ? Math.round(Math.sin(l.t * 0.08) * 2) : 0; if (l.t % 30 < 15) drawStar(sx + 10, Math.round(l.y) + by, false); drawLolly(sx, Math.round(l.y) + by, 1, l.gold); } }
+  for (const l of lollies) { const sx = Math.round(l.x - cx); if (sx > -12 && sx < W) { const by = l.vy === null ? Math.round(Math.sin(l.t * 0.08) * 2) : 0; if (l.t % 30 < 15) drawStar(sx + 13, Math.round(l.y) - 1 + by, false); drawLolly(sx, Math.round(l.y) + by, 1, l.gold); } }
   for (const h of hearts) { const sx = h.x - cx; if (sx > -10 && sx < W) ctx.drawImage(HEART, sx, h.y + Math.round(Math.sin(frame * 0.1) * 1.5)); }
   for (const e of enemies) {
     const sx = Math.round(e.x - cx); if (sx < -16 || sx > W + 4) continue;
@@ -2802,6 +2827,8 @@ const SET_ROWS = [
 const bar = v => '+'.repeat(v) + '-'.repeat(10 - v);
 const SET_Y0 = 31, SET_DY = 11, SET_VX = 236;
 function gearBox() { return state === 'pause' ? { x: W / 2 - 30, y: 99, w: 18, h: 18 } : { x: W - 22, y: 4, w: 18, h: 18 }; }
+// pe ecranul de start: ce rând din meniu ai atins (0, 1, 2) sau -1
+function titleHit(q) { for (let i = 0; i < 3; i++) if (q.y >= 66 + i * 9 && q.y < 75 + i * 9 && Math.abs(q.x - W / 2) < 100) return i; return -1; }
 function inGear(q) { const b = gearBox(); return q.x >= b.x - 3 && q.x <= b.x + b.w + 3 && q.y >= b.y - 3 && q.y <= b.y + b.h + 3; }
 function changeSet(row, d) {
   if (row.k === 'inapoi') { leaveSettings(); return; }
@@ -2828,12 +2855,12 @@ function openSettings(from) {
   if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
 }
 function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
-const DOMTR = {"ro": {"lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul și accesoriile.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score and accessories.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record e accessori.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
+const DOMTR = {"ro": {"m1": "▶ 1 JUCĂTOR", "m2": "▶ 2 JUCĂTORI", "m3": "🎩 ACCESORII", "m4": "⚙ SETĂRI", "lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul și accesoriile.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"m1": "▶ 1 PLAYER", "m2": "▶ 2 PLAYERS", "m3": "🎩 ACCESSORIES", "m4": "⚙ SETTINGS", "lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score and accessories.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"m1": "▶ 1 GIOCATORE", "m2": "▶ 2 GIOCATORI", "m3": "🎩 ACCESSORI", "m4": "⚙ OPZIONI", "lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record e accessori.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
 const dt = k => DOMTR[LANG][k];
 let HINT_RO = null;
 function applyLangDOM() {
   document.documentElement.lang = LANG;
-  document.querySelectorAll('#setp [data-i]').forEach(el => { el.textContent = dt(el.dataset.i); });
+  document.querySelectorAll('#setp [data-i], #tmenu [data-i]').forEach(el => { el.textContent = dt(el.dataset.i); });
   const h = document.getElementById('hint'); if (HINT_RO === null) HINT_RO = h.innerHTML;
   h.innerHTML = LANG === 'ro' ? HINT_RO : dt('hint');
   if (panelOn) syncPanel();
@@ -3063,7 +3090,8 @@ function draw() {
       ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
       drawGear(g.x + g.w / 2, g.y + g.h / 2, hov ? '#fff4e0' : '#ffd93d', '#2b1d2e', sel ? Math.floor(frame / 12) : 0);
       if (sel) text('SETĂRI', g.x + g.w / 2 - 4, g.y + g.h + 4, 1, '#ffd93d', 'center'); }
-    text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI', 4, H - 8, 1, '#fff4e0', 'left', null);
+    if (IS_TOUCH) text('ALEGE DE MAI JOS SAU ATINGE O OPȚIUNE', W / 2, H - 8, 1, '#fff4e0', 'center', null);
+    else text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI', 4, H - 8, 1, '#fff4e0', 'left', null);
     return;
   }
   if (state === 'wardrobe') { drawWardrobe(); return; }
@@ -3101,10 +3129,26 @@ function draw() {
 
 // ================== BUCLĂ ==================
 let last = performance.now(), accum = 0;
+// pe telefon, pe ecranul de start, maneta se ascunde și apar butoane mari de meniu
+const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'); let tmOn = false;
+function syncTouchUI() {
+  const on = IS_TOUCH && state === 'title' && !panelOn;
+  if (on !== tmOn) { tmOn = on; TM.classList.toggle('on', on); PADEL.classList.toggle('off', on); }
+}
+TM.querySelectorAll('button').forEach(b => {
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.addEventListener('click', () => {
+    audioInit(); if (state !== 'title') return;
+    const m = b.dataset.m;
+    if (m === '1' || m === '2') { menuSel = m === '2' ? 1 : 0; startGame(m === '2'); }
+    else if (m === '3') { menuSel = 2; state = 'wardrobe'; accView = { ...acc }; }
+    else { menuSel = 3; openSettings('title'); }
+  });
+});
 function loop(now) {
   accum += Math.min(100, now - last); last = now;
   while (accum >= 1000 / 60) { update(); accum -= 1000 / 60; }
-  draw();
+  draw(); syncTouchUI();
   requestAnimationFrame(loop);
 }
 function fit() {
