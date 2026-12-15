@@ -128,6 +128,8 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
+**Doi jucători pe același telefon**: când alegi 2 jucători, butoanele de jos se împart în două. În stânga (portocaliu) sunt ale lui Mițu, în dreapta (turcoaz) ale lui Gugu, fiecare cu ◀ ▶, A (săritură / zbor) și ✦ (magie / pene; ține apăsat pentru atacul super). Telefonul ținut pe orizontală e cel mai comod.
+
 **Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
 
 ## Niveluri
