@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<title>Mițu Magicianul 3DS</title>
+<style>
+/* versiune simplă pentru browserul consolei Nintendo 3DS / 3DS XL:
+   jocul stă sus (ecranul de sus are 400x240), butoanele tactile jos (320x240) */
+html,body{margin:0;padding:0;background:#1e1530;color:#f4e9ff;font-family:sans-serif;font-size:12px}
+#top{width:400px;height:220px;overflow:hidden;background:#1e1530}
+#game{display:block;width:400px;height:220px}
+#bottom{width:320px;margin:8px auto 0 auto;text-align:center}
+.row{width:320px;height:70px;margin-bottom:6px}
+.b{float:left;width:64px;height:62px;line-height:62px;margin:0 4px;background:#4b2a9a;color:#fff;font-weight:bold;font-size:22px;border:3px solid #160f24;border-radius:10px}
+.b.j{background:#ff7aa2}.b.m{background:#ffd93d;color:#4b2a9a}
+.b.on{background:#2b1d4e}
+.hint{clear:both;padding:4px 6px;line-height:15px;opacity:.85}
+</style>
+</head>
+<body>
+<div id="top"><canvas id="game" width="400" height="220"></canvas></div>
+<div id="bottom">
+  <div class="row">
+    <div class="b" id="bL">&lt;</div><div class="b" id="bR">&gt;</div>
+    <div class="b m" id="bM">*</div><div class="b j" id="bJ">^</div>
+  </div>
+  <div class="hint">
+    <b>A</b> sau <b>sus</b> = săritură &nbsp; <b>jos</b> = magie<br>
+    stânga / dreapta = mergi<br>
+    Versiune de test pentru Nintendo 3DS: fără muzică și fără boși.
+  </div>
+</div>
+<script>
+// Scris în JavaScript vechi (ES5), ca să meargă în browserul 3DS:
+// fără let/const, fără funcții săgeată, fără sunet (3DS nu are Web Audio).
+var LEVELS_ALL = [
+  { name: "PĂDUREA FERMECATĂ", map: [
+    "....................................................................................",
+    "....................................................................................",
+    "......................................................ccc...........................",
+    "......................................................BBB...........................",
+    "....................................................................................",
+    "...........cccc.........c.....cccc............c....h................................",
+    "...........BBBB........c.c....BBBB...........c.c..BBB...............#...............",
+    "...................................................................##...............",
+    "..Pf.tcccf.b.t..f.g.t.......f.t..f.bg.t.^^.g......f..t.bffg..t.fg.###.f.f.F..K......",
+    "#######################...###################...####################################",
+    "#######################...###################...####################################",
+  ]},
+  { name: "LACUL DE CRISTAL", map: [
+    "................................................................................................",
+    "................................................................................................",
+    ".....................................................................ccc........................",
+    ".....................................................................BBB........................",
+    "................................................................................................",
+    "............................................cccc........h.......cccc............................",
+    "............................................BBBB........BB......BBBB................#...........",
+    ".................c.c...................................c.c.........................##...........",
+    "..Pt.ff.b.tgf...........ccc.gf.t.b....g.....ft.bg.f...........ft..g.f.t.g.f^^.ffg.###.t.F.K.....",
+    "###############wwLwLww#############=======###########wwLwLww####################################",
+    "###############wwwwwww#############wwwwwww###########wwwwwww####################################",
+  ]},
+  { name: "ZIDURILE CASTELULUI", map: [
+    "....................................................................................................",
+    "....................................................................................................",
+    ".......................................ccc..........................................................",
+    ".......................................BBB..........................................................",
+    "....................................................................................................",
+    "..............c........cccc.....c...c.......................h...................cccc................",
+    ".............c.c.......CCCC....c.c..C............c.........BBB....cc............BBBB.....C..........",
+    "........C...........................C............B................CC....C...............CC..........",
+    "..Pft.f.C.b......ft.^^...f..g....f..C...g.b.g.......tf.^^.g...gb......ftC.f.g.^^.f.g...CCC..F.K.....",
+    "CCCCCCCCCCCCC...CCCCCCCCCCCCCCC...CCCCCCCCCCCCC....CCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCC...CCCCCCCCCCCCCCC...CCCCCCCCCCCCC....CCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+  ]},
+  { name: "TURNUL DRAGONULUI", map: [
+    "..............................",
+    "..............................",
+    ".......................D......",
+    "..............................",
+    "..............................",
+    ".......h......................",
+    "......CCC....CCC..............",
+    "..............................",
+    ".fP.cc....cc......f........f..",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+  ]},
+  { name: "PARISUL DE POVESTE", map: [
+    "........................................................................................................",
+    "........................................................................................................",
+    "........................................................ccc.............................................",
+    "........................................................BBB.............................................",
+    "........................................................................................................",
+    "...........cccc........c.......cccc.............c..h..............cccc..................................",
+    "...........BBBB.......c.c......BBBB............c.cBBB.............BBBB....ccc...........#...............",
+    ".......................................................................................##...............",
+    "..Pf.tcccl.bf..g.l.f.......l..t..f.g.f..l.gf.b......l.^^f.t.b.fg.l..gf.l.......t.fg.l.###.g.f.fF.E......",
+    "######################...######################...########################...###########################",
+    "######################...######################...########################...###########################",
+  ]},
+  { name: "VENEȚIA PE APĂ", map: [
+    "................................................................................................................",
+    "................................................................................................................",
+    "............................................ccc.................................................................",
+    "............................................BBB.................................................................",
+    "................................................................................................................",
+    ".................c......cccc......................................h...........cccc..............................",
+    "................ccc.....BBBB........c.c.c............cc...cc.....BBB..........BBBB........ccc....ccc....#.......",
+    ".......................................................................................................##.......",
+    "..Pf.l..fg.l............l.fg.f.l...........g.lf.g............^^.l..fg.l.g.........f.gl.............gfl###..F....",
+    "##############wwLLLww#############=======###########wLLLwwLLLw############=======#######wwLLLwLLLww#############",
+    "##############wwwwwww#############wwwwwww###########wwwwwwwwww############wwwwwww#######wwwwwwwwwww#############",
+  ]},
+  { name: "ALPII ÎNZĂPEZIȚI", map: [
+    "..............................................................................................................",
+    "..............................................................................................................",
+    "..................................................h...........................................................",
+    ".................................................BBB..........................................................",
+    "............................................cccc..............................................................",
+    "............c.........cccc..................BBBB....................cccc......................................",
+    "...........c.c........BBBB............ccc..................ccc......BBBB.......ccc......#.....................",
+    ".......................................................................................##.....................",
+    "..P...A......t.g.........t...g...t.^^.......g.......t..g........g.t...g..t..^^.......g###...g.tF...A..........",
+    "##################...#################...##################...#################...############################",
+    "##################...#################...##################...#################...############################",
+  ]},
+  { name: "FIORDUL TROLULUI", map: [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    ".........h.......c.c................",
+    "........CCC......CCC................",
+    "....................................",
+    ".R.P.cc...................X.......R.",
+    "####################################",
+    "####################################",
+  ]},
+
+  { name: "GRĂDINA CIREȘILOR", map: [
+    "..........................................................................................................",
+    "..........................................................................................................",
+    ".................................ccc......................................................................",
+    ".................................BBB......................................................................",
+    "..........................................................................................................",
+    ".............cccc........c..............................cccc..............................................",
+    ".............BBBB.......c.c..................c...c......BBBB..........ccc............c..c.................",
+    "...............................................h.................................................#........",
+    "..P.f.Q..l..t..fg...t.f......gl..t..f.g.t...........lgf.t..g.l^^t.fg........l.t.gf.........gt.fl##..F.Q...",
+    "########################...#################wwLwLww###################...###########wLwwLw################",
+    "########################...#################wwwwwww###################...###########wwwwww################",
+  ]},
+  { name: "PĂDUREA DE BAMBUS", map: [
+    "............................................................................................................",
+    "............................................................................................................",
+    ".....................................h......................................................................",
+    "....................................BBB.....................................................................",
+    ".................................cccc...................................cccc................................",
+    "........cccc.....................BBBB...............cccc................BBBB................................",
+    "........BBBB.......ccc...................ccc........BBBB.......ccc....................ccc..........#........",
+    "..................................................................................................##........",
+    "..P...t...N..t.g........g.t..^^g..t...g.......g.t..N...g.t..^^......g.t...g..^.t..N........g.t..g###...F....",
+    "###################...###################...###################...####################...###################",
+    "###################...###################...###################...####################...###################",
+  ]},
+  { name: "MARELE ZID", map: [
+    "..............................................................................................................",
+    "..............................................................................................................",
+    "............................................................ccc...............................................",
+    "............................................................CCC...............................................",
+    "..............................................................................................................",
+    "..........ccc.....................cccch....................................cccc...............................",
+    "..........CCC...ccc...................CC...............cccCCCC............................ccc........C........",
+    "....................................................................................................CC........",
+    "..P....Z....l.g......g.l..Z..g.l........g.^^l.g.Z...lg........g.l...Z.g.l.......^^g.Z...l.......gl.CCC...F....",
+    "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
+    "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
+  ]},
+  { name: "TEMPLUL LEULUI", map: [
+    "........................................",
+    "........................................",
+    "..................cc....................",
+    "..................CC....................",
+    "..........h................c.c..........",
+    ".........CCC...............CCC..........",
+    "........................................",
+    "........................................",
+    ".Z..P.cc..l.........l.........Y......Z..",
+    "########################################",
+    "########################################",
+  ]},
+
+];
+var THEMES = [
+  { sky: ['#7ec8ff', '#a6dcff', '#cdeeff'], far: ['hills', '#a8e6a1'], near: ['pines', '#3f9a6a'], sun: 1, clouds: 1 },
+  { sky: ['#8fe0e6', '#b5eeea', '#dcf8f0'], far: ['castle', '#a7c8d8'], near: ['hills', '#7ccf6a'], sun: 1, clouds: 1 },
+  { sky: ['#ff9a8b', '#ffb88c', '#ffd9a0'], far: ['castle', '#c99ad6'], near: ['pines', '#7a4f8f'], sun: 1, clouds: 1 },
+  { sky: ['#1b1540', '#2a2160', '#3d2f7a'], far: ['castle', '#4a3b8a'], near: ['hills', '#241c4e'], moon: 1, stars: 1, lit: 1 },
+  // Europa
+  { sky: ['#9fd4ff', '#c4e4ff', '#ffe1ec'], far: ['paris', '#b9a9d6'], near: ['roofs', '#7a6e9a'], sun: 1, clouds: 1,
+    ground: { dirt: ['#b9a48a', '#9a8670', '#d4c3a8'] } },
+  { sky: ['#ffa98a', '#ffc99a', '#ffe7b8'], far: ['domes', '#e0a58a'], near: ['venice', ['#e8907a', '#f2c879', '#d9776a', '#e6b8a2', '#c9a0c8']], sun: 1, gondola: 1,
+    ground: { dirt: ['#c98a6a', '#a86a50', '#e0a888'], top: ['#e6d6b8', '#fff4e0', '#bca98a'] } },
+  { sky: ['#a8d8ff', '#c8e8ff', '#eaf6ff'], far: ['alps', '#8e9cc8'], near: ['pines', '#4f7a8a'], sun: 1, clouds: 1, snow: 1, snowy: 1,
+    ground: { dirt: ['#8a8098', '#6a6280', '#a8a0b8'], top: ['#ffffff', '#ffffff', '#bcd4ec'] } },
+  { sky: ['#0f1a3a', '#1c2a5a', '#2e3f78'], far: ['fjord', '#2c3a66'], near: ['pines', '#16213f'], moon: 1, stars: 1, aurora: 1, snowy: 1,
+    ground: { dirt: ['#5a5470', '#433e58', '#78719a'], top: ['#e8f0ff', '#ffffff', '#9fb4d0'] } },
+  // Asia
+  { sky: ['#bfe3ff', '#ffd6e8', '#ffeef5'], far: ['fuji', '#8fa0d0'], near: ['blossoms', '#e889b0'], sun: 1, clouds: 1, petals: 1, sakura: 1, lantern: 1 },
+  { sky: ['#cfeedd', '#e2f6e6', '#f4fff0'], far: ['hills', '#9fd4a8'], near: ['bamboo', '#5aa05a'], sun: 1, clouds: 1, bamboo: 1, lantern: 1,
+    ground: { dirt: ['#8a6a4a', '#6e5238', '#a8865e'], top: ['#6fbf4a', '#a6e07a', '#4a9a38'] } },
+  { sky: ['#ffc89a', '#ffdcae', '#fff0d0'], far: ['hills', '#a8b88a'], near: ['wall', '#b0886a'], sun: 1, clouds: 1, lantern: 1,
+    ground: { top: ['#c9b08a', '#e6d2ae', '#a08a6a'] } },
+  { sky: ['#2a0f2e', '#4a1636', '#7a2a3a'], far: ['pagodas', '#5a2040'], near: ['temple', '#3a1030'], stars: 1, moon: 1, fireworks: 1, lantern: 1,
+    ground: { dirt: ['#8a3a2a', '#6a2a20', '#a84a34'], top: ['#d9a441', '#ffd93d', '#a87a2a'] } },
+];
+
+var VW = 400, VH = 220, HUD = 22, T = 16;
+var GRAV = 0.36, JUMP = -6.3, MAXFALL = 7, SPEED = 1.9;
+var SOLID = '#BC=L';
+var cv = document.getElementById('game');
+var ctx = cv.getContext('2d');
+
+function sign(v) { return v > 0 ? 1 : v < 0 ? -1 : 0; }
+function has(s, c) { return s.indexOf(c) >= 0; }
+
+// fără nivelurile cu boși (dragon, trol, leu): sunt prea grei pentru 3DS
+var LEVELS = [];
+(function () {
+  for (var i = 0; i < LEVELS_ALL.length; i++) {
+    var m = LEVELS_ALL[i].map.join('');
+    if (has(m, 'D') || has(m, 'X') || has(m, 'Y')) continue;
+    LEVELS.push({ name: LEVELS_ALL[i].name, map: LEVELS_ALL[i].map, theme: THEMES[i % THEMES.length] });
+  }
+})();
+
+// ---------- desene (sprite-uri din litere) ----------
+var PAL = {
+  k:'#2b1d2e', o:'#ffa94d', p:'#ff7aa2', w:'#fff4e0', e:'#2b1d2e', y:'#ffd93d', Y:'#e8a317', r:'#ff3b3b', R:'#c9184a',
+  q:'#6b5b73', v:'#7b4bd6', V:'#4b2a9a', F:'#5a9a3c', n:'#2e5e25', u:'#c9e07a', h:'#ff4d6d'
+};
+// dacă browserul nu poate desena o pânză în alta, desenăm pixel cu pixel (mai încet)
+var CANVAS_OK = true;
+try {
+  var tc = document.createElement('canvas'); tc.width = 2; tc.height = 2;
+  ctx.drawImage(tc, 0, 0);
+} catch (err) { CANVAS_OK = false; }
+
+function makeSprite(rows, pal, flip) {
+  pal = pal || PAL;
+  var w = 0, i, j;
+  for (j = 0; j < rows.length; j++) if (rows[j].length > w) w = rows[j].length;
+  // rânduri de pixeli la fel lipiți (mai puține dreptunghiuri de desenat)
+  var runs = [];
+  for (j = 0; j < rows.length; j++) {
+    var r = rows[j];
+    if (flip) r = r.split('').reverse().join('');
+    i = 0;
+    while (i < r.length) {
+      var col = pal[r.charAt(i)];
+      if (!col) { i++; continue; }
+      var s = i;
+      while (i < r.length && pal[r.charAt(i)] === col) i++;
+      runs.push([s, j, i - s, col]);
+    }
+  }
+  var spr = { w: w, h: rows.length, runs: runs, c: null };
+  if (CANVAS_OK) {
+    try {
+      var c = document.createElement('canvas'); c.width = w; c.height = rows.length;
+      var x = c.getContext('2d');
+      for (i = 0; i < runs.length; i++) { x.fillStyle = runs[i][3]; x.fillRect(runs[i][0], runs[i][1], runs[i][2], 1); }
+      spr.c = c;
+    } catch (err) { spr.c = null; }
+  }
+  return spr;
+}
+function blit(spr, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  if (spr.c) { ctx.drawImage(spr.c, x, y); return; }
+  for (var i = 0; i < spr.runs.length; i++) { var u = spr.runs[i]; ctx.fillStyle = u[3]; ctx.fillRect(x + u[0], y + u[1], u[2], 1); }
+}
+function pair(rows, pal) { return [makeSprite(rows, pal, false), makeSprite(rows, pal, true)]; }
+function cat(a, b) { return a.concat(b); }
+
+var wizTop = [
+  "...kk.......", "...kvk......", "....kvk.....", "k...kvvk...k", "kpk.kvyvkkpk", "kopkvvvvkpok",
+  "kokyyyyyykok", "kookkkkkkook", "kooooooooook", "koooeooooeok", "koopwwkkwwpk", "kooowwwwwwok",
+  ".kvvvyvvvvk.", "kvvvvvvvvvvk", "kvVvvvvyvvVk", ".kVVVVVVVVk."
+];
+var MITU = {
+  idle: pair(cat(wizTop, ["..kk....kk.."])),
+  walk: pair(cat(wizTop, ["...kk..kk..."])),
+  jump: pair(cat(wizTop, [".kk......kk."]))
+};
+var frogTop = [".kkk....kkk.", "kFrkk..kkrFk", "kFFFFkkFFFFk", "kFFFFFFFFFFk", "kFkFFFFFFkFk", "kFFkkkkkkFFk", "kFFuuuuuuFFk", "knFuuuuuuFnk"];
+var FROG = pair(cat(frogTop, ["kknnFFFFnnkk", "kkk......kkk"]));
+var FROG_J = pair(cat(frogTop, [".knnFFFFnnk.", "k.k......k.k", "k..........k"]));
+var COIN = makeSprite(["..kkkk..", ".kyyyyk.", "kywyyyYk", "kywyyyYk", "kyyyyyYk", "kyyyyyYk", ".kyYYYk.", "..kkkk.."]);
+var COIN2 = makeSprite(["...kk...", "..kyyk..", "..kwyk..", "..kwyk..", "..kyYk..", "..kyYk..", "..kyYk..", "...kk..."]);
+var HEART = makeSprite([".hh.hh.", "hwhhhhh", "hhhhhhR", ".hhhhR.", "..hhR..", "...R..."]);
+var STAR = makeSprite(["..y..", ".yyy.", "yywyy", ".yyy.", "..y.."]);
+
+var BOX = makeSprite([
+  'kkkkkkkkkkkkkkkk', 'kLLLLLLttLLLLLLk', 'kMMMMMMttMMMMMMk', 'kDDDDDDttDDDDDDk', 'kMMMMMMttMMMMMMk', 'kMMMMMMMMMMMMMMk',
+  'kMMMMMPMMPMMMMMk', 'kMMMPMMMMMMPMMMk', 'kMMMMMPPPPMMMMMk', 'kMMMMPPPPPPMMMMk', 'kMMMMMPPPPMMMMMk', 'kMMMMMMMMMMMMMMk',
+  'kMMMMMMMMMMMMMMk', 'kMMMMMMMMMMMMMMk', 'kDDDDDDDDDDDDDDk', 'kkkkkkkkkkkkkkkk'
+], { k: '#2b1d2e', L: '#e8bf88', M: '#c8915a', D: '#8a5a3a', t: '#efe0b0', P: '#8a5a3a' });
+var CUSHION = makeSprite([
+  'kkkkkkkkkkkkkkkk', 'kyvvvvvvvvvvvvyk', 'kvvvvvvvvvvvvvVk', 'kvvVVVVVVVVVVVVk', 'kvVVVVVVVVVVVVVk', 'kvVVVDVVVVDVVVVk',
+  'kvVVVVDVVDVVVVVk', 'kvVVVVVyyVVVVVVk', 'kvVVVVVYYVVVVVVk', 'kvVVVVDVVDVVVVVk', 'kvVVVDVVVVDVVVVk', 'kvVVVVVVVVVVVVVk',
+  'kVVVVVVVVVVVVVVk', 'kyDDDDDDDDDDDDyk', 'kYDDDDDDDDDDDDYk', 'kkkkkkkkkkkkkkkk'
+], { k: '#2b1d2e', V: '#7b4bd6', v: '#a37bff', D: '#4b2a9a', y: '#ffd93d', Y: '#e8a317' });
+
+// pătrățele de 16x16 pentru fiecare nivel (culorile vin din tema nivelului)
+var TILE = {};
+function tileSprite(fill) {
+  var rows = [], pal = {}, k = 0, j, i;
+  // fill(i, j) întoarce o culoare sau null
+  var map = {}, chars = 'abcdefghijklmnopqrstuvwxyz';
+  for (j = 0; j < 16; j++) {
+    var r = '';
+    for (i = 0; i < 16; i++) {
+      var col = fill(i, j);
+      if (!col) { r += '.'; continue; }
+      if (!map[col]) { map[col] = chars.charAt(k++); pal[map[col]] = col; }
+      r += map[col];
+    }
+    rows.push(r);
+  }
+  return makeSprite(rows, pal);
+}
+function buildTiles(th) {
+  var dirt = th.ground && th.ground.dirt || ['#c2794a', '#a35f38', '#d99a66'];
+  var top = th.ground && th.ground.top || ['#5ccf5c', '#9af08a', '#3fa34d'];
+  TILE.dirt = tileSprite(function (i, j) {
+    if ((i * 7 + j * 3) % 11 === 0) return dirt[1];
+    if ((i * 5 + j * 9) % 17 === 0) return dirt[2];
+    return dirt[0];
+  });
+  TILE.grass = tileSprite(function (i, j) {
+    if (j === 0) return top[1];
+    if (j < 5) return top[0];
+    if (j === 5 || (j === 6 && i % 4 < 2)) return top[2];
+    if ((i * 7 + j * 3) % 11 === 0) return dirt[1];
+    return dirt[0];
+  });
+  TILE.castle = tileSprite(function (i, j) {
+    if (j % 8 === 7 || (j < 8 ? i === 7 : i === 15)) return '#6a5a7a';
+    if (j % 8 === 0) return '#c4bcd6';
+    return '#9a90b0';
+  });
+  TILE.bridge = tileSprite(function (i, j) {
+    if (j < 2) return '#e0b07a';
+    if (j < 6) return (i % 5 === 4) ? '#5e3a22' : '#b07a4a';
+    if (j === 6) return '#5e3a22';
+    if ((i === 2 || i === 13) && j < 14) return '#8a5a3a';
+    return null;
+  });
+  TILE.waterTop = tileSprite(function (i, j) {
+    if (j < 4) return null;
+    if (j < 6) return (i + j) % 7 === 0 ? '#ffffff' : '#8fd3ff';
+    return '#4fa8e8';
+  });
+  TILE.water = tileSprite(function (i, j) { return (i * 3 + j * 5) % 23 === 0 ? '#4fa8e8' : '#3a86c8'; });
+  TILE.lily = th.gondola ? tileSprite(function (i, j) {
+    if (j < 4) return null;
+    if (j < 6) return '#2b1d2e';
+    if (j < 10) return j === 7 ? '#ffd93d' : '#3b2a4a';
+    return '#3a86c8';
+  }) : tileSprite(function (i, j) {
+    if (j < 4) return null;
+    if (j < 7) { var dx = i - 7.5; return (dx * dx / 64 + (j - 5) * (j - 5) / 4 < 1) ? (i === 8 && j < 6 ? '#3a86c8' : '#5ccf5c') : '#4fa8e8'; }
+    return '#4fa8e8';
+  });
+  TILE.spike = tileSprite(function (i, j) {
+    if (j < 9) return null;
+    var k = i % 8, hgt = 16 - j;
+    if (hgt > 7) return null;
+    if (k >= 4 - hgt / 2 + 0.5 && k < 4 + hgt / 2 - 0.5) return k < 4 ? '#e6e6f0' : '#9aa3b8';
+    return null;
+  });
+  var leaf = th.near && typeof th.near[1] === 'string' ? th.near[1] : '#3f9a6a';
+  if (th.sakura) leaf = '#f4a6c8';
+  if (th.snowy) leaf = '#e8f4ff';
+  TILE.tree = tileSprite(function (i, j) {
+    var dx = i - 7.5, dy = j - 6;
+    if (dx * dx + dy * dy < 40) return (dx + dy < -4) ? '#ffffff' : leaf;
+    if (i >= 6 && i <= 9 && j >= 10) return '#7a4f2a';
+    return null;
+  });
+  TILE.flower = tileSprite(function (i, j) {
+    if (j >= 9 && j <= 11 && i >= 6 && i <= 8) return (i === 7 && j === 10) ? '#ffd93d' : '#ff7aa2';
+    if (i === 7 && j > 11) return '#3fa34d';
+    if (j === 14 && (i === 6 || i === 8)) return '#3fa34d';
+    return null;
+  });
+  TILE.bush = tileSprite(function (i, j) {
+    var dx = i - 7.5, dy = j - 12;
+    if (dx * dx / 2.5 + dy * dy < 22 && j < 16) return j < 10 ? '#9af08a' : '#5cbf4a';
+    return null;
+  });
+}
+
+// ---------- litere pixel 3x5 ----------
+var FONT = {
+  A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],
+  H:[5,5,7,5,5],I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[6,5,5,5,5],
+  O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,6,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],
+  V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],
+  '0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[6,1,2,4,7],'3':[6,1,2,1,6],'4':[5,5,7,1,1],'5':[7,4,6,1,6],'6':[3,4,6,5,2],
+  '7':[7,1,2,2,2],'8':[2,5,2,5,2],'9':[2,5,3,1,6],'!':[2,2,2,0,2],'.':[0,0,0,0,2],':':[0,2,0,2,0],
+  '-':[0,0,7,0,0],'<':[1,2,4,2,1],'>':[4,2,1,2,4],'/':[1,1,2,4,4],'?':[6,1,2,0,2],' ':[0,0,0,0,0],'+':[0,2,7,2,0],'x':[0,5,2,5,0]
+};
+var DIAC = { 'Ă':['A',0], 'Â':['A',1], 'Î':['I',1], 'Ș':['S',2], 'Ş':['S',2], 'Ț':['T',2], 'Ţ':['T',2] };
+var MARKS = [[[0,-2],[1,-1],[2,-2]], [[0,-1],[1,-2],[2,-1]], [[1,6]]];
+function rawText(s, x, y, sc, col) {
+  ctx.fillStyle = col;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i), mark = -1;
+    if (DIAC[ch]) { mark = DIAC[ch][1]; ch = DIAC[ch][0]; }
+    var g = FONT[ch] || FONT['?'], ox = x + i * 4 * sc;
+    for (var r = 0; r < 5; r++) {
+      var bits = g[r];
+      if (!bits) continue;
+      // bucăți orizontale lipite = mai puține dreptunghiuri
+      if (bits === 7) { ctx.fillRect(ox, y + r * sc, 3 * sc, sc); continue; }
+      for (var b = 0; b < 3; b++) if (bits & (4 >> b)) ctx.fillRect(ox + b * sc, y + r * sc, sc, sc);
+    }
+    if (mark >= 0) for (var m = 0; m < MARKS[mark].length; m++) ctx.fillRect(ox + MARKS[mark][m][0] * sc, y + MARKS[mark][m][1] * sc, sc, sc);
+  }
+}
+function text(s, x, y, sc, col, align) {
+  s = String(s); sc = sc || 1;
+  var w = s.length * 4 * sc - sc;
+  if (align === 'center') x -= Math.floor(w / 2); else if (align === 'right') x -= w;
+  rawText(s, x + sc, y + sc, sc, '#2b1d2e');
+  rawText(s, x, y, sc, col || '#fff');
+}
+
+// ---------- butoane ----------
+// 3DS: doar săgețile și A (Enter) ajung la pagină; B/X/Y/L/R sunt folosite de browser
+var keys = { left: 0, right: 0, jump: 0, magic: 0 }, touch = { left: 0, right: 0, jump: 0, magic: 0 };
+var pressJump = 0, pressMagic = 0, pressOk = 0;
+var KEYMAP = { 37: 'left', 39: 'right', 38: 'jump', 13: 'jump', 32: 'jump', 90: 'jump', 87: 'jump', 40: 'magic', 88: 'magic', 74: 'magic', 65: 'left', 68: 'right', 83: 'magic' };
+function onKey(e, down) {
+  e = e || window.event;
+  var k = e.keyCode || e.which, a = KEYMAP[k];
+  if (!a) return true;
+  if (down && !keys[a]) { if (a === 'jump') { pressJump = 1; pressOk = 1; } if (a === 'magic') { pressMagic = 1; pressOk = 1; } }
+  keys[a] = down ? 1 : 0;
+  if (e.preventDefault) e.preventDefault();
+  e.returnValue = false;
+  return false;
+}
+document.onkeydown = function (e) { return onKey(e, true); };
+document.onkeyup = function (e) { return onKey(e, false); };
+
+function bindBtn(id, a) {
+  var el = document.getElementById(id);
+  function down(e) {
+    if (!touch[a]) { if (a === 'jump') { pressJump = 1; pressOk = 1; } if (a === 'magic') { pressMagic = 1; pressOk = 1; } }
+    touch[a] = 1; el.className = el.className.replace(' on', '') + ' on';
+    if (e && e.preventDefault) e.preventDefault();
+    return false;
+  }
+  function up(e) {
+    touch[a] = 0; el.className = el.className.replace(' on', '');
+    if (e && e.preventDefault) e.preventDefault();
+    return false;
+  }
+  el.onmousedown = down; el.onmouseup = up; el.onmouseout = up;
+  if ('ontouchstart' in window) { el.ontouchstart = down; el.ontouchend = up; el.ontouchcancel = up; }
+}
+bindBtn('bL', 'left'); bindBtn('bR', 'right'); bindBtn('bJ', 'jump'); bindBtn('bM', 'magic');
+cv.onmousedown = function () { pressOk = 1; };
+
+function L() { return keys.left || touch.left; }
+function R() { return keys.right || touch.right; }
+function JH() { return keys.jump || touch.jump; }
+
+// ---------- stare joc ----------
+var state = 'title', frame = 0, levelIdx = 0, tiles, LW, LH, theme;
+var player = null, enemies = [], coins = [], hearts = [], flag = null, particles = [], bolts = [], bumps = {}, camX = 0, timer = 0, banner = 0;
+var score = 0, lives = 3, coinCount = 0, best = 0, hudKey = '', hudCache = null;
+var MAXLIVES = 5, INV = 90;
+try { best = parseInt(window.localStorage.getItem('mitu3ds_record'), 10) || 0; } catch (err) { best = 0; }
+
+function loadLevel(i) {
+  var lv = LEVELS[i];
+  tiles = []; var x, y;
+  for (y = 0; y < lv.map.length; y++) tiles.push(lv.map[y].split(''));
+  LW = tiles[0].length; LH = tiles.length; theme = lv.theme;
+  buildTiles(theme); buildFar();
+  enemies = []; coins = []; hearts = []; particles = []; bolts = []; bumps = {}; flag = null;
+  for (y = 0; y < LH; y++) for (x = 0; x < LW; x++) {
+    var c = tiles[y][x];
+    if (c === 'P') player = { x: x * T + 3, y: y * T + 2, w: 10, h: 14, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, jumpBuf: 0, inv: 0, anim: 0, castCd: 0, safeX: x * T + 3, safeY: y * T + 2 };
+    else if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4 });
+    else if (c === 'g') enemies.push({ x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 });
+    else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
+    else if (c === 'F') flag = { x: x * T + 7, y: y * T };
+    if (has('PcghF', c)) tiles[y][x] = '.';
+  }
+  camX = 0; banner = 120;
+}
+function tileAt(tx, ty) { return (ty < 0 || ty >= LH || tx < 0 || tx >= LW) ? '.' : tiles[ty][tx]; }
+function solid(tx, ty) {
+  if (tx < 0 || tx >= LW) return true;
+  if (ty < 0 || ty >= LH) return false;
+  return has(SOLID, tiles[ty][tx]);
+}
+function isWater(c) { return c === 'w' || c === 'L'; }
+function moveX(o) {
+  o.x += o.vx;
+  var top = Math.floor(o.y / T), bot = Math.floor((o.y + o.h - 0.01) / T), tx, ty;
+  if (o.vx > 0) { tx = Math.floor((o.x + o.w) / T); for (ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = tx * T - o.w; return true; } }
+  else if (o.vx < 0) { tx = Math.floor(o.x / T); for (ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = (tx + 1) * T; return true; } }
+  return false;
+}
+function moveY(o) {
+  o.y += o.vy; o.onGround = false;
+  var l = Math.floor(o.x / T), r = Math.floor((o.x + o.w - 0.01) / T), tx, ty;
+  if (o.vy > 0) { ty = Math.floor((o.y + o.h) / T); for (tx = l; tx <= r; tx++) if (solid(tx, ty)) { o.y = ty * T - o.h; o.vy = 0; o.onGround = true; return null; } }
+  else if (o.vy < 0) {
+    ty = Math.floor(o.y / T); var cx = Math.floor((o.x + o.w / 2) / T);
+    for (tx = l; tx <= r; tx++) if (solid(tx, ty)) { o.y = (ty + 1) * T; o.vy = 0; return solid(cx, ty) ? [cx, ty] : [tx, ty]; }
+  }
+  return null;
+}
+function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+function inWater(o) {
+  var l = Math.floor(o.x / T), r = Math.floor((o.x + o.w - 0.01) / T), b = Math.floor((o.y + o.h - 0.01) / T);
+  for (var tx = l; tx <= r; tx++) if (tileAt(tx, b) === 'w') {
+    var surf = !isWater(tileAt(tx, b - 1));
+    if (o.y + o.h > b * T + (surf ? 7 : 0)) return true;
+  }
+  return false;
+}
+// puține particule: procesorul 3DS e mic
+function puff(x, y, n, colors) {
+  if (particles.length > 30) return;
+  for (var i = 0; i < n; i++) particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 1.5, life: 16 + Math.random() * 10, c: colors[i % colors.length] });
+}
+var SPARK = ['#ffd93d', '#ff7aa2', '#b388ff', '#ffffff'];
+
+function hurt(fromX) {
+  if (player.inv > 0 || state !== 'play') return;
+  lives--;
+  if (lives <= 0) { die(); return; }
+  player.inv = INV; player.vy = -3.5;
+  player.vx = player.x + player.w / 2 < fromX ? -SPEED : SPEED;
+}
+function die() { state = 'dying'; timer = 90; player.vy = -5.5; player.vx = 0; }
+function fallReset(water) {
+  if (water) puff(player.x + 5, player.y + player.h, 6, ['#8fd3ff', '#ffffff']);
+  lives--;
+  if (lives <= 0) { player.y = LH * T + 40; die(); return; }
+  player.x = player.safeX; player.y = player.safeY - 2; player.vx = player.vy = 0; player.inv = INV; player.jumpBuf = 0;
+  for (var k = 0; k < 2; k++) {
+    var nx = player.x - T, fy = Math.floor((player.y + player.h + 3) / T);
+    if (solid(Math.floor(nx / T), fy) && solid(Math.floor((nx + player.w) / T), fy) && !solid(Math.floor(nx / T), fy - 1)) player.x = nx;
+  }
+}
+function killEnemy(e) {
+  e.alive = false; e.squish = 30; score += 100;
+  puff(e.x + 6, e.y + 4, 6, ['#5a9a3c', '#c9e07a', '#ffffff']);
+}
+function cast() {
+  if (player.castCd > 0 || bolts.length >= 3) return;
+  bolts.push({ x: player.face > 0 ? player.x + player.w + 2 : player.x - 8, y: player.y + 6, vx: player.face * 4.2, vy: 0, life: 75, t: 0 });
+  player.castCd = 16;
+}
+
+function updatePlayer() {
+  var p = player, acc = p.onGround ? 0.3 : 0.2;
+  if (L() && !R()) { p.vx -= acc; p.face = -1; }
+  else if (R() && !L()) { p.vx += acc; p.face = 1; }
+  else { p.vx *= p.onGround ? 0.72 : 0.92; if (Math.abs(p.vx) < 0.05) p.vx = 0; }
+  if (Math.abs(p.vx) > SPEED) p.vx = sign(p.vx) * SPEED;
+  p.jumpBuf = pressJump ? 8 : p.jumpBuf - 1;
+  p.coyote = p.onGround ? 6 : p.coyote - 1;
+  if (p.jumpBuf > 0 && p.coyote > 0) { p.vy = JUMP; p.jumpBuf = 0; p.coyote = 0; }
+  if (p.castCd > 0) p.castCd--;
+  if (pressMagic) cast();
+  // săritură mai mică dacă dai drumul repede
+  if (!JH() && p.vy < -2.5) p.vy += 0.5;
+  p.vy = Math.min(p.vy + GRAV, MAXFALL);
+  moveX(p);
+  var hit = moveY(p);
+  if (hit && tileAt(hit[0], hit[1]) === 'B') {
+    bumps[hit[0] + ',' + hit[1]] = 10;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (e.alive && Math.abs(e.x + 6 - (hit[0] * T + 8)) < 14 && Math.abs(e.y + e.h - hit[1] * T) < 3) killEnemy(e);
+    }
+  }
+  if (p.onGround) {
+    var fy = Math.floor((p.y + p.h + 1) / T);
+    if (solid(Math.floor(p.x / T), fy) && solid(Math.floor((p.x + p.w - 1) / T), fy)) { p.safeX = p.x; p.safeY = p.y; }
+  }
+  p.anim += Math.abs(p.vx) * 0.15;
+  if (p.inv > 0) p.inv--;
+  // țepi
+  var l = Math.floor(p.x / T), r = Math.floor((p.x + p.w - 0.01) / T), b = Math.floor((p.y + p.h - 0.01) / T);
+  for (var tx = l; tx <= r; tx++) if (tileAt(tx, b) === '^' && p.y + p.h > b * T + 9) hurt(tx * T + 8);
+  if (state !== 'play') return;
+  if (inWater(p)) { fallReset(true); if (state !== 'play') return; }
+  if (p.y > LH * T + 24) fallReset(false);
+}
+function updateBolts() {
+  for (var i = bolts.length - 1; i >= 0; i--) {
+    var b = bolts[i], j, e;
+    b.t++; b.life--;
+    // steaua caută ușor broasca din față
+    var tgt = null, bd = 120;
+    for (j = 0; j < enemies.length; j++) {
+      e = enemies[j]; if (!e.alive) continue;
+      var dx = e.x + 6 - b.x;
+      if (dx * sign(b.vx) > 0 && Math.abs(dx) < bd && Math.abs(e.y + 5 - b.y) < 50) { bd = Math.abs(dx); tgt = e.y + 5; }
+    }
+    if (tgt !== null) b.vy = Math.max(-2.6, Math.min(2.6, b.vy + sign(tgt - b.y) * 0.25));
+    b.x += b.vx; b.y += b.vy;
+    var gone = b.life <= 0 || solid(Math.floor(b.x / T), Math.floor(b.y / T));
+    var box = { x: b.x - 3, y: b.y - 3, w: 6, h: 6 };
+    if (!gone) for (j = 0; j < enemies.length; j++) { e = enemies[j]; if (e.alive && overlap(box, e)) { killEnemy(e); gone = true; break; } }
+    if (gone) { bolts.splice(i, 1); puff(b.x, b.y, 4, SPARK); }
+  }
+}
+function updateFrogs() {
+  var p = player;
+  for (var i = 0; i < enemies.length; i++) {
+    var e = enemies[i];
+    if (!e.alive) { if (e.squish > 0) e.squish--; continue; }
+    if (Math.abs(e.x - camX - VW / 2) > VW) continue;
+    e.vy = Math.min(e.vy + GRAV, MAXFALL);
+    if (e.onGround) {
+      e.vx *= 0.6;
+      if (--e.t <= 0) {
+        var dir = p.x < e.x ? -1 : 1;
+        if (!frogSafe(e, dir)) dir = -dir;
+        var ok = frogSafe(e, dir);
+        e.dir = dir; e.vy = -4.2; e.vx = ok ? dir * 1.1 : 0; e.t = 70 + Math.floor(Math.random() * 50);
+      }
+    }
+    var old = e.vx;
+    if (moveX(e)) e.vx = -old * 0.5;
+    moveY(e);
+    if (e.y > LH * T + 30) e.alive = false;
+    if (inWater(e)) { e.alive = false; e.squish = 0; }
+    if (e.alive && overlap(p, e)) {
+      if (p.vy > 0 && p.y + p.h - e.y < 7 + p.vy) { killEnemy(e); p.vy = JH() ? -6 : -4; }
+      else hurt(e.x + e.w / 2);
+      if (state !== 'play') return;
+    }
+  }
+}
+function frogSafe(e, d) {
+  var lx = Math.floor((e.x + 6 + d * 30) / T), gy = Math.floor((e.y + e.h + 2) / T);
+  return solid(lx, gy) && tileAt(lx, gy - 1) !== '^';
+}
+function updatePlay() {
+  updatePlayer(); if (state !== 'play') return;
+  updateBolts();
+  updateFrogs(); if (state !== 'play') return;
+  var p = player, i;
+  for (i = coins.length - 1; i >= 0; i--) {
+    var c = coins[i];
+    if (overlap(p, { x: c.x, y: c.y, w: 8, h: 8 })) {
+      coins.splice(i, 1); coinCount++; score += 10;
+      if (coinCount % 30 === 0 && lives < MAXLIVES) lives++;
+    }
+  }
+  for (i = hearts.length - 1; i >= 0; i--) {
+    var h = hearts[i];
+    if (overlap(p, { x: h.x, y: h.y, w: 7, h: 6 })) { hearts.splice(i, 1); score += 50; if (lives < MAXLIVES) lives++; }
+  }
+  if (flag && p.x + p.w > flag.x) {
+    state = 'clear'; timer = 120; score += 500 + lives * 100; p.vx = 0;
+    puff(flag.x, flag.y - 40, 10, SPARK);
+  }
+}
+function update() {
+  frame++;
+  var i;
+  for (i = particles.length - 1; i >= 0; i--) {
+    var q = particles[i];
+    q.x += q.vx; q.y += q.vy; q.vy += 0.12;
+    if (--q.life <= 0) particles.splice(i, 1);
+  }
+  for (var k in bumps) if (bumps.hasOwnProperty(k) && --bumps[k] <= 0) delete bumps[k];
+  if (banner > 0) banner--;
+  if (state === 'title') {
+    if (pressOk && frame > 20) { score = 0; lives = 3; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; }
+  } else if (state === 'play') {
+    updatePlay();
+  } else if (state === 'dying') {
+    player.vy = Math.min(player.vy + GRAV, MAXFALL); player.y += player.vy;
+    if (--timer <= 0) { saveBest(); state = 'over'; timer = 40; }
+  } else if (state === 'clear') {
+    if (--timer <= 0) {
+      levelIdx++;
+      if (levelIdx >= LEVELS.length) { saveBest(); state = 'win'; timer = 60; }
+      else { loadLevel(levelIdx); state = 'play'; }
+    }
+  } else if (state === 'over' || state === 'win') {
+    if (timer > 0) timer--;
+    else if (pressOk) state = 'title';
+  }
+  // camera
+  if (player && (state === 'play' || state === 'clear')) {
+    var target = player.x + 5 - VW / 2 + player.face * 30;
+    camX += (target - camX) * 0.12;
+    camX = Math.max(0, Math.min(LW * T - VW, camX));
+  }
+  pressJump = 0; pressMagic = 0; pressOk = 0;
+}
+function saveBest() {
+  if (score > best) { best = score; try { window.localStorage.setItem('mitu3ds_record', String(best)); } catch (err) {} }
+}
+
+// ---------- desen ----------
+var far = null;
+// dealurile din spate se desenează o singură dată pe nivel
+function buildFar() {
+  far = null;
+  if (!CANVAS_OK) return;
+  try {
+    var c = document.createElement('canvas'); c.width = 200; c.height = 80;
+    var x = c.getContext('2d'), col = theme.far && theme.far[1] || '#a8e6a1', i;
+    x.fillStyle = col;
+    for (i = 0; i < 200; i++) {
+      var h = 30 + Math.sin(i / 200 * Math.PI * 4) * 14 + Math.sin(i / 200 * Math.PI * 10) * 6;
+      x.fillRect(i, 80 - h, 1, h);
+    }
+    var near = theme.near && typeof theme.near[1] === 'string' ? theme.near[1] : '#7a6e9a';
+    x.fillStyle = near;
+    for (i = 0; i < 200; i++) {
+      var h2 = 14 + Math.sin(i / 200 * Math.PI * 6 + 1) * 8;
+      x.fillRect(i, 80 - h2, 1, h2);
+    }
+    far = c;
+  } catch (err) { far = null; }
+}
+function drawBg() {
+  var s = theme.sky, gy = HUD;
+  ctx.fillStyle = s[0]; ctx.fillRect(0, gy, VW, 60);
+  ctx.fillStyle = s[1]; ctx.fillRect(0, gy + 60, VW, 50);
+  ctx.fillStyle = s[2]; ctx.fillRect(0, gy + 110, VW, VH - gy - 110);
+  if (theme.stars) { ctx.fillStyle = '#fff'; for (var i = 0; i < 14; i++) ctx.fillRect((i * 97) % VW, gy + (i * 37) % 70, 1, 1); }
+  if (theme.sun) { ctx.fillStyle = '#fff2a8'; ctx.fillRect(330, gy + 12, 18, 18); ctx.fillStyle = '#ffd93d'; ctx.fillRect(333, gy + 15, 12, 12); }
+  if (theme.moon) { ctx.fillStyle = '#fff4d6'; ctx.fillRect(330, gy + 12, 14, 14); ctx.fillStyle = s[0]; ctx.fillRect(336, gy + 10, 10, 10); }
+  if (far) {
+    var off = -Math.floor(camX * 0.3) % 200;
+    for (var x = off; x < VW; x += 200) ctx.drawImage(far, x, gy + 96);
+  }
+}
+function drawTiles() {
+  var x0 = Math.floor(camX / T), x1 = Math.min(LW - 1, x0 + Math.ceil(VW / T) + 1), cx = Math.round(camX);
+  var blk = levelIdx % 2 ? CUSHION : BOX;
+  for (var y = 0; y < LH; y++) for (var x = x0; x <= x1; x++) {
+    var t = tiles[y][x];
+    if (t === '.') continue;
+    var sx = x * T - cx, sy = y * T + HUD;
+    if (t === '#') blit(tileAt(x, y - 1) === '#' ? TILE.dirt : TILE.grass, sx, sy);
+    else if (t === 'C') blit(TILE.castle, sx, sy);
+    else if (t === 'B') { var bt = bumps[x + ',' + y] || 0; blit(blk, sx, sy - Math.round(Math.sin(bt / 10 * Math.PI) * 4)); }
+    else if (t === '=') blit(TILE.bridge, sx, sy);
+    else if (t === 'w') blit(isWater(tileAt(x, y - 1)) ? TILE.water : TILE.waterTop, sx, sy);
+    else if (t === 'L') blit(TILE.lily, sx, sy);
+    else if (t === '^') blit(TILE.spike, sx, sy);
+    else if (t === 't') blit(TILE.tree, sx, sy);
+    else if (t === 'f') blit(TILE.flower, sx, sy);
+    else if (t === 'b') blit(TILE.bush, sx, sy);
+  }
+  // ecranul 3DS e mai înalt decât harta: mai punem un rând de pământ jos
+  for (x = x0; x <= x1; x++) {
+    var lt = tiles[LH - 1][x], ex = x * T - cx, ey = LH * T + HUD;
+    if (lt === '#') blit(TILE.dirt, ex, ey);
+    else if (lt === 'C') blit(TILE.castle, ex, ey);
+    else if (lt === 'w' || lt === 'L') blit(TILE.water, ex, ey);
+  }
+}
+function drawFlag() {
+  if (!flag) return;
+  var sx = Math.round(flag.x - camX), sy = flag.y + HUD;
+  if (sx < -30 || sx > VW + 10) return;
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(sx, sy - 48, 2, 64);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(sx - 1, sy - 51, 4, 4);
+  var wave = Math.floor(frame / 10) % 2;
+  ctx.fillStyle = '#7b4bd6'; ctx.fillRect(sx + 2, sy - 46 + wave, 16, 10);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(sx + 8, sy - 43 + wave, 4, 4);
+}
+function drawWorld() {
+  drawBg();
+  drawTiles();
+  drawFlag();
+  var cx = Math.round(camX), i;
+  for (i = 0; i < coins.length; i++) {
+    var c = coins[i], sx = c.x - cx;
+    if (sx < -8 || sx > VW) continue;
+    blit(Math.floor((frame + c.x) / 12) % 4 === 1 ? COIN2 : COIN, sx, c.y + HUD + Math.round(Math.sin((frame + c.x) / 15) * 1.5));
+  }
+  for (i = 0; i < hearts.length; i++) { var h = hearts[i]; if (h.x - cx > -8 && h.x - cx < VW) blit(HEART, h.x - cx, h.y + HUD + (Math.floor(frame / 20) % 2)); }
+  for (i = 0; i < enemies.length; i++) {
+    var e = enemies[i], ex = e.x - cx;
+    if (ex < -16 || ex > VW) continue;
+    if (!e.alive) {
+      if (e.squish > 0) { ctx.fillStyle = '#5a9a3c'; ctx.fillRect(ex, e.y + HUD + 7, 12, 3); }
+      continue;
+    }
+    var fs = e.onGround ? FROG : FROG_J, f = e.dir > 0 ? 1 : 0;
+    blit(fs[f], ex, e.y + HUD - (e.onGround ? 0 : 2));
+  }
+  for (i = 0; i < bolts.length; i++) blit(STAR, bolts[i].x - cx - 2, bolts[i].y + HUD - 2);
+  var p = player;
+  if (p && !(p.inv > 0 && Math.floor(p.inv / 4) % 2)) {
+    var spr = !p.onGround ? MITU.jump : (Math.abs(p.vx) > 0.3 && Math.floor(p.anim) % 2) ? MITU.walk : MITU.idle;
+    blit(spr[p.face > 0 ? 0 : 1], p.x - cx - 1, p.y + HUD - 3);
+  }
+  for (i = 0; i < particles.length; i++) { var q = particles[i]; ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x - cx), Math.round(q.y + HUD), 2, 2); }
+}
+function pad(n, len) { var s = String(n); while (s.length < len) s = '0' + s; return s; }
+// bara de sus se redesenează doar când se schimbă ceva
+function drawHud() {
+  var key = score + '|' + lives + '|' + coinCount + '|' + levelIdx;
+  if (key !== hudKey || !hudCache) {
+    hudKey = key;
+    var real = ctx, c = null;
+    if (CANVAS_OK) {
+      try { c = document.createElement('canvas'); c.width = VW; c.height = HUD; ctx = c.getContext('2d'); } catch (err) { c = null; ctx = real; }
+    }
+    ctx.fillStyle = '#2b1d4e'; ctx.fillRect(0, 0, VW, HUD);
+    ctx.fillStyle = '#7b4bd6'; ctx.fillRect(0, HUD - 2, VW, 2);
+    text('SCOR ' + pad(score, 6), 6, 4, 2, '#fff');
+    for (var i = 0; i < MAXLIVES; i++) {
+      if (i < lives) blit(HEART, 150 + i * 10, 7);
+      else { ctx.fillStyle = '#6b5b73'; ctx.fillRect(151 + i * 10, 8, 5, 4); }
+    }
+    blit(COIN, 210, 6);
+    text('x' + coinCount, 220, 4, 2, '#ffd93d');
+    text('NIVEL ' + (levelIdx + 1) + '/' + LEVELS.length, 394, 4, 2, '#fff', 'right');
+    ctx = real;
+    hudCache = c;
+    if (!c) return;
+  }
+  ctx.drawImage(hudCache, 0, 0);
+}
+function panel(y, h) {
+  ctx.fillStyle = '#2b1d4e'; ctx.fillRect(40, y, VW - 80, h);
+  ctx.fillStyle = '#7b4bd6'; ctx.fillRect(40, y, VW - 80, 2); ctx.fillRect(40, y + h - 2, VW - 80, 2);
+}
+function draw() {
+  if (state === 'title') {
+    ctx.fillStyle = '#2a2160'; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = '#3d2f7a'; ctx.fillRect(0, 150, VW, VH - 150);
+    ctx.fillStyle = '#fff'; for (var i = 0; i < 20; i++) ctx.fillRect((i * 97) % VW, (i * 53) % 140, 1, 1);
+    text('MIȚU', VW / 2, 26, 5, '#ffd93d', 'center');
+    text('MAGICIANUL', VW / 2, 62, 3, '#ff7aa2', 'center');
+    blit(MITU.idle[0], VW / 2 - 6, 100 + (Math.floor(frame / 20) % 2));
+    blit(FROG[1], VW / 2 + 30, 107);
+    if (Math.floor(frame / 30) % 2 === 0) text('APASĂ A CA SĂ ÎNCEPI', VW / 2, 140, 2, '#fff', 'center');
+    text('VERSIUNE PENTRU NINTENDO 3DS', VW / 2, 170, 1, '#c9a8ff', 'center');
+    if (best > 0) text('RECORD ' + best, VW / 2, 186, 1, '#ffd93d', 'center');
+    return;
+  }
+  drawWorld();
+  drawHud();
+  if (banner > 0 && state === 'play') {
+    panel(70, 40);
+    text('NIVEL ' + (levelIdx + 1), VW / 2, 77, 2, '#ffd93d', 'center');
+    text(LEVELS[levelIdx].name, VW / 2, 95, 1, '#fff', 'center');
+  }
+  if (state === 'clear') { panel(80, 30); text('NIVEL TERMINAT!', VW / 2, 89, 2, '#ffd93d', 'center'); }
+  if (state === 'over') {
+    panel(60, 80);
+    text('GAME OVER', VW / 2, 72, 3, '#ff7aa2', 'center');
+    text('SCOR ' + score, VW / 2, 102, 2, '#fff', 'center');
+    if (!timer) text('APASĂ A', VW / 2, 122, 1, '#ffd93d', 'center');
+  }
+  if (state === 'win') {
+    panel(50, 100);
+    text('AI CÂȘTIGAT!', VW / 2, 62, 3, '#ffd93d', 'center');
+    text('MIȚU A SALVAT LUMEA', VW / 2, 92, 1, '#fff', 'center');
+    text('SCOR ' + score, VW / 2, 108, 2, '#fff', 'center');
+    if (!timer) text('APASĂ A', VW / 2, 132, 1, '#ffd93d', 'center');
+  }
+}
+
+// ---------- bucla ----------
+// pas fix de 1/60 s: jocul merge la fel de repede și dacă 3DS desenează mai rar
+var STEP = 1000 / 60, last = new Date().getTime(), accum = 0;
+function loop() {
+  var now = new Date().getTime();
+  accum += now - last; last = now;
+  if (accum > STEP * 4) accum = STEP * 4;
+  var n = 0;
+  while (accum >= STEP) { update(); accum -= STEP; n++; }
+  if (n > 0) draw();
+  setTimeout(loop, 16);
+}
+// pe 3DS ținem jocul pe ecranul de sus
+try { window.scrollTo(0, 0); } catch (err) {}
+draw();
+setTimeout(loop, 16);
+</script>
+</body>
+</html>

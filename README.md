@@ -19,6 +19,17 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 
 Pe telefon apar butoane pe ecran.
 
+## Versiunea pentru Nintendo 3DS 🎮 (de test)
+
+`3ds.html` e o versiune mai simplă, făcută pentru browserul de pe Nintendo 3DS / 3DS XL:
+
+- jocul stă pe ecranul de sus (400x240), iar pe ecranul de jos sunt butoane tactile;
+- **săgeți** = mers, **A** sau **sus** = săritură, **jos** = magie (pe 3DS, browserul nu lasă jocul să folosească B, X, Y, L, R);
+- 9 niveluri, fără boși (dragon, trol, leu), fără muzică (browserul 3DS nu are sunet pentru jocuri), fără Gugu, accesorii și setări;
+- scris în JavaScript vechi, ca să-l poată citi browserul consolei.
+
+Nu a fost încercată pe o consolă adevărată, doar pe calculator, la mărimea ecranului 3DS.
+
 ## Laserul lui Mițu ✨
 
 Ține apăsată tasta de magie (X, sau butonul ✦ pe telefon). Mițu închide ochii fericit și se leagănă, iar scânteile se adună în jurul lui. Când e gata, se aude un „ding”, îi strălucește pălăria și tremură de nerăbdare. Dă drumul tastei și jocul se oprește o clipă: în mijlocul ecranului apare un banner mov pe toată lățimea, „SUPER MIȚU! FURTUNA DE PETALE”, cu Mițu mare, o floare care crește și petale care zboară. Apoi Mițu trage o rază laser curcubeu și din bagheta lui suflă o furtună de petale de flori care lovesc doar inamicii (300 de puncte pe broască, sparg și focul dragonului). Mițu trage cu ochii strânși și gura deschisă. Raza laser:
