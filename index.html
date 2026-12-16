@@ -2293,14 +2293,49 @@ function drawBG(cx, th) {
 }
 
 // ================== DESEN: LUME ==================
-function drawBrick(sx, sy) {
-  ctx.fillStyle = '#7a3e22'; ctx.fillRect(sx, sy, T, T);
-  ctx.fillStyle = '#e0884a'; ctx.fillRect(sx + 1, sy + 1, T - 2, T - 2);
-  ctx.fillStyle = '#f5b07a'; ctx.fillRect(sx + 1, sy + 1, T - 2, 1);
-  ctx.fillStyle = '#7a3e22';
-  ctx.fillRect(sx + 1, sy + 7, T - 2, 1); ctx.fillRect(sx + 7, sy + 1, 1, 6); ctx.fillRect(sx + 4, sy + 8, 1, 7); ctx.fillRect(sx + 11, sy + 8, 1, 7);
-  ctx.fillStyle = '#c06a34'; ctx.fillRect(sx + 1, sy + 14, T - 2, 1);
+// blocurile (B): o cutie de carton cu lăbuță și o pernuță mov de pisică, pe rând de la un nivel la altul
+function spriteP(rows, pal) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; const x = c.getContext('2d');
+  rows.forEach((r, j) => { for (let i = 0; i < 16; i++) { const col = pal[r[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } });
+  return c;
 }
+const BLOCK_BOX = spriteP([
+  'kkkkkkkkkkkkkkkk',
+  'kLLLLLLttLLLLLLk',
+  'kMMMMMMttMMMMMMk',
+  'kDDDDDDttDDDDDDk',
+  'kMMMMMMttMMMMMMk',
+  'kMMMMMMMMMMMMMMk',
+  'kMMMMMPMMPMMMMMk',
+  'kMMMPMMMMMMPMMMk',
+  'kMMMMMPPPPMMMMMk',
+  'kMMMMPPPPPPMMMMk',
+  'kMMMMMPPPPMMMMMk',
+  'kMMMMMMMMMMMMMMk',
+  'kMMMMMMMMMMMMMMk',
+  'kMMMMMMMMMMMMMMk',
+  'kDDDDDDDDDDDDDDk',
+  'kkkkkkkkkkkkkkkk'
+], {"k": "#2b1d2e", "L": "#e8bf88", "M": "#c8915a", "D": "#8a5a3a", "t": "#efe0b0", "P": "#8a5a3a"});
+const BLOCK_CUSHION = spriteP([
+  'kkkkkkkkkkkkkkkk',
+  'kyvvvvvvvvvvvvyk',
+  'kvvvvvvvvvvvvvVk',
+  'kvvVVVVVVVVVVVVk',
+  'kvVVVVVVVVVVVVVk',
+  'kvVVVDVVVVDVVVVk',
+  'kvVVVVDVVDVVVVVk',
+  'kvVVVVVyyVVVVVVk',
+  'kvVVVVVYYVVVVVVk',
+  'kvVVVVDVVDVVVVVk',
+  'kvVVVDVVVVDVVVVk',
+  'kvVVVVVVVVVVVVVk',
+  'kVVVVVVVVVVVVVVk',
+  'kyDDDDDDDDDDDDyk',
+  'kYDDDDDDDDDDDDYk',
+  'kkkkkkkkkkkkkkkk'
+], {"k": "#2b1d2e", "V": "#7b4bd6", "v": "#a37bff", "D": "#4b2a9a", "y": "#ffd93d", "Y": "#e8a317"});
+function drawBrick(sx, sy) { ctx.drawImage(levelIdx % 2 ? BLOCK_CUSHION : BLOCK_BOX, sx, sy); }
 function drawWater(x, y, sx, sy) {
   const surf = !isWater(tileAt(x, y - 1)), off = surf ? 4 : 0;
   ctx.fillStyle = surf ? '#4fa8e8' : '#3a86c8'; ctx.fillRect(sx, sy + off, T, T - off);

@@ -179,7 +179,7 @@ Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
 |---|---|
 | `#` | pământ cu iarbă |
 | `C` | piatră de castel |
-| `B` | cărămidă |
+| `B` | bloc: cutie de carton în nivelurile impare, pernuță mov de pisică în cele pare |
 | `=` | pod |
 | `w` | apă |
 | `L` | nufăr (se poate sta pe el) |
