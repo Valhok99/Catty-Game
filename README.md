@@ -163,6 +163,8 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 
 **Povestea de la început și de la final:** jocul are două povești animate de câte aproximativ 3 minute, cu muzică și text în română, engleză și italiană. Prima (10 scene) apare la primul joc: Steaua Curcubeu din sat se sparge într-o furtună în trei cioburi, luate de dragon, trol și leu, iar lumea își pierde culorile, așa că eroii pleacă la drum. A doua (9 scene) vine după leu, înainte de ecranul de victorie: cioburile se lipesc la loc, dragonul îi duce acasă în zbor, culorile se întorc și se face o petrecere cu toți foștii dușmani. În doi, Gugu merge la drum; singur, Gugu păzește satul. Spațiu, → sau o atingere trec la scena următoare; Enter sau Esc (pe telefon butonul SĂRI PESTE) sar peste toată povestea. Ambele se pot revedea din Setări (POVESTEA DE LA ÎNCEPUT / DE LA FINAL); finalul se deblochează după ce salvezi lumea o dată. Pentru teste: `?poveste=intro` sau `?poveste=final`.
 
+**Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului și leului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
+
 ## Trolul 🧌
 
 Trolul are un **scut rotund de lemn**: până nu-l spargi, toate loviturile ajung în scut (bara albastră „SCUT” de sub viața lui), iar scutul crapă tot mai tare. Abia după ce se sparge îi poți scădea viața.
