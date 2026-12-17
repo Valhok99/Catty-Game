@@ -92,6 +92,18 @@ Fiecare are câte 14 accesorii. Alegerile salvate înainte de accesoriile noi se
 
 Pentru testare: în `index.html`, `const FROG_FOR_POINTS = false;` devine `true` și atunci broscoiul se poate cumpăra cu 1000 de puncte (tasta C).
 
+## Catalog de misiuni 📜
+
+Din meniul de start alegi **Catalog de misiuni** (tasta **5**, sau butonul **📜 Misiuni** pe telefon). Sunt 18 misiuni, de la ușoare la grele, fiecare cu bara ei de progres:
+
+- strânge 50 / 300 de monede, învinge 20 / 150 de dușmani, găsește 3 / 12 bomboane
+- termină primul nivel, folosește atacul super de 5 ori, fă 5000 de puncte într-un joc
+- termină un nivel în doi cu Gugu, termină 1 / 5 niveluri fără să fii lovit
+- învinge dragonul, trolul, îmblânzește leul chinezesc
+- salvează lumea, salvați lumea în doi, salvează lumea pe greu
+
+Progresul se adună de la un joc la altul și rămâne salvat în browser. Când îndeplinești o misiune în timpul jocului, sus apare „MISIUNE ÎNDEPLINITĂ!”. Premiul (între 200 și 10000 de puncte) îl ridici din catalog cu **Enter** (pe telefon atingi misiunea încă o dată). Punctele intră la punctele strânse, deci deblochează și accesorii. Când ai premii de ridicat, în meniu scrie câte, de exemplu „CATALOG DE MISIUNI (2)”. „Șterge progresul” din setări golește și misiunile.
+
 ## Premiile de la final 🏆
 
 După ce leul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
@@ -124,13 +136,13 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul și accesoriile deblocate (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, accesoriile deblocate și misiunile (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
 **Doi jucători pe același telefon**: când alegi 2 jucători, butoanele de jos se împart în două. În stânga (portocaliu) sunt ale lui Mițu, în dreapta (turcoaz) ale lui Gugu, fiecare cu ◀ ▶, A (săritură / zbor) și ✦ (magie / pene; ține apăsat pentru atacul super). Telefonul ținut pe orizontală e cel mai comod.
 
-**Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
+**Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii**, **Misiuni** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
 
 ## Niveluri
 
