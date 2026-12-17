@@ -159,6 +159,8 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 11. Marele Zid: mergi pe zid, printre turnuri de pază și lampioane
 12. Templul leului (boss final): noapte cu artificii, pagode și lampioane
 
+**Cărarea dintre lumi:** după dragon și după trol urmează o scurtă animație. Mițu (și Gugu, când jucați în doi) merg pe o cărare printre flori, iar cerul și peisajul se schimbă încet în lumea următoare: din turnul dragonului spre Turnul Eiffel, din fiordul trolului spre Muntele Fuji, cu poarta torii și pagoda. La capăt sar de bucurie. Poți sări peste animație cu Enter, Space, Esc sau o atingere pe ecran. După leu jocul se termină, deci acolo nu mai e cărare.
+
 ## Trolul 🧌
 
 Trolul are un **scut rotund de lemn**: până nu-l spargi, toate loviturile ajung în scut (bara albastră „SCUT” de sub viața lui), iar scutul crapă tot mai tare. Abia după ce se sparge îi poți scădea viața.
