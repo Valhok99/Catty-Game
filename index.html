@@ -1019,6 +1019,7 @@ function loadLevel(i) {
   camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
 }
 // o singură cutie pe nivel, pusă la întâmplare pe pământ; în ea e bomboana verde cu alb
+// cutia stă mereu înaintea steagului de final, niciodată după el
 function placeCrate() {
   lollies = [];
   const px = players.length ? Math.floor(players[0].x / T) : 0, fx = flag ? Math.floor(flag.x / T) : LW;
@@ -1026,7 +1027,7 @@ function placeCrate() {
   for (let y = 1; y < tiles.length - 1; y++) for (let x = 3; x < LW - 3; x++) {
     if (tiles[y][x] !== '.' || tiles[y - 1][x] !== '.') continue;
     if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
-    if (Math.abs(x - px) < 5 || Math.abs(x - fx) < 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
+    if (Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
     ok.push([x, y]);
   }
   if (!ok.length) return;
