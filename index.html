@@ -322,6 +322,8 @@ const PAL = {
   k:'#2b1d2e', o:'#ffa94d', p:'#ff7aa2', w:'#fff4e0', e:'#2b1d2e', y:'#ffd93d', Y:'#e8a317', r:'#ff3b3b', R:'#c9184a',
   q:'#6b5b73', v:'#7b4bd6', V:'#4b2a9a', F:'#5a9a3c', n:'#2e5e25', u:'#c9e07a', D:'#d94141', m:'#8e2a5a', b:'#ffcf70', h:'#ff4d6d',
   G:'#9aa3b8', H:'#d6dbe6', j:'#5d6578', i:'#3fb59a', T:'#2fa38a', N:'#1d6b5a',
+  // rampe noi pentru Mițu și Gugu (desenați cu pixel-art-forge): lumină din stânga-sus, umbre spre violet
+  O:'#d9733a', l:'#ffc98a', L:'#a98af0', W:'#ffffff', P:'#9a5ad6', B:'#7d8699', f:'#ff6b6b', d:'#3d3550',
 };
 function sprite(rows) {
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
@@ -333,25 +335,25 @@ function sprite(rows) {
 // Mițu magicianul (pălărie + mantie)
 const wizTop = [
   "...kk.......",
-  "...kvk......",
-  "....kvk.....",
-  "k...kvvk...k",
-  "kpk.kvyvkkpk",
-  "kopkvvvvkpok",
-  "kokyyyyyykok",
-  "kookkkkkkook",
-  "kooooooooook",
-  "koooeooooeok",
-  "koopwwkkwwpk",
-  "kooowwwwwwok",
-  ".kvvvyvvvvk.",
-  "kvvvvvvvvvvk",
-  "kvVvvvvyvvVk",
-  ".kVVVVVVVVk.",
+  "...kLk......",
+  "....kLk.....",
+  "k...kLvk...k",
+  "kpk.kLyvkkpk",
+  "kpokLvvVkpOk",
+  "klkyyyYYYkOk",
+  "kllkkkkkkkOk",
+  "kllooooooOOk",
+  "kooWkooWkoOk",
+  "kpokkookkpOk",
+  "kOowwhhwwoOk",
+  ".kLvvyvvvVk.",
+  "kLvvvYvvvvVk",
+  "kvLvvvvyvVVk",
+  ".kVPVVVVPVk.",
 ];
 // fețe pentru laser: ochi fericiți ^^ când se încarcă, ochi strânși și gura deschisă când trage
-const wizHappy = wizTop.map((r, i) => i === 8 ? "koooeooooeok" : i === 9 ? "kooeoeooeoek" : r);
-const wizBlast = wizTop.map((r, i) => i === 8 ? "kooeooooeook" : i === 9 ? "koooeooeoook" : i === 10 ? "koopwkkkkwpk" : i === 11 ? "kooowkrrkwok" : r);
+const wizHappy = wizTop.map((r, i) => i === 9 ? "koookoookoOk" : i === 10 ? "kpokokokokpk" : r);
+const wizBlast = wizTop.map((r, i) => i === 9 ? "kookooookoOk" : i === 10 ? "kpookookopOk" : i === 11 ? "kOowkrrkwoOk" : r);
 const CAT = {
   idle: sprite([...wizTop, "..kk....kk.."]),
   walk: sprite([...wizTop, "...kk..kk..."]),
@@ -364,44 +366,44 @@ const CAT = {
 // Gugu porumbelul (jucătorul 2)
 const pigHead = [
   "......kkkk..",
-  ".....kGGGGk.",
-  ".....kGGoGkk",
-  ".....kGGGGqk",
+  ".....kHHGGk.",
+  ".....kHGokk.",
+  ".....kGGGqqk",
 ];
 const pigBody = [
-  ".....kiiGkk.",
-  "..kkkkiviik.",
-  ".kjHHGGiiik.",
-  "kjHHGGGGGGk.",
-  "kjjHjGGGGGk.",
-  ".kkjjHjGGk..",
+  ".....kTiGkk.",
+  "..kkkkiPTik.",
+  ".kjHHGGiTik.",
+  "kjHHGGGGGBk.",
+  "kjjBjGGBGBk.",
+  ".kdjjHjBBk..",
   "...kkkkkk...",
 ];
 const pigFly = [
-  "kk...kiiGkk.",
-  "kHk..kiviik.",
-  ".kHkkGGiiik.",
-  "kjkHGGGGGGk.",
-  "kjjGGGGGGGk.",
-  ".kkjjGGGGk..",
+  "kk...kTiGkk.",
+  "kHk..kiPTik.",
+  ".kHkkGGiTik.",
+  "kjkHGGGGGBk.",
+  "kjjGGGGGGBk.",
+  ".kdjjGGBBk..",
   "...kkkkkk...",
 ];
 const PIG = {
-  idle: sprite([...pigHead, ...pigBody, "....o..o...."]),
-  walk: sprite([...pigHead, ...pigBody, "...o....o..."]),
-  jump: sprite([...pigHead, ...pigBody, "....oo.oo..."]),
-  fly: sprite([...pigHead, ...pigFly, "....oo.oo..."]),
-  run1: sprite([...pigHead, ...pigBody, "..o......o.."]),
-  run2: sprite([...pigHead, ...pigFly, ".....oo....."]),
+  idle: sprite([...pigHead, ...pigBody, "....f..f...."]),
+  walk: sprite([...pigHead, ...pigBody, "...f....f..."]),
+  jump: sprite([...pigHead, ...pigBody, "....ff.ff..."]),
+  fly: sprite([...pigHead, ...pigFly, "....ff.ff..."]),
+  run1: sprite([...pigHead, ...pigBody, "..f......f.."]),
+  run2: sprite([...pigHead, ...pigFly, ".....ff....."]),
 };
 // ================== ACCESORII (se deblochează cu puncte strânse) ==================
 // fiecare accesoriu: nume, preț în puncte, și pixelii lui [x, y, lățime, înălțime, culoare] peste sprite
 const ACC = {
   cat: [
     { n: 'FĂRĂ ACCESORIU', c: 0, d: [] },
-    { n: 'MONOCLU', c: 300, d: [[8,8,3,1,'#ffd93d'],[8,10,3,1,'#ffd93d'],[8,9,1,1,'#ffd93d'],[10,9,1,1,'#ffd93d'],[10,11,1,3,'#e8a317']] },
-    { n: 'OCHELARI DE SOARE', c: 500, d: [[3,8,3,2,'#2b1d2e'],[7,8,3,2,'#2b1d2e'],[6,8,1,1,'#2b1d2e'],[3,8,1,1,'#8fd3ff'],[7,8,1,1,'#8fd3ff']] },
-    { n: 'MUSTAȚĂ CREAȚĂ', c: 800, d: [[4,11,4,1,'#5a3a22'],[3,11,1,1,'#5a3a22'],[2,10,1,1,'#5a3a22'],[8,11,1,1,'#5a3a22'],[9,10,1,1,'#5a3a22']] },
+    { n: 'MONOCLU', c: 300, d: [[7,8,3,1,'#ffd93d'],[7,11,3,1,'#ffd93d'],[6,9,1,2,'#ffd93d'],[9,9,1,2,'#ffd93d'],[9,12,1,3,'#e8a317']] },
+    { n: 'OCHELARI DE SOARE', c: 500, d: [[2,9,4,2,'#2b1d2e'],[6,9,4,2,'#2b1d2e'],[3,9,1,1,'#8fd3ff'],[7,9,1,1,'#8fd3ff']] },
+    { n: 'MUSTAȚĂ CREAȚĂ', c: 800, d: [[3,11,2,1,'#5a3a22'],[2,10,1,1,'#5a3a22'],[7,11,2,1,'#5a3a22'],[9,10,1,1,'#5a3a22']] },
     { n: 'PAPION ROȘU', c: 1000, d: [[3,12,2,2,'#d94141'],[7,12,2,2,'#d94141'],[5,12,2,2,'#a12a3a'],[3,12,1,1,'#ff7a6b'],[7,12,1,1,'#ff7a6b']] },
     { n: 'FUNDIȚĂ ROZ', c: 1500, d: [[2,3,2,2,'#ff7aa2'],[5,3,2,2,'#ff7aa2'],[4,3,1,2,'#c9184a'],[2,3,1,1,'#ffd1e8'],[5,3,1,1,'#ffd1e8']] },
     { n: 'FLOARE LA URECHE', c: 2000, d: [[10,2,3,1,'#ff7aa2'],[11,1,1,3,'#ff7aa2'],[11,2,1,1,'#ffd93d']] },
