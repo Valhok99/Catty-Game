@@ -1014,7 +1014,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.querySelectorAll('#pad .btn, #pad2 .btn').forEach(b => {
   const k = b.dataset.k;
-  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; if (!touch[k] && k === 'g_jump') pressed.TouchGJump = true; if (!touch[k] && k === 'g_magic') pressed.TouchGMagic = true; touch[k] = true; b.classList.add('on'); };
+  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; if (!touch[k] && k === 'g_jump') pressed.TouchGJump = true; if (!touch[k] && k === 'g_magic') pressed.TouchGMagic = true; if (!touch[k]) pressed['tap_' + k] = true; touch[k] = true; b.classList.add('on'); };
   const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on);
   ['pointerup','pointerleave','pointercancel'].forEach(t => b.addEventListener(t, off));
@@ -1946,10 +1946,10 @@ function updateCommon() {
 }
 
 function saveBest() { if (score > best) { best = score; try { localStorage.setItem('mitu_record', best); } catch (e) {} } }
-function startGame(two = false) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); if (two) SFX.coo();
+function startGame(two = false, from = 0) {
+  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = from; loadLevel(from); state = 'play'; SFX.start(); if (two) SFX.coo();
   // prima dată: povestea de la început (se poate revedea din setări)
-  if (!storySeen()) startStory('intro', () => { state = 'play'; banner = 130; musStep = 0; });
+  if (from === 0 && !storySeen()) startStory('intro', () => { state = 'play'; banner = 130; musStep = 0; });
 }
 
 function update() {
@@ -1960,12 +1960,12 @@ function update() {
     if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 4) % 5;
     if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 4)) openSettings('title');
     else if (pressed.Digit5 || pressed.Numpad5 || ((pressed.Enter || pressed.Space) && menuSel === 3)) openMissions();
-    else if (TWO_KEY()) startGame(true);
-    else if (ONE_KEY()) startGame(false);
+    else if (TWO_KEY()) chooseGame(true);
+    else if (ONE_KEY()) chooseGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
-    else if (pressed.Enter || pressed.Space) startGame(menuSel === 1);
-    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) startGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); }
-    else if (pressed.Touch) startGame(menuSel === 1);
+    else if (pressed.Enter || pressed.Space) chooseGame(menuSel === 1);
+    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) chooseGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); }
+    else if (pressed.Touch) chooseGame(menuSel === 1);
   }
   else if (state === 'wardrobe') {
     // Mițu: A D · Gugu: ← → · Enter/Esc: înapoi
@@ -1992,6 +1992,7 @@ function update() {
   }
   else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'missions') updateMissions();
+  else if (state === 'map') updateMap();
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -2003,6 +2004,7 @@ function update() {
   }
   else if (state === 'pause') {
     if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) openSettings('pause');
+    else if (pressed.Digit5 || pressed.Numpad5 || (pressed.Tap && ptr && inMapBtn(ptr))) leaveToMap();
     else if (pressed.KeyP || pressed.Escape || pressed.Enter || pressed.Touch) state = 'play';
   }
   else if (state === 'dying') {
@@ -2031,8 +2033,10 @@ function update() {
     if ((pathT > 20 && (OK() || pressed.Escape || pressed.TouchGJump || pressed.TouchMagic)) || pathT >= PATH_DUR) { levelIdx++; loadLevel(levelIdx); state = 'play'; }
   }
   else if (state === 'story') updateStory();
-  else if (state === 'over' || state === 'win') { if (OK()) state = 'title'; }
+  else if (state === 'over') { if (pressed.Escape) state = 'title'; else if (OK()) openMap(twoP, levelIdx); }
+  else if (state === 'win') { if (OK()) state = 'title'; }
   if (state === 'play' || state === 'clear' || state === 'path') music(dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
+  else if (state === 'map') music(SONGS.main);
   else if (state === 'story') music(storySong());
   if (state === 'play' && score > msn.c.scor) { msn.c.scor = score; if (frame % 15 === 0) msnCheck(); }
   msnState();
@@ -4772,7 +4776,7 @@ function openSettings(from) {
   if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
 }
 function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
-const DOMTR = {"ro": {"m1": "▶ 1 JUCĂTOR", "m2": "▶ 2 JUCĂTORI", "m3": "🎩 ACCESORII", "m4": "⚙ SETĂRI", "m5": "📜 MISIUNI", "lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul și accesoriile.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"m1": "▶ 1 PLAYER", "m2": "▶ 2 PLAYERS", "m3": "🎩 ACCESSORIES", "m4": "⚙ SETTINGS", "m5": "📜 MISSIONS", "lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score and accessories.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"m1": "▶ 1 GIOCATORE", "m2": "▶ 2 GIOCATORI", "m3": "🎩 ACCESSORI", "m4": "⚙ OPZIONI", "m5": "📜 MISSIONI", "lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record e accessori.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
+const DOMTR = {"ro": {"m1": "▶ 1 JUCĂTOR", "m2": "▶ 2 JUCĂTORI", "m3": "🎩 ACCESORII", "m4": "⚙ SETĂRI", "m5": "📜 MISIUNI", "lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul, accesoriile și harta.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"m1": "▶ 1 PLAYER", "m2": "▶ 2 PLAYERS", "m3": "🎩 ACCESSORIES", "m4": "⚙ SETTINGS", "m5": "📜 MISSIONS", "lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score, accessories and map.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"m1": "▶ 1 GIOCATORE", "m2": "▶ 2 GIOCATORI", "m3": "🎩 ACCESSORI", "m4": "⚙ OPZIONI", "m5": "📜 MISSIONI", "lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record, accessori e mappa.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
 Object.assign(DOMTR.ro, { story: 'Povestea', sIntro: 'De la început', sFinal: 'De la final', sLock: 'Finalul se deblochează după ce salvezi lumea.' });
 Object.assign(DOMTR.en, { story: 'Story', sIntro: 'The beginning', sFinal: 'The ending', sLock: 'The ending unlocks after you save the world.' });
 Object.assign(DOMTR.it, { story: 'Storia', sIntro: "L'inizio", sFinal: 'Il finale', sLock: 'Il finale si sblocca dopo aver salvato il mondo.' });
@@ -4940,7 +4944,7 @@ function drawSettings() {
     ctx.fillStyle = '#ff7aa2'; ctx.fillRect(40, 48, W - 80, 72); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(41, 49, W - 82, 70);
     text('SIGUR?', W / 2, 54, 2, '#ff7aa2', 'center');
     text('SE ȘTERG PUNCTELE, RECORDUL', W / 2, 70, 1, '#fff', 'center');
-    text('ȘI ACCESORIILE DEBLOCATE', W / 2, 78, 1, '#fff', 'center');
+    text('ACCESORIILE ȘI HARTA', W / 2, 78, 1, '#fff', 'center');
     ctx.fillStyle = '#d94141'; ctx.fillRect(70, 92, 70, 16); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(180, 92, 70, 16);
     text('DA: ENTER', 105, 97, 1, '#fff', 'center'); text('NU: ESC', 215, 97, 1, '#fff', 'center');
   }
@@ -5023,6 +5027,7 @@ function draw() {
   if (state === 'wardrobe') { drawWardrobe(); return; }
   if (state === 'settings') { drawSettings(); return; }
   if (state === 'missions') { drawMissions(); return; }
+  if (state === 'map') { drawMap(); return; }
   if (state === 'path') { drawPath(); drawMsnToast(); return; }
   if (state === 'story') { drawStory(); return; }
   drawWorld(); drawHUD();
@@ -5034,9 +5039,11 @@ function draw() {
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
   }
   if (state === 'pause') {
-    panel(58, 66); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text(IS_TOUCH ? 'ATINGE ECRANUL CA SĂ CONTINUI' : 'P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
+    panel(58, 86); text('PAUZĂ', W / 2, 66, 3, '#fff', 'center'); text(IS_TOUCH ? 'ATINGE ECRANUL CA SĂ CONTINUI' : 'P PENTRU A CONTINUA', W / 2, 88, 1, '#ffd93d', 'center');
     const g = gearBox(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
     drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text(IS_TOUCH ? 'SETĂRI' : '4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
+    const mb = mapBtn(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(mb.x - 1, mb.y - 1, mb.w + 2, mb.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(mb.x, mb.y, mb.w, mb.h);
+    text(IS_TOUCH ? 'HARTA LUMII' : '5 HARTA LUMII', W / 2, mb.y + 6, 1, '#ffd93d', 'center');
   }
   if (state === 'clear') {
     panel(58, 42);
@@ -5051,11 +5058,203 @@ function draw() {
     text(t('SCOR ') + score, W / 2, 82, 1, '#fff', 'center');
     text(t('RECORD ') + best + t('   PUNCTE STRÂNSE ') + bank, W / 2, 92, 1, '#ffd93d', 'center');
     if (newUnlocks.length) text(t('ACCESORIU NOU: ') + newUnlocks[Math.floor(frame / 90) % newUnlocks.length].split(': ').map(t).join(': '), W / 2, 101, 1, '#8fe0c8', 'center');
-    if (blink()) text('ENTER PENTRU MENIU', W / 2, 111, 1, '#fff', 'center');
+    if (blink()) text('ENTER PENTRU HARTĂ', W / 2, 111, 1, '#fff', 'center');
   }
   if (state === 'win') drawWin();
   drawMsnToast();
 }
+
+// ================== HARTA LUMII ==================
+// Progresul e msn.c.niveluri (câte niveluri ai terminat la rând), salvat în 'mitu_misiuni' când termini un nivel.
+// Harta se face singură din LEVELS. O lume nouă = un rând în WORLDS, cu numărul primului ei nivel (de la 0).
+// Lumea ține până la următoarea; ultima ține până la capătul listei. g = iarbă, l = iarbă luminată, d = umbră, tree = copacii.
+const WORLDS = [
+  { n: 'ȚINUTUL FERMECAT', from: 0, g: '#5fbf62', l: '#9af08a', d: '#3f9a5a', tree: 'pine' },
+  { n: 'EUROPA', from: 4, g: '#7cc48f', l: '#b8ecb0', d: '#4f9a7a', tree: 'round' },
+  { n: 'ASIA', from: 8, g: '#9ccc6a', l: '#d0f09a', d: '#6a9a4a', tree: 'sakura' },
+  { n: 'AFRICA', from: 12, g: '#e0c060', l: '#f5e08a', d: '#b8923a', tree: 'acacia' },
+];
+// desenul mic de lângă fiecare nivel: (r = dreptunghi x, y, lățime, înălțime, culoare), x de la mijloc, y în sus de la bază
+const MAP_ART = [
+  r => { for (const [x, h] of [[-11, 15], [0, 20], [10, 14]]) { r(x - 1, 3, 2, 3, '#6e4a2e'); for (let k = 0; k < 3; k++) { const w = 10 - k * 3; r(x - w / 2, 3 + (k + 1) * (h - 3) / 3, w, (h - 3) / 3, k % 2 ? '#3f9a6a' : '#2f7a55'); } } },
+  r => { r(-14, 9, 28, 7, '#3f7ad6'); r(-11, 11, 22, 11, '#3f7ad6'); r(-9, 9, 18, 5, '#6fb4ff'); r(-4, 7, 7, 1, '#e8f6ff'); r(3, 5, 6, 2, '#5ccf5c'); r(5, 7, 2, 2, '#ff7aa2'); },
+  r => { r(-13, 14, 26, 14, '#a79bb8'); for (const x of [-15, 9]) { r(x, 20, 6, 20, '#c0b6d0'); r(x - 1, 22, 8, 3, '#8a7fa0'); } for (let i = 0; i < 4; i++) r(-8 + i * 5, 16, 3, 2, '#a79bb8'); r(-3, 8, 6, 8, '#4a3b5a'); r(-1, 23, 1, 8, '#6e4a2e'); r(0, 23, 5, 3, '#ff6b6b'); },
+  r => { r(-6, 24, 12, 24, '#6a5a8a'); r(-6, 24, 3, 24, '#8a7aaa'); r(-8, 26, 16, 4, '#4a3b6a'); for (let i = 0; i < 3; i++) r(-8 + i * 6, 28, 4, 2, '#4a3b6a'); r(-2, 17, 4, 6, '#ffb347'); r(-3, 6, 6, 6, '#2b1d2e'); r(8, 23, 5, 3, '#d94141'); r(12, 25, 6, 3, '#d94141'); r(11, 22, 2, 2, '#ffd93d'); },
+  r => { r(-1, 30, 2, 9, '#8a6242'); r(-2, 21, 4, 7, '#8a6242'); r(-5, 15, 10, 2, '#a87a52'); r(-4, 13, 3, 6, '#8a6242'); r(1, 13, 3, 6, '#8a6242'); r(-9, 7, 18, 2, '#a87a52'); r(-8, 5, 4, 5, '#8a6242'); r(4, 5, 4, 5, '#8a6242'); },
+  r => { for (const [x, h, c] of [[-15, 15, '#e8907a'], [-7, 19, '#f2c879'], [1, 14, '#e6b8a2'], [8, 17, '#d9776a']]) { r(x, h, 7, h, c); r(x, h + 2, 7, 2, '#a84a34'); r(x + 2, h - 4, 2, 3, '#4a3b5a'); } r(-17, 4, 34, 4, '#3f7ad6'); r(-6, 5, 13, 2, '#2b1d2e'); r(-8, 7, 2, 3, '#2b1d2e'); r(6, 7, 2, 3, '#2b1d2e'); },
+  r => { for (const [x, h] of [[-9, 17], [5, 25]]) for (let k = 0; k < h; k++) { const w = Math.round((h - k) * 0.75); r(x - w / 2, k + 1, w, 1, k > h * 0.6 ? '#ffffff' : k % 5 ? '#8e9cc8' : '#7a88b4'); } r(-13, 6, 9, 5, '#8a5a3a'); r(-14, 8, 11, 2, '#ffffff'); },
+  r => { for (let k = 0; k < 22; k++) { const w = Math.round((22 - k) * 0.7); r(-10 - w / 2, k + 1, w, 1, k > 15 ? '#e8f0ff' : '#5a6494'); r(9 - w / 2, k + 1, w, 1, k > 15 ? '#e8f0ff' : '#4a5484'); } r(-5, 4, 11, 4, '#4f8fd6'); r(-3, 15, 8, 9, '#8a8f7a'); r(-2, 13, 2, 2, '#ffd93d'); r(2, 13, 2, 2, '#ffd93d'); r(-1, 9, 4, 1, '#2b1d2e'); },
+  r => { for (const x of [-11, 9]) { r(x - 1, 8, 3, 8, '#6e4a3e'); r(x - 7, 15, 14, 7, '#ff9ec4'); r(x - 5, 18, 10, 4, '#ffb6d0'); r(x - 3, 17, 3, 2, '#ffe6f0'); } r(-5, 13, 2, 13, '#e23b3b'); r(3, 13, 2, 13, '#e23b3b'); r(-7, 16, 14, 3, '#2b1d2e'); r(-6, 12, 12, 2, '#e23b3b'); },
+  r => { for (let i = 0; i < 6; i++) { const x = -14 + i * 5, h = 16 + (i * 7) % 9; r(x, h, 2, h, i % 2 ? '#5aa05a' : '#7ac05a'); for (let k = 4; k < h; k += 5) r(x, k, 2, 1, '#3f7a3f'); r(x + 2, h - 2, 3, 1, '#9ad06a'); r(x - 3, h - 5, 3, 1, '#9ad06a'); } r(-4, 8, 9, 8, '#fff'); r(-5, 10, 3, 3, '#2b1d2e'); r(3, 10, 3, 3, '#2b1d2e'); r(-2, 6, 2, 2, '#2b1d2e'); r(2, 6, 2, 2, '#2b1d2e'); },
+  r => { r(-18, 9, 36, 9, '#c9a880'); r(-18, 9, 36, 1, '#e6d2ae'); for (let i = 0; i < 9; i++) r(-18 + i * 4, 11, 2, 2, '#c9a880'); for (const x of [-12, 5]) { r(x, 18, 9, 18, '#b0886a'); r(x - 1, 20, 11, 3, '#6e4a3a'); r(x + 3, 13, 3, 4, '#4a2a2a'); } },
+  r => { r(-13, 3, 26, 3, '#8a7a8a'); let y = 3; for (let k = 0; k < 3; k++) { const w = 18 - k * 5; r(-w / 2, y + 6, w, 6, '#c8323a'); r(-1, y + 5, 3, 4, '#ffd93d'); r(-w / 2 - 4, y + 8, w + 8, 2, '#2e3a5a'); r(-w / 2 - 5, y + 9, 2, 1, '#2e3a5a'); r(w / 2 + 3, y + 9, 2, 1, '#2e3a5a'); y += 8; } r(0, y + 4, 1, 4, '#ffd93d'); },
+  r => { r(-7, 13, 2, 13, '#7a5236'); r(-15, 17, 18, 4, '#5a9a3a'); r(-12, 19, 12, 2, '#8ac05a'); r(6, 9, 9, 6, '#f2c14a'); r(6, 4, 2, 4, '#e0a83a'); r(13, 4, 2, 4, '#e0a83a'); r(13, 21, 3, 13, '#f2c14a'); r(13, 23, 6, 4, '#f2c14a'); r(14, 16, 1, 2, '#a86a2a'); r(9, 8, 2, 2, '#a86a2a'); r(17, 22, 1, 1, '#2b1d2e'); },
+  r => { r(-17, 6, 34, 6, '#3f8ad6'); r(-15, 4, 7, 1, '#a8dcff'); r(6, 3, 7, 1, '#a8dcff'); r(-9, 8, 18, 3, '#d9ac64'); r(-11, 11, 3, 5, '#a87a3a'); r(8, 11, 3, 5, '#a87a3a'); r(-1, 20, 2, 12, '#6e4a2e'); r(0, 19, 8, 9, '#fff4e0'); },
+  r => { for (const [x, h, a, b] of [[8, 15, '#e0b86a', '#b88a46'], [-5, 24, '#f2d08a', '#c99a52']]) for (let k = 0; k < h; k++) { const w = Math.round((h - k) * 1.2); r(x - w / 2, k + 1, w, 1, a); r(x, k + 1, w / 2, 1, b); } r(-6, 25, 2, 2, '#fff6b0'); },
+  r => { r(-5, 8, 20, 8, '#e0b060'); r(-14, 4, 12, 4, '#f2cc80'); r(-11, 23, 12, 16, '#3f7ad6'); for (let i = 0; i < 4; i++) r(-11, 21 - i * 4, 12, 2, '#ffd93d'); r(-9, 20, 8, 11, '#f2cc80'); r(-8, 17, 2, 2, '#2b1d2e'); r(-4, 17, 2, 2, '#2b1d2e'); r(-7, 12, 4, 1, '#8a4a2e'); r(14, 14, 2, 7, '#e0b060'); },
+];
+const BOSS_TILES = 'DXYS'; // nivelurile cu un boss primesc coroniță pe hartă
+const MAP_WW = 300, MAP_TOP = 15, MAP_BOT = 147, MAP_CY = 88;
+let mapSel = 0, mapPos = 0, mapGlow = 0, mapArt = null, mapNo = 0;
+const mapDone = () => Math.min(LEVELS.length, msn.c.niveluri || 0);
+const mapOpen = i => i <= mapDone();
+const worldOf = i => { let w = 0; while (w + 1 < WORLDS.length && WORLDS[w + 1].from <= i) w++; return w; };
+const worldEnd = w => Math.min(LEVELS.length, w + 1 < WORLDS.length ? WORLDS[w + 1].from : LEVELS.length);
+const mapWorlds = () => WORLDS.filter(w => w.from < LEVELS.length).length;
+const MAP_DY = [16, -8, 20, 0];
+const MAP_NODES = LEVELS.map((lv, i) => {
+  const w = worldOf(i), a = WORLDS[w].from, n = worldEnd(w) - a, k = i - a;
+  return { x: Math.round(w * MAP_WW + (n > 1 ? 56 + k * (MAP_WW - 112) / (n - 1) : MAP_WW / 2)), y: MAP_CY + MAP_DY[k % 4], boss: lv.map.some(r => [...BOSS_TILES].some(c => r.includes(c))) };
+});
+// un punct pe drum; p = 2.5 înseamnă la jumătate între nivelul 3 și nivelul 4
+function mapXY(p) {
+  const i = Math.max(0, Math.min(LEVELS.length - 1, Math.floor(p))), a = MAP_NODES[i], b = MAP_NODES[Math.min(i + 1, LEVELS.length - 1)], k = p - i, s = k * k * (3 - 2 * k);
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * s };
+}
+const atSea = q => isleHalf(Math.floor(q.x / MAP_WW), q.x % MAP_WW) < 14;
+// marginea insulei la coloana x (0..MAP_WW): jumătate din înălțime, sau 0 în mare
+function isleHalf(w, x) {
+  const u = (x - MAP_WW / 2) / (MAP_WW / 2 - 16); if (Math.abs(u) >= 1) return 0;
+  return Math.round(47 * Math.pow(1 - u * u, 0.32) + Math.sin(x * 0.07 + w * 2) * 3 + Math.sin(x * 0.17 + w) * 2);
+}
+function mapTree(c, x, y, kind) {
+  const R = (a, b, w, h, col) => { c.fillStyle = col; c.fillRect(x + a, y + b, w, h); };
+  if (kind === 'pine') { R(0, -2, 1, 2, '#6e4a2e'); R(-2, -5, 5, 3, '#2f7a55'); R(-1, -8, 3, 3, '#3f9a6a'); }
+  else if (kind === 'sakura') { R(0, -3, 1, 3, '#6e4a3e'); R(-3, -7, 7, 4, '#ff9ec4'); R(-2, -8, 4, 2, '#ffd6e8'); }
+  else if (kind === 'acacia') { R(0, -5, 1, 5, '#7a5236'); R(-4, -7, 9, 2, '#5a9a3a'); R(-2, -8, 5, 1, '#8ac05a'); }
+  else { R(0, -3, 1, 3, '#6e4a2e'); R(-2, -7, 5, 4, '#4f9a5a'); R(-1, -8, 3, 1, '#7ccf7a'); }
+}
+// insulele se desenează o singură dată: o variantă în culori și una gri (lumea fără Steaua Curcubeu)
+function buildMap() {
+  const mk = () => { const c = document.createElement('canvas'); c.width = mapWorlds() * MAP_WW; c.height = H; return c; };
+  const col = mk(), c = col.getContext('2d');
+  for (let w = 0; w < mapWorlds(); w++) {
+    const P = WORLDS[w], ox = w * MAP_WW;
+    for (let x = 0; x < MAP_WW; x += 2) {
+      const h = isleHalf(w, x); if (h < 6) continue;
+      const R = (y, hh, f) => { c.fillStyle = f; c.fillRect(ox + x, y, 2, hh); };
+      R(MAP_CY - h - 2, h * 2 + 6, 'rgba(232,246,255,.55)'); R(MAP_CY - h, h * 2 + 2, '#c9a06a'); R(MAP_CY - h, h * 2, '#f0dfae');
+      const g = h - 5; if (g > 0) { R(MAP_CY - g, g * 2, P.g); R(MAP_CY - g, 2, P.l); R(MAP_CY + g - 3, 3, P.d); }
+    }
+    for (let i = 0; i < 90; i++) { // smocuri de iarbă
+      const x = 20 + hash(i, w * 7 + 1) % (MAP_WW - 40), g = isleHalf(w, x) - 10; if (g < 4) continue;
+      c.fillStyle = i % 2 ? P.l : P.d; c.fillRect(ox + x, MAP_CY - g + hash(i, w * 7 + 2) % (g * 2), 2, 1);
+    }
+  }
+  // drumul punctat dintre niveluri (pe mare rămân doar punctele)
+  for (let p = 0; p <= LEVELS.length - 1; p += 0.02) { const q = mapXY(p); if (atSea(q)) continue; c.fillStyle = '#9a7448'; c.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 1, 5, 4); }
+  for (let i = 0; i < LEVELS.length - 1; i++) for (let k = 0.04; k < 1; k += 0.08) { const q = mapXY(i + k); c.fillStyle = '#ffeec2'; c.fillRect(Math.round(q.x) - 1, Math.round(q.y), 3, 2); }
+  // copaci, departe de drum și de desenele nivelurilor
+  for (let w = 0; w < mapWorlds(); w++) {
+    const spots = [];
+    for (let i = 0; i < 70; i++) {
+      const x = 24 + hash(i, w * 5 + 3) % (MAP_WW - 48), g = isleHalf(w, x) - 9; if (g < 8) continue;
+      const y = MAP_CY - g + 6 + hash(i, w * 5 + 4) % (g * 2 - 6), X = w * MAP_WW + x;
+      if (MAP_NODES.some(n => Math.abs(n.x - X) < 27 && y > n.y - 46 && y < n.y + 20)) continue;
+      if (spots.some(s => Math.abs(s[0] - X) < 8 && Math.abs(s[1] - y) < 7)) continue;
+      let road = false; for (let p = 0; p <= LEVELS.length - 1; p += 0.05) { const q = mapXY(p); if (Math.abs(q.x - X) < 8 && y > q.y - 4 && y < q.y + 12) road = true; }
+      if (!road) spots.push([X, y]);
+    }
+    spots.sort((a, b) => a[1] - b[1]).forEach(s => mapTree(c, s[0], s[1], WORLDS[w].tree));
+  }
+  MAP_NODES.forEach((n, i) => { if (MAP_ART[i]) MAP_ART[i]((x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(n.x + x), Math.round(n.y - 9 - y), Math.round(w), Math.ceil(h)); }); });
+  const gray = mk(), gc = gray.getContext('2d'); gc.drawImage(col, 0, 0);
+  const im = gc.getImageData(0, 0, gray.width, gray.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) * 0.72; d[i] = v + 8; d[i + 1] = v + 4; d[i + 2] = v + 24; }
+  gc.putImageData(im, 0, 0);
+  mapArt = { col, gray };
+}
+// până unde a revenit culoarea: până la jumătatea drumului după ultimul nivel deschis
+const mapGlowX = done => done >= LEVELS.length - 1 ? mapWorlds() * MAP_WW : (MAP_NODES[done].x + MAP_NODES[done + 1].x) / 2;
+function openMap(two, sel = mapDone()) {
+  twoP = two; mapSel = Math.max(0, Math.min(sel, mapDone(), LEVELS.length - 1));
+  const d = mapDone(); mapPos = Math.max(0, mapSel - 1); mapGlow = d ? mapGlowX(d - 1) : mapGlowX(0);
+  mapNo = 0; superT = 0; banner = 0; musStep = 0; state = 'map'; SFX.magic();
+}
+// din meniu: la primul joc pornești direct, apoi alegi nivelul pe hartă
+function chooseGame(two) { if (mapDone() > 0) openMap(two); else startGame(two); }
+// din pauză: ieși pe hartă, iar punctele strânse până acum rămân
+function leaveToMap() { saveBest(); bankScore(); saveMsn(); openMap(twoP, levelIdx); }
+const mapBtn = () => ({ x: W / 2 - 46, y: 122, w: 92, h: 16 });
+const inMapBtn = q => { const b = mapBtn(); return q.x >= b.x && q.x <= b.x + b.w && q.y >= b.y && q.y <= b.y + b.h; };
+const mapCam = () => Math.round(Math.max(0, Math.min(mapWorlds() * MAP_WW - W, mapXY(mapPos).x - W / 2)));
+function updateMap() {
+  const go = i => { if (i < 0 || i >= LEVELS.length || !mapOpen(i)) { SFX.bump(); mapNo = 40; } else { mapSel = i; mapNo = 0; SFX.jump(); } };
+  const play = () => startGame(twoP, mapSel), back = () => { state = 'title'; menuSel = twoP ? 1 : 0; SFX.poof(); };
+  if (mapNo > 0) mapNo--;
+  if (pressed.ArrowRight || pressed.KeyD || pressed.tap_right || pressed.tap_g_right) go(mapSel + 1);
+  else if (pressed.ArrowLeft || pressed.KeyA || pressed.tap_left || pressed.tap_g_left) go(mapSel - 1);
+  if (mapPos !== mapSel) { const d = mapSel - mapPos, v = Math.max(0.03, Math.abs(d) * 0.05); mapPos = Math.abs(d) <= v ? mapSel : mapPos + Math.sign(d) * v; if (frame % 12 === 0) SFX.step(); }
+  mapGlow += (mapGlowX(mapDone()) - mapGlow) * 0.03;
+  if (pressed.Escape || pressed.Backspace) back();
+  else if (pressed.Tap && ptr) {
+    if (ptr.y >= MAP_BOT) { if (ptr.x < 56) back(); else if (ptr.x > W - 56) play(); }
+    else {
+      const cx = mapCam(); let hit = -1, best = 20;
+      MAP_NODES.forEach((n, i) => { const d = Math.hypot(n.x - cx - ptr.x, (n.y - ptr.y) * (ptr.y < n.y ? 0.6 : 1)); if (d < best) { best = d; hit = i; } });
+      if (hit === mapSel) play(); else if (hit >= 0) go(hit);
+    }
+  }
+  else if (pressed.Enter || pressed.Space || pressed.Touch || pressed.TouchGJump) play();
+}
+function drawMap() {
+  if (!mapArt) buildMap();
+  const cx = mapCam(), done = mapDone();
+  // marea și valurile
+  ctx.fillStyle = '#3f7ad6'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#4a88e2'; ctx.fillRect(0, MAP_TOP, W, 40);
+  for (let i = 0; i < 46; i++) {
+    const x = ((i * 67 - cx + Math.sin(frame * 0.02 + i) * 4) % (W + 20) + W + 20) % (W + 20) - 10, y = MAP_TOP + (i * 41) % (MAP_BOT - MAP_TOP);
+    ctx.fillStyle = i % 3 ? '#6fa4f0' : '#a8ccff'; ctx.fillRect(Math.round(x), y, 5 + i % 4, 1);
+  }
+  // insulele: în culori până unde ai ajuns, gri mai departe
+  const edge = Math.round(mapGlow - cx);
+  for (let y = MAP_TOP; y < MAP_BOT; y += 2) {
+    const e = Math.max(0, Math.min(W, mapGlow >= mapWorlds() * MAP_WW - 1 ? W : edge + Math.round(Math.sin(y * 0.3 + frame * 0.05) * 3) + hash(y, 3) % 5));
+    if (e > 0) ctx.drawImage(mapArt.col, cx, y, e, 2, 0, y, e, 2);
+    if (e < W) ctx.drawImage(mapArt.gray, cx + e, y, W - e, 2, e, y, W - e, 2);
+  }
+  if (edge > 0 && edge < W) for (let i = 0; i < 6; i++) { ctx.fillStyle = SPARK[(i + (frame >> 3)) % SPARK.length]; ctx.fillRect(edge + Math.round(Math.sin(frame * 0.06 + i * 2) * 6), MAP_TOP + 8 + (i * 23 + (frame >> 1)) % (MAP_BOT - MAP_TOP - 16), 2, 2); }
+  // nivelurile
+  MAP_NODES.forEach((n, i) => {
+    const x = n.x - cx, y = n.y; if (x < -20 || x > W + 20) return;
+    const fin = i < done, next = i === done, sel = i === mapSel;
+    if (sel || (next && blink())) { ctx.fillStyle = sel ? '#fff4e0' : '#ffd93d'; ctx.fillRect(x - 7, y - 9, 15, 19); ctx.fillRect(x - 9, y - 7, 19, 15); }
+    ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 6, y - 8, 13, 17); ctx.fillRect(x - 8, y - 6, 17, 13);
+    const [a, b] = fin ? ['#3fb59a', '#8fe0c8'] : next ? ['#e8a317', '#ffd93d'] : ['#5a5470', '#78719a'];
+    ctx.fillStyle = a; ctx.fillRect(x - 5, y - 7, 11, 15); ctx.fillRect(x - 7, y - 5, 15, 11); ctx.fillStyle = b; ctx.fillRect(x - 5, y - 7, 11, 2);
+    if (fin || next) { const s = String(i + 1); text(s, x + 1 - Math.floor((s.length * 4 - 1) / 2), y - 2, 1, fin ? '#fff' : '#2b1d2e', 'left', null); }
+    else { ctx.fillStyle = '#c9b8e8'; ctx.fillRect(x - 2, y - 4, 5, 1); ctx.fillRect(x - 3, y - 3, 1, 3); ctx.fillRect(x + 3, y - 3, 1, 3); ctx.fillRect(x - 4, y, 9, 5); ctx.fillStyle = '#5a5470'; ctx.fillRect(x, y + 1, 1, 2); }
+    if (n.boss) drawMsnIcon('boss', x + 7, y + 3, mapOpen(i) ? '#ff6b6b' : '#a39bb8');
+    if (fin && !n.boss) drawMsnIcon('flag', x + 7, y + 1);
+  });
+  // personajele merg pe drum; între insule trec cu barca
+  const moving = mapPos !== mapSel, back = mapSel < mapPos;
+  const cast = twoP ? ['pigeon', p1Kind] : [p1Kind];
+  const at = mapXY(mapPos), sea = atSea(at), stand = 1 - Math.min(1, Math.abs(mapSel - mapPos) * 4); // la oprire stau lângă nivel, nu peste el
+  cast.forEach(kind => {
+    const mate = kind === 'pigeon', side = Math.round((twoP ? (mate ? 7 : -7) : 0) + (mate ? 10 : twoP ? -10 : -17) * stand), S = SPR[kind], fly = mate && moving;
+    const img = fly ? (Math.floor(frame / 5) % 2 ? PIG.fly : PIG.jump) : moving && !sea && Math.floor(frame / 7) % 2 ? S.walk : S.idle;
+    const hop = fly ? 5 : moving ? 0 : Math.round(Math.abs(Math.sin(frame * 0.08 + side)) * 3);
+    const x = Math.round(at.x - cx) + side - 6, y = Math.round(at.y) - 7 - img.height - hop + 6 + Math.round(8 * stand);
+    if (sea && !mate) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 5, y + img.height - 3, 23, 6); ctx.fillStyle = '#a86a3a'; ctx.fillRect(x - 4, y + img.height - 3, 21, 3); ctx.fillStyle = '#7a4a2a'; ctx.fillRect(x - 2, y + img.height, 17, 2); }
+    ctx.save(); if (back) { ctx.translate(x + 12, y); ctx.scale(-1, 1); } else ctx.translate(x, y);
+    ctx.drawImage(img, 0, 0); drawAcc(ctx, kind, acc[kind], 0, 0, 1); ctx.restore();
+  });
+  // sus: lumea și câte niveluri sunt gata; jos: nivelul ales
+  ctx.fillStyle = '#1e1530'; ctx.fillRect(0, 0, W, MAP_TOP); ctx.fillRect(0, MAP_BOT, W, H - MAP_BOT);
+  ctx.fillStyle = '#b388ff'; ctx.fillRect(0, MAP_TOP - 1, W, 1); ctx.fillRect(0, MAP_BOT, W, 1);
+  text('HARTA LUMII', 6, 5, 1, '#c9b8e8'); text(WORLDS[worldOf(mapSel)].n, W / 2, 5, 1, '#ffd93d', 'center');
+  text(t('TERMINATE ') + done + '/' + LEVELS.length, W - 6, 5, 1, '#8fe0c8', 'right');
+  text(t('NIVEL ') + (mapSel + 1), W / 2, MAP_BOT + 5, 1, '#ffd93d', 'center');
+  text(LEVELS[mapSel].name, W / 2, MAP_BOT + 13, 1, '#fff', 'center');
+  text(mapNo > 0 ? 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE' : mapSel < done ? 'TERMINAT. ÎL POȚI JUCA DIN NOU' : 'AICI AI AJUNS', W / 2, MAP_BOT + 21, 1, mapNo > 0 ? '#ff7aa2' : '#c9b8e8', 'center', null);
+  for (const [x, a, b, f, tc] of [[4, 'ÎNAPOI', 'ESC', '#4b2a9a', '#fff'], [W - 52, 'JOACĂ', 'ENTER', '#ffd93d', '#2b1d2e']]) {
+    ctx.fillStyle = f; ctx.fillRect(x, MAP_BOT + 4, 48, 22);
+    text(a, x + 24, MAP_BOT + (IS_TOUCH ? 13 : 8), 1, tc, 'center', null); if (!IS_TOUCH) text(b, x + 24, MAP_BOT + 17, 1, tc, 'center', null);
+  }
+}
+Object.assign(TR.en, { 'HARTA LUMII': 'WORLD MAP', 'ȚINUTUL FERMECAT': 'THE ENCHANTED LAND', 'EUROPA': 'EUROPE', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINISHED', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'FINISH THE LEVEL BEFORE IT FIRST', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINISHED. YOU CAN PLAY IT AGAIN', 'AICI AI AJUNS': 'YOU ARE HERE', 'JOACĂ': 'PLAY', '5 HARTA LUMII': '5 WORLD MAP', 'ENTER PENTRU HARTĂ': 'ENTER FOR THE MAP', 'ACCESORIILE ȘI HARTA': 'ACCESSORIES AND THE MAP' });
+Object.assign(TR.it, { 'HARTA LUMII': 'MAPPA DEL MONDO', 'ȚINUTUL FERMECAT': 'LA TERRA INCANTATA', 'EUROPA': 'EUROPA', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINITI', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'PRIMA FINISCI IL LIVELLO PRECEDENTE', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINITO. PUOI RIGIOCARLO', 'AICI AI AJUNS': 'SEI ARRIVATO QUI', 'JOACĂ': 'GIOCA', '5 HARTA LUMII': '5 MAPPA DEL MONDO', 'ENTER PENTRU HARTĂ': 'ENTER PER LA MAPPA', 'ACCESORIILE ȘI HARTA': 'GLI ACCESSORI E LA MAPPA' });
 
 // ================== BUCLĂ ==================
 let last = performance.now(), accum = 0;
@@ -5074,7 +5273,7 @@ TM.querySelectorAll('button').forEach(b => {
   b.addEventListener('click', () => {
     audioInit(); if (state !== 'title') return;
     const m = b.dataset.m;
-    if (m === '1' || m === '2') { menuSel = m === '2' ? 1 : 0; startGame(m === '2'); }
+    if (m === '1' || m === '2') { menuSel = m === '2' ? 1 : 0; chooseGame(m === '2'); }
     else if (m === '3') { menuSel = 2; state = 'wardrobe'; accView = { ...acc }; }
     else if (m === '5') { menuSel = 3; openMissions(); }
     else { menuSel = 4; openSettings('title'); }

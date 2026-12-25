@@ -136,13 +136,26 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, accesoriile deblocate și misiunile (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
 **Doi jucători pe același telefon**: când alegi 2 jucători, butoanele de jos se împart în două. În stânga (portocaliu) sunt ale lui Mițu, în dreapta (turcoaz) ale lui Gugu, fiecare cu ◀ ▶, A (săritură / zbor) și ✦ (magie / pene; ține apăsat pentru atacul super). Telefonul ținut pe orizontală e cel mai comod.
 
 **Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii**, **Misiuni** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
+
+## Harta lumii 🗺️
+
+Jocul ține minte ultimul nivel terminat. După ce termini primul nivel, **1 jucător** și **2 jucători** din meniu deschid harta lumii, cu Mițu (și Gugu) lângă nivelul la care ai ajuns.
+
+- **← →** (sau A D) alegi nivelul, **Enter** îl joci, **Esc** te întoarce la meniu. Pe telefon atingi un nivel ca să-l alegi și încă o dată ca să-l joci, sau folosești butoanele.
+- Poți rejuca orice nivel terminat. De acolo jocul merge mai departe, ca de obicei.
+- Lumea e gri până ajungi în ea: culorile revin pe măsură ce termini niveluri.
+- După GAME OVER ajungi pe hartă, la nivelul la care ai pierdut. Începi cu vieți noi și cu scorul de la 0.
+- Din **pauză**, tasta **5** (sau butonul **HARTA LUMII**) te scoate din nivel. Punctele strânse până atunci rămân.
+- „Șterge progresul” din setări golește și harta.
+
+Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WORLDS` (cu numărul primului ei nivel, de la 0) și, dacă vrei, un desen mic pentru fiecare nivel în `MAP_ART`.
 
 ## Niveluri
 
