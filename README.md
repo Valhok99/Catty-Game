@@ -2,7 +2,7 @@
 
 Un joc de platforme retro, în stil pixel art, făcut doar cu **HTML, CSS și JavaScript** — fără biblioteci, fără imagini externe. Personajele, fontul pixel și muzica chiptune sunt generate din cod.
 
-Mițu, o pisicuță magician (singur sau împreună cu Gugu, un porumbel) cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și se luptă cu un dragon. Apoi pleacă prin Europa: Paris, Veneția, Alpi și fiordurile Norvegiei, unde îl așteaptă trolul. La final ajunge în Asia: Japonia, pădurea de bambus, Marele Zid și templul unde îl păzește leul chinezesc, boss-ul final.
+Mițu, o pisicuță magician (singur sau împreună cu Gugu, un porumbel) cu pălărie și mantie, trece prin pădure, pe lângă lacuri și pe zidurile castelului, învinge broaște rele și se luptă cu un dragon. Apoi pleacă prin Europa: Paris, Veneția, Alpi și fiordurile Norvegiei, unde îl așteaptă trolul. Trece apoi prin Asia: Japonia, pădurea de bambus, Marele Zid și templul păzit de leul chinezesc. La final ajunge în Africa: savana, Nilul, piramidele și templul Sfinxului, boss-ul final, care pune ghicitori în timpul luptei.
 
 ## Cum joc
 
@@ -94,12 +94,12 @@ Pentru testare: în `index.html`, `const FROG_FOR_POINTS = false;` devine `true`
 
 ## Catalog de misiuni 📜
 
-Din meniul de start alegi **Catalog de misiuni** (tasta **5**, sau butonul **📜 Misiuni** pe telefon). Sunt 18 misiuni, de la ușoare la grele, fiecare cu bara ei de progres:
+Din meniul de start alegi **Catalog de misiuni** (tasta **5**, sau butonul **📜 Misiuni** pe telefon). Sunt 20 de misiuni, de la ușoare la grele, fiecare cu bara ei de progres:
 
 - strânge 50 / 300 de monede, învinge 20 / 150 de dușmani, găsește 3 / 12 bomboane
 - termină primul nivel, folosește atacul super de 5 ori, fă 5000 de puncte într-un joc
 - termină un nivel în doi cu Gugu, termină 1 / 5 niveluri fără să fii lovit
-- învinge dragonul, trolul, îmblânzește leul chinezesc
+- învinge dragonul, trolul, îmblânzește leul chinezesc, dezleagă taina Sfinxului, răspunde corect la 9 ghicitori
 - salvează lumea, salvați lumea în doi, salvează lumea pe greu
 
 Progresul se adună de la un joc la altul și rămâne salvat în browser. Când îndeplinești o misiune în timpul jocului, sus apare „MISIUNE ÎNDEPLINITĂ!”. Premiul (între 200 și 10000 de puncte) îl ridici din catalog cu **Enter** (pe telefon atingi misiunea încă o dată). Punctele intră la punctele strânse, deci deblochează și accesorii. Când ai premii de ridicat, în meniu scrie câte, de exemplu „CATALOG DE MISIUNI (2)”. „Șterge progresul” din setări golește și misiunile.
@@ -110,7 +110,7 @@ Din meniul de start alegi **Cursa nesfârșită** (tasta **6**, sau butonul **�
 
 - Sari peste gropi, apă, țepi și dealuri. Cu **←** rămâi puțin în urmă, cu **→** o iei înainte (în doi: Mițu cu A D, Gugu cu ← →). Magia și atacul super merg ca în joc.
 - Sus vezi metrii alergați și o bară de viteză. Muzica se grăbește odată cu voi.
-- La fiecare 110–200 de metri se schimbă lumea: pădure, Paris, grădina cireșilor, lacul, Alpii și așa mai departe.
+- La fiecare 110–200 de metri se schimbă lumea: pădure, Paris, grădina cireșilor, savana, lacul, Alpii și așa mai departe.
 - Dacă nimerești o cutie de lemn, o spargi din fugă. Bomboana ține până la lumea următoare.
 - Dacă aluneci într-o groapă sau rămâi blocat într-un zid până ieși din ecran, pierzi o viață și revii într-un balon. În doi, cine a rămas fără vieți revine cu o viață la lumea următoare.
 - **Recordul cursei** se măsoară în metri și e separat de recordul jocului. Pe drum, un steag galben arată locul recordului. Scorul din cursă se adaugă la punctele strânse, deci ajută la accesorii.
@@ -120,7 +120,7 @@ Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`.
 
 ## Premiile de la final 🏆
 
-După ce leul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
+După ce Sfinxul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
 
 - **Mițu** primește un ghem de lână violet pe o pernuță aurie.
 - **Gugu** primește o cupă de aur cu o baghetă înăuntru.
@@ -136,7 +136,7 @@ Dacă ați terminat amândoi, apar ambele premii, unul lângă altul. Dacă unul
 
 Cine mănâncă bomboana poate face **dublă săritură** până la sfârșitul nivelului: mai apeși o dată pe săritură în aer. Gugu primește o bătaie de aripi în plus. Bomboana apare și sus, lângă monede sau inimi, cât timp ai puterea ei.
 
-La **nivelul 12, cu leul chinezesc**, bomboana e **de aur**: pe lângă dubla săritură îți dă **5 secunde de invincibilitate**. Cât ține, personajul strălucește într-o aură aurie, iar sus apare o bară aurie care se golește. În ultima secundă aura clipește.
+La **nivelul 12, cu leul chinezesc**, și la **nivelul 16, cu Sfinxul**, bomboana e **de aur**: pe lângă dubla săritură îți dă **5 secunde de invincibilitate**. Cât ține, personajul strălucește într-o aură aurie, iar sus apare o bară aurie care se golește. În ultima secundă aura clipește.
 
 ## Setări ⚙️
 
@@ -184,13 +184,17 @@ Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WO
 9. Grădina cireșilor: Muntele Fuji, cireși înfloriți, porți torii, petale care cad și un iaz cu nuferi
 10. Pădurea de bambus: bambus cât vezi cu ochii și urși panda care ronțăie
 11. Marele Zid: mergi pe zid, printre turnuri de pază și lampioane
-12. Templul leului (boss final): noapte cu artificii, pagode și lampioane
+12. Templul leului (boss): noapte cu artificii, pagode și lampioane
+13. Savana aurie: Kilimanjaro, acacii, girafe și elefanți
+14. Pe malul Nilului: palmieri, papirus, bărci de papirus pe care sari și hipopotami
+15. Valea piramidelor: piramide în trepte pe care te cațeri, cămile și obeliscuri
+16. Templul Sfinxului (boss final): noapte în deșert, coloane și torțe
 
-**Cărarea dintre lumi:** după dragon și după trol urmează o scurtă animație. Mițu (și Gugu, când jucați în doi) merg pe o cărare printre flori, iar cerul și peisajul se schimbă încet în lumea următoare: din turnul dragonului spre Turnul Eiffel, din fiordul trolului spre Muntele Fuji, cu poarta torii și pagoda. La capăt sar de bucurie. Poți sări peste animație cu Enter, Space, Esc sau o atingere pe ecran. După leu jocul se termină, deci acolo nu mai e cărare.
+**Cărarea dintre lumi:** după dragon, după trol și după leu urmează o scurtă animație. Mițu (și Gugu, când jucați în doi) merg pe o cărare printre flori, iar cerul și peisajul se schimbă încet în lumea următoare: din turnul dragonului spre Turnul Eiffel, din fiordul trolului spre Muntele Fuji, cu poarta torii și pagoda, iar din templul leului spre savană, cu girafa și acacia. La capăt sar de bucurie. Poți sări peste animație cu Enter, Space, Esc sau o atingere pe ecran. După Sfinx jocul se termină, deci acolo nu mai e cărare.
 
-**Povestea de la început și de la final:** jocul are două povești animate de câte aproximativ 3 minute, cu muzică și text în română, engleză și italiană. Prima (10 scene) apare la primul joc: Steaua Curcubeu din sat se sparge într-o furtună în trei cioburi, luate de dragon, trol și leu, iar lumea își pierde culorile, așa că eroii pleacă la drum. A doua (9 scene) vine după leu, înainte de ecranul de victorie: cioburile se lipesc la loc, dragonul îi duce acasă în zbor, culorile se întorc și se face o petrecere cu toți foștii dușmani. În doi, Gugu merge la drum; singur, Gugu păzește satul. Spațiu, → sau o atingere trec la scena următoare; Enter sau Esc (pe telefon butonul SĂRI PESTE) sar peste toată povestea. Ambele se pot revedea din Setări (POVESTEA DE LA ÎNCEPUT / DE LA FINAL); finalul se deblochează după ce salvezi lumea o dată. Pentru teste: `?poveste=intro` sau `?poveste=final`.
+**Povestea de la început și de la final:** jocul are două povești animate de câte aproximativ 3 minute, cu muzică și text în română, engleză și italiană. Prima (10 scene) apare la primul joc: Steaua Curcubeu din sat se sparge într-o furtună în patru cioburi, luate de dragon, trol, leu și Sfinx, iar lumea își pierde culorile, așa că eroii pleacă la drum. A doua (9 scene) vine după Sfinx, înainte de ecranul de victorie: cioburile se lipesc la loc, dragonul îi duce acasă în zbor, culorile se întorc și se face o petrecere cu toți foștii dușmani. În doi, Gugu merge la drum; singur, Gugu păzește satul. Spațiu, → sau o atingere trec la scena următoare; Enter sau Esc (pe telefon butonul SĂRI PESTE) sar peste toată povestea. Ambele se pot revedea din Setări (POVESTEA DE LA ÎNCEPUT / DE LA FINAL); finalul se deblochează după ce salvezi lumea o dată. Pentru teste: `?poveste=intro` sau `?poveste=final`.
 
-**Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului și leului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
+**Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului, leului și Sfinxului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
 
 ## Trolul 🧌
 
@@ -207,7 +211,7 @@ Trolul doarme până te apropii. Apoi:
 
 Arată ca un leu din dansul tradițional chinezesc: cap mare roșu cu coamă albă și portocalie, oglinjoară și corn pe frunte, sprâncene albe și pleoape aurii care clipesc, gura cu buză aurie care se deschide și barbă albă, iar corpul e o pânză roșie cu solzi aurii, cu pantaloni galbeni și lăbuțe roșii.
 
-Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
+E greu de învins (48 de vieți, atacuri rapide):
 - se ghemuiește și tremură (ochii îi sclipesc), apoi se năpustește în fugă de-a lungul templului: sari peste el sau urcă pe o platformă,
 - când se lovește de perete amețește câteva clipe (îi zboară stele deasupra capului): atunci e momentul să-l lovești,
 - aruncă petarde care explodează în scântei,
@@ -215,6 +219,19 @@ Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
 - când e furios (sub jumătate de viață), rage și scuipă un cerc de flăcări, iar totul merge mai repede.
 
 În timp ce fuge, loviturile îl ating doar pe jumătate. Când e învins, leul se îmblânzește, se așază și îi zboară inimioare.
+
+## Sfinxul 🐫
+
+Boss-ul final (52 de vieți) doarme până te apropii. În luptă:
+- lovește pământul și din nisip țâșnesc coloane: unde tremură pământul, fugi,
+- trimite scarabei care zboară spre tine,
+- sare și, când aterizează, pornesc valuri pe jos.
+
+**Ghicitorile:** la trei sferturi, la jumătate și la un sfert din viață se învelește într-un scut de lumină, sare în mijlocul templului și pune o ghicitoare. Deasupra apar trei tăblițe cu răspunsuri: **sari cu capul în cea bună** înainte să se termine timpul.
+- Răspuns bun: Sfinxul amețește câteva secunde, primește lovituri duble și iei 1000 de puncte.
+- Răspuns greșit sau timp expirat: urmează un atac de nisip, apoi aceeași ghicitoare din nou. Tăblița greșită rămâne spartă.
+
+Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.html`; primul răspuns din listă e cel corect, iar jocul le amestecă). Prima e mereu cea din legendă. Timpul depinde de dificultate. Când e învins, Sfinxul se îmblânzește și zâmbește.
 
 ## Cum modific nivelurile
 
@@ -234,16 +251,18 @@ Boss-ul final e greu de învins (48 de vieți, atacuri rapide):
 | `g` | broască rea |
 | `D` | dragon |
 | `X` | trolul (boss) |
-| `Y` | leul chinezesc (boss final) |
+| `Y` | leul chinezesc (boss) |
+| `S` | Sfinxul (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
 | `Q` `N` `Z` | decor: poartă torii, panda, pagodă |
+| `G` `e` `m` `r` `o` | decor: girafă, elefant, cămilă, papirus, obelisc |
 
-Pe nivelul Veneției, `L` se desenează ca gondolă în loc de nufăr. În Asia, felinarul `l` devine lampion roșu, iar copacul `t` devine cireș înflorit sau bambus.
+Pe nivelul Veneției, `L` se desenează ca gondolă în loc de nufăr. În Asia, felinarul `l` devine lampion roșu, iar copacul `t` devine cireș înflorit sau bambus. În Africa, `t` devine acacia sau palmier, `l` devine torță, iar `L` pe Nil devine barcă de papirus (trei sau mai multe la rând) sau hipopotam.
 
 Toate rândurile unui nivel trebuie să aibă aceeași lungime.
 
-Pentru testare, poți sări direct la un nivel: `index.html?nivel=12`.
+Pentru testare, poți sări direct la un nivel: `index.html?nivel=16`.
