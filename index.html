@@ -23,7 +23,6 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 /* meniul principal pe telefon: butoane mari sub joc, în locul manetei */
 #tmenu{display:none;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;padding:0 12px;box-sizing:border-box}
 #tmenu.on{display:grid}#pad.off{display:none!important}
-#tmenu button[data-m="4"]{grid-column:1/-1}
 /* doi jucători pe un singur telefon: Mițu în stânga, Gugu în dreapta, câte 4 butoane */
 #pad2{display:none;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:760px;padding:0 6px;box-sizing:border-box}
 #pad2.on{display:flex}
@@ -35,7 +34,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 #pad2 .mid{display:flex;flex-direction:column;gap:8px}
 @media (pointer:coarse) and (orientation:landscape){#pad2 .pl{grid-template-columns:44px 44px;gap:5px;padding:4px}#pad2 .btn{width:44px;height:44px;font-size:16px}#pad2 .sbtn{width:42px;height:42px}}
 #tmenu button{min-height:54px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px}
-@media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(5,1fr);max-width:820px;gap:8px}#tmenu button[data-m="4"]{grid-column:auto}#tmenu button{min-height:46px;font-size:14px}}
+@media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(6,1fr);max-width:860px;gap:8px}#tmenu button{min-height:46px;font-size:14px}}
 #tmenu button.go{background:#ffd93d;color:#4b2a9a}#tmenu button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
 /* butoane mici pe telefon: pauză și setări */
 #pad .mid{flex-direction:column;gap:10px}
@@ -101,7 +100,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 </div>
 <div id="tmenu">
   <button class="go" data-m="1" data-i="m1">▶ 1 JUCĂTOR</button><button class="go" data-m="2" data-i="m2">▶ 2 JUCĂTORI</button>
-  <button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="5" data-i="m5">📜 MISIUNI</button><button data-m="4" data-i="m4">⚙ SETĂRI</button>
+  <button data-m="6" data-i="m6">🏁 CURSĂ</button><button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="5" data-i="m5">📜 MISIUNI</button><button data-m="4" data-i="m4">⚙ SETĂRI</button>
 </div>
 <div id="pad2">
   <div class="pl"><span class="who">🐱 MIȚU</span><button class="btn m" data-k="magic" aria-label="Magie Mițu">✦</button><button class="btn a" data-k="jump" aria-label="Sari Mițu">A</button><button class="btn" data-k="left" aria-label="Stânga Mițu">◀</button><button class="btn" data-k="right" aria-label="Dreapta Mițu">▶</button></div>
@@ -984,6 +983,8 @@ const CTL_P2 = {
 };
 const TWO_KEY = () => pressed.Digit2 || pressed.Numpad2;
 const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
+// ordinea rândurilor din meniul de start: 0, 1 = jucători, 5 = cursa, 2 = accesorii, 3 = misiuni, 4 = rotița (setări)
+const MENU = [0, 1, 5, 2, 3, 4], menuGo = d => { menuSel = MENU[(MENU.indexOf(menuSel) + d + MENU.length) % MENU.length]; };
 
 // ================== STARE JOC ==================
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
@@ -1005,7 +1006,7 @@ const CHARGE_FULL = 55; // cadre de ținut apăsat pentru laser (~1 secundă)
 const LASER_T = 34;     // cât ține raza laser // cât de departe pot fi cei doi jucători unul de altul
 
 function loadLevel(i) {
-  const lv = LEVELS[i]; lvlHit = false;
+  const lv = LEVELS[i]; lvlHit = false; race = null;
   tiles = lv.map.map(r => r.split(''));
   LW = tiles[0].length; theme = THEMES[i % THEMES.length];
   enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; statue = null; flag = null; floats.length = 0;
@@ -1134,6 +1135,7 @@ function knockOut(p) {
   floatText(NAMES[p.kind] + t(' A IEȘIT'), p.x + 5, Math.min(p.y, tiles.length * T - 30) - 10);
 }
 function fallReset(p, water) {
+  if (race) { raceLose(p, water); return; }
   if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
   lives[p.slot]--; lvlHit = true; shake = 8; if (!water) SFX.hurt();
   if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
@@ -1177,16 +1179,16 @@ function cast(p) {
   }
   if (p.kind === 'pigeon') {
     // Gugu aruncă pene: zboară drept și repede, fără să caute ținta
-    bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 5, vy: 0, life: 60, t: 0, owner: p, feather: true });
+    bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 5 + (race ? race.v : 0), vy: 0, life: 60, t: 0, owner: p, feather: true });
     p.castCd = 14; p.castT = 8; SFX.feather();
     return;
   }
-  bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 4.2, vy: 0, life: 75, t: 0, owner: p });
+  bolts.push({ x: p.face > 0 ? p.x + p.w + 2 : p.x - 8, y: p.y + 6, vx: p.face * 4.2 + (race ? race.v : 0), vy: 0, life: 75, t: 0, owner: p });
   p.castCd = 16; p.castT = 12; SFX.magic();
 }
 function fireLaser(p) {
   // laserul lui Mițu: o rază lungă care arde broaștele, mingile de foc și dragonul
-  p.laser = LASER_T; p.charge = 0; p.castT = 0; p.vx = -p.face * 1.4;
+  p.laser = LASER_T; p.charge = 0; p.castT = 0; if (!race) p.vx = -p.face * 1.4;
   shake = Math.max(shake, 8); SFX.laser();
   puff(p.x + 5 + p.face * 12, p.y + 10, 16, SPARK, 2.4);
 }
@@ -1266,7 +1268,7 @@ function updatePetals() {
     petalGen--;
     for (let k = 0; k < 4; k++) petals.push({
       x: p.x + 5 + p.face * (4 + Math.random() * 10), y: p.y + 2 + Math.random() * 14 - 6,
-      vx: p.face * (2.4 + Math.random() * 2.6), vy: -1.6 + Math.random() * 2.2, ph: Math.random() * 6.28,
+      vx: p.face * (2.4 + Math.random() * 2.6) + (race ? race.v : 0), vy: -1.6 + Math.random() * 2.2, ph: Math.random() * 6.28,
       life: 80 + Math.random() * 40, c: PETALS[Math.floor(Math.random() * PETALS.length)], s: Math.random() < 0.3 ? 3 : 2,
     });
     if (petalGen % 5 === 0) SFX.petal();
@@ -1310,18 +1312,20 @@ function updateStrikes() {
 }
 function updatePlayer(p) {
   const c = p.ctl, pig = p.kind === 'pigeon';
+  if (race && p.hover > 0) { raceHover(p); return; }
   const run = c.RUN() && p.laser <= 0, top = run ? SPEED * 1.85 : SPEED;
   p.running = run && p.onGround && Math.abs(p.vx) > SPEED + 0.2;
   const acc = (p.onGround ? 0.3 : 0.2) * (run ? 1.4 : 1);
-  if (p.laser > 0) { p.vx *= 0.85; }
+  if (race) raceRun(p, c);
+  else if (p.laser > 0) { p.vx *= 0.85; }
   else if (c.L() && !c.R()) { p.vx -= acc; p.face = -1; }
   else if (c.R() && !c.L()) { p.vx += acc; p.face = 1; }
   else { p.vx *= p.onGround ? 0.72 : 0.92; if (Math.abs(p.vx) < 0.05) p.vx = 0; }
   if (p.proud > 0) p.proud--;
   // fără Shift, frânează ușor înapoi la viteza normală
-  if (Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.abs(p.vx) - 0.15);
+  if (!race && Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.abs(p.vx) - 0.15);
   // în doi, nu vă puteți îndepărta mai mult decât încape pe ecran
-  const o = other(p);
+  const o = race ? null : other(p);
   if (o) {
     const dx = p.x + p.vx - o.x;
     if (dx > MAXSPAN && p.vx > 0) p.vx = Math.max(0, o.x + MAXSPAN - p.x);
@@ -1360,7 +1364,7 @@ function updatePlayer(p) {
   }
   if (p.storm > 0) {
     // Gugu plutește în aer cât cad fulgerele
-    p.storm--; p.vx *= 0.85; p.flaps = 2;
+    p.storm--; if (!race) p.vx *= 0.85; p.flaps = 2;
     p.vy = p.storm > 50 ? -0.9 : Math.sin(frame * 0.15) * 0.4;
     if (frame % 3 === 0) puff(p.x + 5, p.y + 6, 1, STORM, 1.2);
   } else
@@ -1370,7 +1374,8 @@ function updatePlayer(p) {
   if (p.vy > maxFall) p.vy = Math.max(maxFall, p.vy - 0.6);
   const wasGround = p.onGround, fallV = p.vy;
   const vx0 = p.vx;
-  if (moveX(p)) { if (p.running || Math.abs(vx0) > SPEED + 0.3) cratesIn({ x: p.x + (vx0 > 0 ? p.w + 1 : -2), y: p.y + 2, w: 1, h: p.h - 4 }); p.vx = 0; }
+  const nLol = lollies.length;
+  if (moveX(p)) { if (race || p.running || Math.abs(vx0) > SPEED + 0.3) cratesIn({ x: p.x + (vx0 > 0 ? p.w + 1 : -2), y: p.y + 2, w: 1, h: p.h - 4 }); p.vx = race && lollies.length > nLol ? vx0 : 0; }
   const hit = moveY(p);
   if (hit) {
     const [tx, ty] = hit;
@@ -1403,6 +1408,7 @@ function updatePlayer(p) {
 }
 
 function updatePlay() {
+  if (race) { raceTick(); if (state !== 'play') return; }
   for (const p of [...players]) { updatePlayer(p); if (state !== 'play') return; }
 
   updateBolts();
@@ -1728,6 +1734,7 @@ function updateCommon() {
     }
     if (sky.puffT > 0) sky.puffT--;
   }
+  if (race) return; // în cursă camera merge singură (raceTick)
   let focus;
   if (players.length > 1) focus = players.reduce((s, p) => s + p.x + p.w / 2, 0) / players.length;
   else focus = players[0].x + players[0].w / 2 + players[0].face * 20;
@@ -1735,7 +1742,218 @@ function updateCommon() {
   camX += (target - camX) * 0.12;
 }
 
-function saveBest() { if (score > best) { best = score; try { localStorage.setItem('mitu_record', best); } catch (e) {} } }
+function saveBest() { if (race) { saveRace(); return; } if (score > best) { best = score; try { localStorage.setItem('mitu_record', best); } catch (e) {} } }
+// ================== CURSA NESFÂRȘITĂ ==================
+// Personajele aleargă singure, tot mai repede; tu sari, frânezi (←), grăbești (→) și arunci magie.
+// Drumul se inventează la întâmplare, bucată cu bucată. La fiecare bucată se schimbă lumea.
+// Distanța e în metri (1 bloc = 1 m), iar recordul e separat, în localStorage 'mitu_cursa'.
+let race = null, raceBest = 0, raceSel = 0; // race = null în afara cursei
+try { raceBest = +localStorage.getItem('mitu_cursa') || 0; } catch (e) {}
+const RACE_WORLDS = [0, 4, 8, 1, 6, 10, 2, 5, 9, 3, 7]; // ce lumi (niveluri) trec pe rând
+const RACE_V = [[1.8, 3.9], [2, 4.6], [2.3, 5.2]];      // viteza de la început și cea maximă: ușor, normal, greu
+const RACE_TAIL = 24;                                   // drum neted la capătul bucății, cât se schimbă lumea
+const raceSpeed = m => { const [a, b] = RACE_V[SET.dificultate] || RACE_V[1]; return a + (b - a) * (1 - Math.exp(-m / 800)); };
+const raceK = () => { const [a, b] = RACE_V[SET.dificultate] || RACE_V[1]; return (race.v - a) / (b - a); }; // 0 = încet, 1 = viteză maximă
+const raceSpot = p => twoP && players.length > 1 ? (p.slot ? 66 : 112) : 96; // unde stă fiecare pe ecran
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+// inventează o bucată de drum; întoarce coloane de câte 11 caractere, aceleași semne ca în LEVELS
+function raceRoad(world, stage, m) {
+  const lv = LEVELS[world].map, gr = lv[9][0], len = Math.min(200, 110 + stage * 15);
+  const decor = [...lv[8]].filter(c => 'tfblNAQR'.includes(c)), out = [];
+  let big = 0;
+  const v0 = raceSpeed(m), v1 = raceSpeed(m + len);
+  const air = v0 * 2.19;                                     // câte blocuri zboară o săritură întreagă
+  const gapMax = Math.max(2, Math.floor(air * 0.6)), calm = Math.round(v1 * 25 / 16); // calm = timp de reacție
+  const col = (g = gr, g2 = g) => { const c = Array(11).fill('.'); c[9] = g; c[10] = g2; out.push(c); return c; };
+  const flat = (n, deco = true) => { for (let i = 0; i < n; i++) { const c = col(); big--;
+    if (deco && decor.length && Math.random() < 0.3) { const d = decor[rnd(0, decor.length - 1)]; if ('fb'.includes(d)) c[8] = d; else if (big <= 0) { c[8] = d; big = 5; } } } };
+  const hole = (n, water, coins = true) => { for (let i = 0; i < n; i++) { const c = water ? col('w') : col('.'); if (coins) c[i === 0 || i === n - 1 ? 6 : 5] = 'c'; } };
+  const parts = {
+    gap() { hole(rnd(2, gapMax), Math.random() < 0.4); },
+    spikes() { const n = rnd(1, Math.max(1, Math.min(3, Math.floor(air * 0.32)))); for (let i = 0; i < n; i++) col()[8] = '^'; },
+    frogs() { const n = stage > 1 ? rnd(1, 3) : 1; for (let i = 0; i < n; i++) { col()[8] = 'g'; flat(2, false); } },
+    hill() { const h = stage > 0 ? rnd(1, 2) : 1, n = rnd(3, 5) + calm; for (let i = 0; i < n; i++) { const c = col(); for (let k = 0; k < h; k++) c[8 - k] = gr; if (i > 1 && i % 2 === 0) c[7 - h] = 'c'; } },
+    islands() { const w = Math.random() < 0.7, k = rnd(2, 3); for (let i = 0; i < k; i++) { const g = rnd(2, Math.max(2, gapMax - 1)); hole(g, w, false); const n = Math.max(3, Math.ceil(air) - g + 3); for (let j = 0; j < n; j++) { const c = col('=', w ? 'w' : '.'); if (j % 2) c[7] = 'c'; } } hole(2, w, false); },
+    bricks() { const n = rnd(3, 5) + Math.floor(v0), h = stage % 2 === 1 && !heart; for (let i = 0; i < n; i++) { const c = col(); c[6] = 'B'; c[5] = h && i === n >> 1 ? 'h' : 'c'; if (i === n - 1 && stage > 0) c[8] = 'g'; } if (h) heart = true; flat(3); },
+    coins() { for (let i = 0; i < 6; i++) col()[i % 5 === 0 ? 8 : 7] = 'c'; },
+  };
+  let heart = false, crate = false, last = '';
+  // primele bucăți sunt mai blânde, apoi apar toate obstacolele
+  const bag = ['gap', 'spikes', 'frogs', 'hill', 'bricks', 'coins', ...(stage > 0 ? ['gap', 'islands', 'spikes', 'frogs'] : [])];
+  const crateAt = rnd(30, len - 40);
+  while (out.length < len) {
+    flat(calm + rnd(1, stage > 3 ? 2 : 4));
+    // o singură cutie cu bomboană pe bucată
+    if (!crate && out.length >= crateAt) { crate = true; col()[8] = 'O'; flat(calm + 3, false); }
+    let k; do k = bag[rnd(0, bag.length - 1)]; while (k === last);
+    last = k; parts[k]();
+  }
+  flat(RACE_TAIL);
+  return out;
+}
+// lipește bucata următoare după ce se vede acum pe ecran și mută totul înapoi spre stânga, ca drumul să nu crească la nesfârșit
+function raceStage(first) {
+  const drop = first ? 0 : Math.max(0, Math.floor(camX / T) - 6), sh = drop * T;
+  let cols;
+  if (first) { cols = []; const g = LEVELS[RACE_WORLDS[0]].map[9][0]; for (let i = 0; i < 18; i++) { const c = Array(11).fill('.'); c[9] = c[10] = g; if (i === 3 || i === 14) c[8] = 'f'; cols.push(c); } }
+  else { cols = []; for (let x = drop; x < LW; x++) cols.push(tiles.map(r => r[x])); }
+  if (!first) race.stage++;
+  race.off += drop;
+  levelIdx = RACE_WORLDS[race.stage % RACE_WORLDS.length]; theme = THEMES[levelIdx];
+  // pământul rămas de la lumea dinainte ia materialul lumii noi
+  const g = LEVELS[levelIdx].map[9][0];
+  for (const c of cols) for (let y = 0; y < 11; y++) if (c[y] === '#' || c[y] === 'C') c[y] = g;
+  const from = cols.length;
+  cols.push(...raceRoad(levelIdx, race.stage, race.off + from));
+  LW = cols.length; tiles = Array.from({ length: 11 }, (_, y) => cols.map(c => c[y]));
+  for (const list of [enemies, coins, hearts, lollies, particles, floats, bolts, petals, ghosts, fireballs]) {
+    for (let i = list.length - 1; i >= 0; i--) { list[i].x -= sh; if (list[i].x < -40) list.splice(i, 1); }
+  }
+  for (const p of players) { p.x -= sh; p.safeX -= sh; }
+  camX -= sh; bumps = {}; strikes = [];
+  for (let x = from; x < LW; x++) for (let y = 0; y < 11; y++) {
+    const c = tiles[y][x];
+    if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4, ph: x * 0.7 });
+    else if (c === 'g') enemies.push({ x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 });
+    else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
+    else continue;
+    tiles[y][x] = '.';
+  }
+  prerender();
+  banner = 110;
+  if (!first) {
+    flashT = 6; SFX.start(); score += 200;
+    // bomboana ține o lume, iar cine a ieșit revine cu o viață, ca la nivelul următor
+    for (const p of players) { p.candy = false; p.candyGold = false; }
+    if (twoP && players.length === 1) {
+      const s = players[0].slot ? 0 : 1, q = newPlayer(camX + 20, 40, s ? 'pigeon' : p1Kind, s ? CTL_P2 : CTL_P1, s);
+      lives[s] = 1; s ? players.push(q) : players.unshift(q); raceHoverStart(q); floatText(NAMES[q.kind], q.x + 60, 60);
+    }
+    last = performance.now(); // desenarea lumii noi durează puțin; jocul nu sare peste cadre
+  }
+}
+function startRace(two) {
+  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false;
+  race = { stage: 0, off: 0, m: 0, v: raceSpeed(0), best: raceBest, passed: false, isNew: false };
+  enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
+  dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
+  sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
+  players = [newPlayer(two ? 112 : 96, 8 * T + (p1Kind === 'frog' ? 6 : 2), p1Kind, two ? CTL_P1 : CTL_SOLO, 0)];
+  if (two) players.push(newPlayer(66, 8 * T + 4, 'pigeon', CTL_P2, 1));
+  raceStage(true);
+  state = 'play'; SFX.start(); if (two) SFX.coo();
+}
+// alergatul: fiecare își ține locul pe ecran; ← rămâi puțin în urmă, → o iei înainte
+function raceRun(p, c) {
+  const want = camX + raceSpot(p) + (c.L() && !c.R() ? -44 : c.R() && !c.L() ? 60 : 0);
+  const top = race.v + Math.max(-race.v * 0.35, Math.min(race.v * 0.4, (want - p.x) * 0.06));
+  p.face = 1; p.vx += (top - p.vx) * 0.25;
+  p.running = p.onGround && p.vx > SPEED + 0.2;
+}
+function raceHoverStart(p) {
+  p.hover = 60; p.inv = 90; p.vx = race.v; p.vy = 0; p.jumpBuf = 0; p.charge = 0; p.laser = 0; p.storm = 0; p.quake = 0; p.tongue = 0;
+}
+// după o cădere, personajul revine într-un balon și coboară singur când are pământ sub el
+function raceHover(p) {
+  p.hover--; p.inv = Math.max(p.inv, 70); p.onGround = false; p.face = 1; p.running = false;
+  p.vx = race.v + Math.max(-2, Math.min(2, (camX + raceSpot(p) - p.x) * 0.08)); p.x += p.vx;
+  p.y += (34 + Math.sin(frame * 0.1) * 3 - p.y) * 0.2;
+  if (p.hover > 0 && !(p.hover < 40 && p.ctl.JP())) return;
+  for (let f = 16; f <= 40; f += 2) { const tx = Math.floor((p.x + 5 + race.v * f) / T); if (!solid(tx, 9) || tileAt(tx, 8) === '^') return; }
+  p.hover = 0; p.vx = race.v; p.vy = 0; puff(p.x + 5, p.y + 6, 12, ['#8fd3ff', '#ffffff', '#cfeeff'], 1.6); SFX.poof();
+}
+function raceLose(p, water) {
+  if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
+  lives[p.slot]--; lvlHit = true; shake = 8; SFX.hurt();
+  if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
+  p.x = camX + 30; p.y = 40; raceHoverStart(p);
+}
+// în fiecare cadru: camera merge singură înainte, se numără metrii și se lipește drum nou
+function raceTick() {
+  race.v = raceSpeed(race.m); camX += race.v;
+  const m = Math.floor(race.off + camX / T);
+  if (m > race.m) { score += (m - race.m) * 5; race.m = m; }
+  if (race.best > 0 && !race.passed && race.m > race.best) { race.passed = true; SFX.yay(); SFX.heart(); floatText('RECORD NOU!', players[0].x + 20, players[0].y - 14); }
+  // cine se lovește de un zid și rămâne în urma ecranului pierde o viață
+  for (const p of [...players]) if (p.x + p.w < camX + 2) { raceLose(p, false); if (state !== 'play') return; }
+  // bomboana scoasă din cutie zboară spre alergător
+  for (const l of lollies) if (l.t > 8) { const p = nearestPlayer(l.x); if (l.x - p.x < 40 && !p.hover) { l.x += race.v + (p.x - l.x) * 0.15; l.y += (p.y - l.y) * 0.25; l.vy = 0; } }
+  if (camX + W + 2 * T > LW * T) raceStage(false);
+}
+function saveRace() {
+  race.isNew = race.m > raceBest;
+  if (race.isNew) { raceBest = race.m; try { localStorage.setItem('mitu_cursa', raceBest); } catch (e) {} }
+}
+const raceSong = () => ({ ...SONGS.party, bpm: Math.round(140 + 70 * raceK()) }); // muzica se grăbește odată cu voi
+function openRace() { state = 'raceMenu'; SFX.magic(); }
+const RACE_Y = [84, 104];
+function updateRaceMenu() {
+  if (pressed.ArrowDown || pressed.KeyS || pressed.ArrowUp || pressed.KeyW) { raceSel = 1 - raceSel; SFX.step(); }
+  if (pressed.Escape || pressed.Backspace) { state = 'title'; SFX.poof(); }
+  else if (ONE_KEY() || TWO_KEY()) { raceSel = TWO_KEY() ? 1 : 0; startRace(raceSel === 1); }
+  else if (pressed.Tap && ptr) {
+    if (ptr.y >= H - 22) { state = 'title'; SFX.poof(); }
+    else { const i = RACE_Y.findIndex(y => ptr.y >= y - 5 && ptr.y < y + 14); if (i >= 0) { raceSel = i; startRace(i === 1); } }
+  }
+  else if (OK()) startRace(raceSel === 1);
+}
+function updateRaceOver() {
+  if (--timer > -30) return; // ca să nu repornești din greșeală cât încă apeși săritura
+  if (pressed.Escape || (pressed.Tap && ptr && ptr.x < W / 2)) { state = 'title'; SFX.poof(); }
+  else if (OK()) startRace(twoP);
+}
+function drawRaceMenu() {
+  theme = THEMES[RACE_WORLDS[Math.floor(frame / 300) % RACE_WORLDS.length]];
+  drawBG(frame * 3, theme);
+  ctx.fillStyle = '#3fa34d'; ctx.fillRect(0, 150, W, 26); ctx.fillStyle = '#5ccf5c'; ctx.fillRect(0, 150, W, 4); ctx.fillStyle = '#9af08a'; ctx.fillRect(0, 150, W, 1);
+  ctx.fillStyle = '#2e7d3a'; for (let i = 0; i < 12; i++) ctx.fillRect(((i * 32 - frame * 3) % 384 + 384) % 384 - 32, 157 + (i % 3) * 3, 8, 1);
+  panel(10, 112);
+  text('CURSA NESFÂRȘITĂ', W / 2, 18, 3, '#ffd93d', 'center', '#4b2a9a');
+  text(t('RECORD ') + raceBest + ' M', W / 2, 42, 1, '#9af08a', 'center');
+  text('ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!', W / 2, 54, 1, '#fff', 'center');
+  text('< FRÂNEZI   > GRĂBEȘTI', W / 2, 64, 1, '#c9b8e8', 'center');
+  ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU'].forEach((o, i) => {
+    const sel = i === raceSel; ctx.fillStyle = sel ? '#ffd93d' : '#2b1d2e'; ctx.fillRect(W / 2 - 91, RACE_Y[i] - 6, 182, 17); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(W / 2 - 90, RACE_Y[i] - 5, 180, 15);
+    text(o, W / 2, RACE_Y[i], 1, sel ? '#ffd93d' : '#fff', 'center');
+  });
+  const f = Math.floor(frame / 5) % 2 ? 'run1' : 'run2', a = SPR[p1Kind][f], g = PIG[f] || PIG.idle;
+  ctx.drawImage(a, 150, 150 - a.height); drawAcc(ctx, p1Kind, acc[p1Kind], 150, 150 - a.height, 1);
+  if (raceSel) { ctx.drawImage(g, 120, 150 - g.height); drawAcc(ctx, 'pigeon', acc.pigeon, 120, 150 - g.height, 1); }
+  text(IS_TOUCH ? 'ATINGE AICI: ÎNAPOI' : 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI', W / 2, H - 10, 1, '#fff4e0', 'center');
+}
+// balonul celor care revin și steagul de la distanța recordului
+function drawRaceFx() {
+  const cx = Math.round(camX);
+  if (race.best > 0) {
+    const x = Math.round((race.best - race.off) * T + 96 - cx);
+    if (x > -40 && x < W + 10) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 1, 56, 3, 88); ctx.fillStyle = '#ffd93d'; ctx.fillRect(x, 57, 1, 87); ctx.fillRect(x, 57, 32, 9); text('RECORD', x + 5, 59, 1, '#4b2a9a', 'left', null); }
+  }
+  for (const p of players) if (p.hover > 0) {
+    const x = p.x + 5 - cx, y = p.y + p.h / 2;
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; ctx.fillStyle = i > 24 && i < 34 ? '#ffffff' : '#8fd3ff'; ctx.fillRect(Math.round(x + Math.cos(a) * 14), Math.round(y + Math.sin(a) * 14), 1, 1); }
+  }
+}
+function drawRaceHUD() {
+  text(race.m + ' M', W / 2, 5, 2, '#ffd93d', 'center');
+  // bara de viteză
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(W / 2 - 26, 18, 52, 5);
+  const k = Math.max(0.03, Math.min(1, raceK())); ctx.fillStyle = k < 0.4 ? '#9af08a' : k < 0.75 ? '#ffd93d' : '#ff6b6b'; ctx.fillRect(W / 2 - 25, 19, Math.round(50 * k), 3);
+  text(t('RECORD ') + Math.max(raceBest, race.m) + ' M', W - 6, muted ? 24 : 16, 1, race.m > raceBest ? '#9af08a' : '#c9b8e8', 'right');
+}
+function drawRaceOver() {
+  panel(40, 92);
+  text(race.m + ' M', W / 2, 48, 4, '#ffd93d', 'center', '#4b2a9a');
+  if (race.isNew) text('RECORD NOU!', W / 2, 74, 2, blink() ? '#9af08a' : '#ffffff', 'center');
+  else text(t('RECORD ') + raceBest + ' M', W / 2, 77, 1, '#9af08a', 'center');
+  text(t('SCOR ') + score + t('   PUNCTE STRÂNSE ') + bank, W / 2, 92, 1, '#fff', 'center');
+  if (newUnlocks.length) text(t('ACCESORIU NOU: ') + newUnlocks[Math.floor(frame / 90) % newUnlocks.length].split(': ').map(t).join(': '), W / 2, 102, 1, '#8fe0c8', 'center');
+  if (IS_TOUCH) { text('< MENIU', W / 4, 116, 1, '#c9b8e8', 'center'); text('DIN NOU >', W * 3 / 4, 116, 1, '#ffd93d', 'center'); }
+  else text('ENTER: DIN NOU   ESC: MENIU', W / 2, 116, 1, blink() ? '#ffffff' : '#c9b8e8', 'center');
+}
+Object.assign(TR.en, { 'CURSA NESFÂRȘITĂ': 'ENDLESS RUN', 'RECORD NOU!': 'NEW BEST!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'YOU RUN ON YOUR OWN, FASTER AND FASTER. JUMP!', '< FRÂNEZI   > GRĂBEȘTI': '< SLOW DOWN   > SPEED UP', 'ATINGE AICI: ÎNAPOI': 'TAP HERE: BACK', 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI': 'UP/DOWN CHOOSE   ENTER START   ESC BACK', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: AGAIN   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'AGAIN >', '6 CURSĂ': '6 RUN' });
+Object.assign(TR.it, { 'CURSA NESFÂRȘITĂ': 'CORSA INFINITA', 'RECORD NOU!': 'NUOVO RECORD!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'CORRI DA SOLO, SEMPRE PIÙ VELOCE. SALTA GLI OSTACOLI!', '< FRÂNEZI   > GRĂBEȘTI': '< FRENI   > ACCELERI', 'ATINGE AICI: ÎNAPOI': 'TOCCA QUI: INDIETRO', 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI': 'SU/GIÙ SCEGLI   ENTER VIA   ESC INDIETRO', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: ANCORA   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'ANCORA >', '6 CURSĂ': '6 CORSA' });
+
 function startGame(two = false) {
   twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = 0; loadLevel(0); state = 'play'; SFX.start(); if (two) SFX.coo();
   // prima dată: povestea de la început (se poate revedea din setări)
@@ -1746,15 +1964,16 @@ function update() {
   frame++;
   if (pressed.KeyM) muted = !muted;
   if (state === 'title') {
-    if (pressed.ArrowDown || pressed.KeyS) menuSel = (menuSel + 1) % 5;
-    if (pressed.ArrowUp || pressed.KeyW) menuSel = (menuSel + 4) % 5;
+    if (pressed.ArrowDown || pressed.KeyS) menuGo(1);
+    if (pressed.ArrowUp || pressed.KeyW) menuGo(-1);
     if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 4)) openSettings('title');
     else if (pressed.Digit5 || pressed.Numpad5 || ((pressed.Enter || pressed.Space) && menuSel === 3)) openMissions();
+    else if (pressed.Digit6 || pressed.Numpad6 || ((pressed.Enter || pressed.Space) && menuSel === 5)) openRace();
     else if (TWO_KEY()) startGame(true);
     else if (ONE_KEY()) startGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
     else if (pressed.Enter || pressed.Space) startGame(menuSel === 1);
-    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) startGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); }
+    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) startGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); else if (i === 5) openRace(); }
     else if (pressed.Touch) startGame(menuSel === 1);
   }
   else if (state === 'wardrobe') {
@@ -1782,6 +2001,7 @@ function update() {
   }
   else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'missions') updateMissions();
+  else if (state === 'raceMenu') updateRaceMenu();
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -1821,8 +2041,9 @@ function update() {
     if ((pathT > 20 && (OK() || pressed.Escape || pressed.TouchGJump || pressed.TouchMagic)) || pathT >= PATH_DUR) { levelIdx++; loadLevel(levelIdx); state = 'play'; }
   }
   else if (state === 'story') updateStory();
+  else if (state === 'over' && race) updateRaceOver();
   else if (state === 'over' || state === 'win') { if (OK()) state = 'title'; }
-  if (state === 'play' || state === 'clear' || state === 'path') music(dragon ? SONGS.boss : SONGS.main);
+  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : dragon ? SONGS.boss : SONGS.main);
   else if (state === 'story') music(storySong());
   if (state === 'play' && score > msn.c.scor) { msn.c.scor = score; if (frame % 15 === 0) msnCheck(); }
   msnState();
@@ -4233,8 +4454,8 @@ const SET_ROWS = [
 const bar = v => '+'.repeat(v) + '-'.repeat(10 - v);
 const SET_Y0 = 29, SET_DY = 9, SET_VX = 236;
 function gearBox() { return state === 'pause' ? { x: W / 2 - 30, y: 99, w: 18, h: 18 } : { x: W - 22, y: 4, w: 18, h: 18 }; }
-// pe ecranul de start: ce rând din meniu ai atins (0, 1, 2, 3) sau -1
-function titleHit(q) { for (let i = 0; i < 4; i++) if (q.y >= 66 + i * 9 && q.y < 75 + i * 9 && Math.abs(q.x - W / 2) < 100) return i; return -1; }
+// pe ecranul de start: ce rând din meniu ai atins (numărul din MENU) sau -1
+function titleHit(q) { for (let i = 0; i < 5; i++) if (q.y >= 68 + i * 8 && q.y < 76 + i * 8 && Math.abs(q.x - W / 2) < 100) return MENU[i]; return -1; }
 function inGear(q) { const b = gearBox(); return q.x >= b.x - 3 && q.x <= b.x + b.w + 3 && q.y >= b.y - 3 && q.y <= b.y + b.h + 3; }
 function changeSet(row, d) {
   if (row.k === 'inapoi') { leaveSettings(); return; }
@@ -4275,6 +4496,7 @@ const DOMTR = {"ro": {"m1": "▶ 1 JUCĂTOR", "m2": "▶ 2 JUCĂTORI", "m3": "�
 Object.assign(DOMTR.ro, { story: 'Povestea', sIntro: 'De la început', sFinal: 'De la final', sLock: 'Finalul se deblochează după ce salvezi lumea.' });
 Object.assign(DOMTR.en, { story: 'Story', sIntro: 'The beginning', sFinal: 'The ending', sLock: 'The ending unlocks after you save the world.' });
 Object.assign(DOMTR.it, { story: 'Storia', sIntro: "L'inizio", sFinal: 'Il finale', sLock: 'Il finale si sblocca dopo aver salvato il mondo.' });
+DOMTR.ro.m6 = '🏁 CURSĂ'; DOMTR.en.m6 = '🏁 ENDLESS RUN'; DOMTR.it.m6 = '🏁 CORSA';
 const dt = k => DOMTR[LANG][k];
 let HINT_RO = null;
 function applyLangDOM() {
@@ -4348,9 +4570,9 @@ function toggleFullscreen() {
 }
 // șterge punctele, recordul și accesoriile (broscoiul cumpărat rămâne al tău)
 function resetProgress() {
-  bank = 0; wallet = 0; best = 0; newUnlocks = [];
+  bank = 0; wallet = 0; best = 0; raceBest = 0; newUnlocks = [];
   acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
-  try { localStorage.removeItem('mitu_record'); } catch (e) {}
+  try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); } catch (e) {}
   msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn();
   saveAcc(); SFX.boom(); floatMsg = 120;
 }
@@ -4462,7 +4684,8 @@ function drawHUD() {
   }
   players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
     if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
-  text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
+  if (race) drawRaceHUD();
+  else text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
   text(t('SCOR ') + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
   if (dragon && dragon.active && !dragon.dead) {
@@ -4493,15 +4716,15 @@ function draw() {
     ctx.fillStyle = '#5ccf5c'; ctx.fillRect(0, 150, W, 3); ctx.fillStyle = '#9af08a'; ctx.fillRect(0, 150, W, 1);
     text('MIȚU', W / 2, 14, 6, '#ffd93d', 'center', '#4b2a9a');
     text('MAGICIANUL', W / 2, 56, 2, '#ffffff', 'center', '#4b2a9a');
-    const by = Math.round(Math.abs(Math.sin(frame * 0.07)) * -12);
+    const by = Math.round(Math.abs(Math.sin(frame * 0.07)) * -8);
     if (p1Kind === 'frog') { const fi = blink() ? FROGP.idle : FROGP.jump; ctx.drawImage(fi, W / 2 - 12, 150 - fi.height * 2 + by, 24, fi.height * 2); drawAcc(ctx, 'frog', acc.frog, W / 2 - 12, 150 - fi.height * 2 + by, 2); }
     else { ctx.drawImage(blink() ? CAT.idle : CAT.walk, W / 2 - 12, 116 + by, 24, 34); drawAcc(ctx, 'cat', acc.cat, W / 2 - 12, 116 + by, 2); }
     if (frame % 50 < 25) drawStar(W / 2 + 17, 130 + by, true);
     for (let i = 0; i < 4; i++) { const a = frame * 0.05 + i * 1.57; ctx.fillStyle = SPARK[i]; ctx.fillRect(W / 2 + Math.round(Math.cos(a) * 30), 132 + by + Math.round(Math.sin(a) * 12), 2, 2); }
     ctx.drawImage(FROG, 46, 134, 24, 20);
-    const nRdy = msnClaimable(), opts = ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU', 'PERSONAJE ȘI ACCESORII', t('CATALOG DE MISIUNI') + (nRdy ? ' (' + nRdy + ')' : '')];
-    opts.forEach((o, i) => {
-      const sel = i === menuSel, y = 70 + i * 9;
+    const nRdy = msnClaimable(), opts = ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU', 'CURSA NESFÂRȘITĂ', 'PERSONAJE ȘI ACCESORII', t('CATALOG DE MISIUNI') + (nRdy ? ' (' + nRdy + ')' : '')];
+    opts.forEach((o, k) => {
+      const i = MENU[k], sel = i === menuSel, y = 70 + k * 8; o = t(o);
       text(o, W / 2, y, 1, sel ? '#ffd93d' : i === 3 && nRdy && blink() ? '#9af08a' : '#c9b8e8', 'center');
       if (sel && blink()) { const w = o.length * 4; text('>', W / 2 - w / 2 - 8, y, 1, '#ffd93d'); text('<', W / 2 + w / 2 + 4, y, 1, '#ffd93d'); }
     });
@@ -4515,17 +4738,20 @@ function draw() {
       if (sel) text('SETĂRI', g.x + g.w / 2 - 4, g.y + g.h + 4, 1, '#ffd93d', 'center'); }
     if (IS_TOUCH) text('ALEGE DE MAI JOS SAU ATINGE O OPȚIUNE', W / 2, H - 8, 1, '#fff4e0', 'center', null);
     else text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI  5 MISIUNI', 4, H - 8, 1, '#fff4e0', 'left', null);
+    if (!IS_TOUCH) text('6 CURSĂ', W - 4, H - 8, 1, '#fff4e0', 'right', null);
     return;
   }
   if (state === 'wardrobe') { drawWardrobe(); return; }
   if (state === 'settings') { drawSettings(); return; }
   if (state === 'missions') { drawMissions(); return; }
+  if (state === 'raceMenu') { drawRaceMenu(); return; }
   if (state === 'path') { drawPath(); drawMsnToast(); return; }
   if (state === 'story') { drawStory(); return; }
-  drawWorld(); drawHUD();
+  drawWorld(); if (race) drawRaceFx(); drawHUD();
   if (flashT > 0 && SET.tremur) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
   if (superT > 0 && state !== 'title') drawSuper();
-  if (state === 'play' && banner > 0) {
+  if (race && state === 'play' && banner > 0) text(race.stage || banner < 40 ? LEVELS[levelIdx].name : 'CURSA NESFÂRȘITĂ', W / 2, 34, race.stage ? 1 : 2, '#fff', 'center');
+  else if (state === 'play' && banner > 0) {
     panel(58, 42);
     text(t('NIVEL ') + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
     text(LEVELS[levelIdx].name, W / 2, 86, 1, '#fff', 'center');
@@ -4542,7 +4768,8 @@ function draw() {
     text(boss ? 'VICTORIE!' : 'BRAVO!', W / 2, 64, 3, '#ffd93d', 'center');
     text(msg, W / 2, 88, 1, '#fff', 'center');
   }
-  if (state === 'over') {
+  if (state === 'over' && race) drawRaceOver();
+  else if (state === 'over') {
     panel(46, 76);
     text('GAME OVER', W / 2, 56, 3, '#ff7aa2', 'center');
     text(t('SCOR ') + score, W / 2, 82, 1, '#fff', 'center');
@@ -4560,7 +4787,7 @@ let last = performance.now(), accum = 0;
 // la doi jucători, maneta se împarte: Mițu în stânga, Gugu în dreapta
 const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'), PAD2 = document.getElementById('pad2'); let tmMode = '';
 function syncTouchUI() {
-  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' ? 'two' : 'one';
+  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' && state !== 'raceMenu' ? 'two' : 'one';
   if (mode === tmMode) return;
   tmMode = mode; TM.classList.toggle('on', mode === 'menu'); PAD2.classList.toggle('on', mode === 'two'); PADEL.classList.toggle('off', mode === 'menu' || mode === 'two');
   for (const k in touch) touch[k] = false;
@@ -4573,6 +4800,7 @@ TM.querySelectorAll('button').forEach(b => {
     const m = b.dataset.m;
     if (m === '1' || m === '2') { menuSel = m === '2' ? 1 : 0; startGame(m === '2'); }
     else if (m === '3') { menuSel = 2; state = 'wardrobe'; accView = { ...acc }; }
+    else if (m === '6') { menuSel = 5; openRace(); }
     else if (m === '5') { menuSel = 3; openMissions(); }
     else { menuSel = 4; openSettings('title'); }
   });
@@ -4592,12 +4820,13 @@ function fit() {
   document.getElementById('pad').style.width = W * s + 'px';
 }
 addEventListener('resize', fit); fit(); applySettings();
-// pentru teste: ?nivel=4 sare direct la un nivel, ?jucatori=2 pornește cu porumbelul
+// pentru teste: ?cursa=1 pornește cursa, ?nivel=4 sare direct la un nivel, ?jucatori=2 pornește cu porumbelul
 const lvParam = +(new URLSearchParams(location.search).get('nivel') || 0);
 const twoParam = new URLSearchParams(location.search).get('jucatori') === '2';
 const storyParam = new URLSearchParams(location.search).get('poveste');
 if (lvParam >= 1 && lvParam <= LEVELS.length) { startGame(twoParam); story = null; state = 'play'; levelIdx = lvParam - 1; loadLevel(levelIdx); }
 else if (storyParam === 'intro' || storyParam === 'final') { twoP = twoParam; startStory(storyParam === 'final' ? 'outro' : 'intro', () => { state = 'title'; }); story.t = +(new URLSearchParams(location.search).get('t') || 0); }
+else if (new URLSearchParams(location.search).has('cursa')) startRace(twoParam); // ?cursa=1
 else if (twoParam) menuSel = 1;
 requestAnimationFrame(loop);
 }
