@@ -104,6 +104,20 @@ Din meniul de start alegi **Catalog de misiuni** (tasta **5**, sau butonul **�
 
 Progresul se adună de la un joc la altul și rămâne salvat în browser. Când îndeplinești o misiune în timpul jocului, sus apare „MISIUNE ÎNDEPLINITĂ!”. Premiul (între 200 și 10000 de puncte) îl ridici din catalog cu **Enter** (pe telefon atingi misiunea încă o dată). Punctele intră la punctele strânse, deci deblochează și accesorii. Când ai premii de ridicat, în meniu scrie câte, de exemplu „CATALOG DE MISIUNI (2)”. „Șterge progresul” din setări golește și misiunile.
 
+## Cursa nesfârșită 🏁
+
+Din meniul de start alegi **Cursa nesfârșită** (tasta **6**, sau butonul **🏁 Cursă** pe telefon), apoi unul sau doi jucători. Personajele aleargă singure, tot mai repede, iar drumul se inventează la întâmplare, deci nicio cursă nu seamănă cu alta.
+
+- Sari peste gropi, apă, țepi și dealuri. Cu **←** rămâi puțin în urmă, cu **→** o iei înainte (în doi: Mițu cu A D, Gugu cu ← →). Magia și atacul super merg ca în joc.
+- Sus vezi metrii alergați și o bară de viteză. Muzica se grăbește odată cu voi.
+- La fiecare 110–200 de metri se schimbă lumea: pădure, Paris, grădina cireșilor, savana, lacul, Alpii și așa mai departe.
+- Dacă nimerești o cutie de lemn, o spargi din fugă. Bomboana ține până la lumea următoare.
+- Dacă aluneci într-o groapă sau rămâi blocat într-un zid până ieși din ecran, pierzi o viață și revii într-un balon. În doi, cine a rămas fără vieți revine cu o viață la lumea următoare.
+- **Recordul cursei** se măsoară în metri și e separat de recordul jocului. Pe drum, un steag galben arată locul recordului. Scorul din cursă se adaugă la punctele strânse, deci ajută la accesorii.
+- Dificultatea din setări schimbă viețile și viteza.
+
+Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`.
+
 ## Premiile de la final 🏆
 
 După ce Sfinxul e învins, ecranul de victorie arată premiile câștigătorilor, cu confetti:
@@ -136,7 +150,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
