@@ -5498,11 +5498,13 @@ const STEA = sprite(STEA_ROWS), STEA_E = sprite(golStea(STEA_ROWS)), STEA_MARE =
 const STAR_NAMES = ['TERMINAT', 'TOATE MONEDELE', 'FĂRĂ LOVITURI'];
 let lvlCoins = 0, stele = {}, starRun = { now: 0, all: 0, t: 0 }; // lvlCoins = câte monede are nivelul; starRun = stelele de pe ecranul de final
 try { const s = JSON.parse(localStorage.getItem('mitu_stele') || 'null'); if (s) for (const k in s) if (+k >= 0) stele[k] = s[k] & 7; } catch (e) {}
+// într-o cameră secretă, `coins` e lista camerei, iar monedele nivelului așteaptă în secret.back
+const coinsLeft = () => (typeof secret !== 'undefined' && secret ? secret.back.coins : coins).length;
 function saveStars() { try { localStorage.setItem('mitu_stele', JSON.stringify(stele)); } catch (e) {} }
 const starsOf = i => (stele[i] || 0) | (i < mapDone() ? 1 : 0);
 const totalStars = () => LEVELS.reduce((n, _, i) => n + [1, 2, 4].filter(b => starsOf(i) & b).length, 0);
 function winStars() {
-  const now = 1 | (coins.length === 0 ? 2 : 0) | (lvlHit ? 0 : 4);
+  const now = 1 | (coinsLeft() === 0 ? 2 : 0) | (lvlHit ? 0 : 4);
   stele[levelIdx] = starsOf(levelIdx) | now; saveStars();
   starRun = { now, all: stele[levelIdx], t: 0 };
 }
@@ -5520,15 +5522,15 @@ function drawStarsClear() {
     if (on) { const z = Math.max(0, 1 - a / 10), w = Math.round(15 * (1 + z)), h = Math.round(14 * (1 + z)); ctx.drawImage(STEA_MARE, x - (w >> 1), 77 - (h >> 1), w, h); }
     if (on && a < 24) for (let i = 0; i < 6; i++) { const u = i * 1.05 + k, d = 8 + a * 0.6; ctx.fillStyle = SPARK[i % 4]; ctx.fillRect(Math.round(x + Math.cos(u) * d), Math.round(77 + Math.sin(u) * d * 0.6), 2, 2); }
     // alb = luată acum; mov = o aveai deja sau îți lipsește
-    text(k === 1 && !now ? t('MONEDE ') + (lvlCoins - coins.length) + '/' + lvlCoins : STAR_NAMES[k], x, 89, 1, now ? '#fff' : '#a39bb8', 'center');
+    text(k === 1 && !now ? t('MONEDE ') + (lvlCoins - coinsLeft()) + '/' + lvlCoins : STAR_NAMES[k], x, 89, 1, now ? '#fff' : '#a39bb8', 'center');
   }
 }
 // sus în dreapta, în timpul nivelului: steaua „fără lovituri” și steaua monedelor
 function drawStarsHUD() {
-  const s = (lvlCoins - coins.length) + '/' + lvlCoins, x = W - 6 - s.length * 4;
+  const s = (lvlCoins - coinsLeft()) + '/' + lvlCoins, x = W - 6 - s.length * 4;
   ctx.fillStyle = 'rgba(30,21,48,.88)'; ctx.fillRect(x - 44, 14, W - x + 41, 11); // fundal, ca să se vadă și peste soare
-  text(s, x, 17, 1, coins.length ? '#fff' : '#ffd93d');
-  ctx.drawImage(COIN, x - 10, 15); ctx.drawImage(coins.length ? STEA_E : STEA, x - 19, 16);
+  text(s, x, 17, 1, coinsLeft() ? '#fff' : '#ffd93d');
+  ctx.drawImage(COIN, x - 10, 15); ctx.drawImage(coinsLeft() ? STEA_E : STEA, x - 19, 16);
   ctx.drawImage(HEART, x - 32, 16); ctx.drawImage(lvlHit ? STEA_E : STEA, x - 41, 16);
 }
 function drawStarRow(i, x, y) {
