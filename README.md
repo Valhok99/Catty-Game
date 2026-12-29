@@ -36,6 +36,7 @@ Conectează un controller (USB sau Bluetooth) și apasă orice buton: jocul îl 
 - **Doi jucători, două controllere**: primul pe care apeși e Mițu, al doilea e Gugu.
 - **Doi jucători, un controller**: controllerul e Mițu, iar Gugu rămâne pe tastatură (← → ↑ ↓). Cu **View / Share / −** faceți schimb: controllerul trece la Gugu, iar Mițu la A D W X.
 - Din **pauză**: butonul de sus (Y / △ / X) deschide setările, cel din stânga (X / □ / Y) harta lumii.
+- Pe **harta lumii**: butonul de sus (Y / △ / X) deschide albumul cu cărți poștale.
 - La **accesorii**: stick-ul le schimbă pe ale tale, iar LB / RB pe ale celuilalt.
 - Dacă un controller se deconectează în timpul jocului, jocul intră singur pe pauză.
 
@@ -192,13 +193,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-<<<<<<< HEAD
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile, harta și stelele (broscoiul cumpărat rămâne)
-||||||| 042f889
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
-=======
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, recordul de azi, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
->>>>>>> origin/claude/project-thread-ff2lxh
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, recordul de azi, accesoriile deblocate, misiunile, harta, stelele și cărțile poștale (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
@@ -215,7 +210,7 @@ Jocul ține minte ultimul nivel terminat. După ce termini primul nivel, **1 juc
 - Lumea e gri până ajungi în ea: culorile revin pe măsură ce termini niveluri.
 - După GAME OVER ajungi pe hartă, la nivelul la care ai pierdut. Începi cu vieți noi și cu scorul de la 0.
 - Din **pauză**, tasta **5** (sau butonul **HARTA LUMII**) te scoate din nivel. Punctele strânse până atunci rămân.
-- „Șterge progresul” din setări golește și harta, cu tot cu stele.
+- „Șterge progresul” din setări golește și harta, cu tot cu stele, și albumul cu cărți poștale.
 
 Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WORLDS` (cu numărul primului ei nivel, de la 0) și, dacă vrei, un desen mic pentru fiecare nivel în `MAP_ART`.
 
@@ -230,6 +225,18 @@ Fiecare nivel are trei stele:
 Nu trebuie să le iei pe toate dintr-o dată: jocul le adună din mai multe încercări. În timpul nivelului, sus în dreapta, vezi câte monede ai luat și dacă mai ai steaua „fără lovituri”. Pe hartă, stelele apar sub fiecare nivel terminat, iar sus vezi câte ai în total.
 
 Se salvează în browser, separat de restul progresului (`mitu_stele`). Nivelurile terminate înainte de apariția stelelor au deja prima stea. Cursa nesfârșită nu dă stele.
+
+## Camere secrete și cărți poștale 💌
+
+În fiecare nivel e ascunsă **o ușă magică**. Nu se vede, dar din când în când scapă câteva scântei. Unele uși sunt pe rafturi înalte, altele chiar în spatele locului de unde pornești.
+
+- **Lovește scânteile cu magia** (stele, pene, laser, petale, fulgere, limba broscoiului) și ușa apare. Intri mergând în ea; în doi intrați amândoi.
+- În cameră nu sunt dușmani, iar nivelul te așteaptă exact cum l-ai lăsat. Urcă la **cartea poștală**, apoi ieși pe unde ai intrat.
+- O carte nouă aduce 1000 de puncte și rămâne în album. Dacă o ai deja, primești 100.
+- **Albumul** se deschide de pe harta lumii, cu tasta **C** sau cu butonul **ALBUM**. Enter (sau încă o atingere) mărește cartea. Pe hartă, nivelurile cu cartea găsită au o carte mică lângă număr.
+- Fiecare din cele 16 cărți are ilustrația ei și un rând despre loc, în română, engleză și italiană.
+
+În cursa nesfârșită nu sunt camere secrete. Cărțile sunt salvate în browser (`mitu_carti`). Pentru un nivel nou pui un `?` în hartă, pe un loc unde se poate ajunge, și adaugi un rând în `CARDS`. Camerele sunt în `ROOMS`, câte una pentru fiecare lume.
 
 ## Niveluri
 
@@ -334,6 +341,7 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `S` | Sfinxul (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
+| `?` | ușa ascunsă spre camera secretă (una pe nivel) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |

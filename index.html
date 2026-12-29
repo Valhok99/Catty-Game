@@ -120,6 +120,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // dușmanii fiecărei lumi: u liliac (se pune sub o piatră)  p porumbel hoț (în aer)  z bulgăre de zăpadă  M maimuță  s scorpion
 // decor: t copac  f floare  b tufiș  K castel
 // Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
+// ? ușa magică ascunsă spre camera secretă (câte una pe nivel)
 // O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde bomboana
 // Asia: Q poartă torii  N panda  Z pagodă / turn de pază  Y leul chinezesc (boss)
 // Africa: G girafă  e elefant  m cămilă  r papirus  o obelisc  S Sfinxul (boss final, cu ghicitori)
@@ -136,15 +137,15 @@ const LEVELS = [
     "...........cccc.........c.....cccc............c....h................................",
     "...........BBBB........c.c....BBBB...........c.c..BBB...............#...............",
     "...................................................................##...............",
-    "..Pf.tcccf.b.t..f.g.t.......f.t..f.bg.t.^^.g......f..t.bffg..t.fg.###.f.f.F..K......",
+    "?.Pf.tcccf.b.t..f.g.t.......f.t..f.bg.t.^^.g......f..t.bffg..t.fg.###.f.f.F..K......",
     "#######################...###################...####################################",
     "#######################...###################...####################################",
   ]},
   { name: "LACUL DE CRISTAL", map: [
     "................................................................................................",
     "................................................................................................",
-    ".....................................................................ccc........................",
-    ".....................................................................BBB........................",
+    ".....................................................?...............ccc........................",
+    ".....................................................BB..............BBB........................",
     "......................................................................u.........................",
     "............................................cccc........h.......cccc............................",
     "............................................BBBB........BB......BBBB................#...........",
@@ -156,8 +157,8 @@ const LEVELS = [
   { name: "ZIDURILE CASTELULUI", map: [
     "....................................................................................................",
     "....................................................................................................",
-    ".......................................ccc..........................................................",
-    ".......................................BBB................................CC........................",
+    ".......................................ccc...?......................................................",
+    ".......................................BBB..CC............................CC........................",
     "........................................u..................................u........................",
     "..............c........cccc.....c...c.......................h...................cccc................",
     ".............c.c.......CCCC....c.c..C............c.........BBB....cc............BBBB.....C..........",
@@ -172,7 +173,7 @@ const LEVELS = [
     ".......................D......",
     "..............................",
     "..............................",
-    ".......h......................",
+    "......?h......................",
     "......CCC....CCC..............",
     "..............................",
     ".fP.cc....cc......f........f..",
@@ -182,8 +183,8 @@ const LEVELS = [
   { name: "PARISUL DE POVESTE", map: [
     "........................................................................................................",
     "........................................................................................................",
-    "........................................................ccc.............................................",
-    "........................................................BBB.............................................",
+    "....................................................?...ccc.............................................",
+    "....................................................BB..BBB.............................................",
     "...................................p..................................................p.................",
     "...........cccc........c.......cccc.............c..h...........p..cccc..................................",
     "...........BBBB.......c.c......BBBB............c.cBBB.............BBBB....ccc...........#...............",
@@ -195,8 +196,8 @@ const LEVELS = [
   { name: "VENEȚIA PE APĂ", map: [
     "................................................................................................................",
     "................................................................................................................",
-    "............................................ccc.................................................................",
-    "............................................BBB...................................................p.............",
+    "............................................ccc.......................?.........................................",
+    "............................................BBB......................BB...........................p.............",
     "..............................p...............................p.................................................",
     ".................c......cccc......................................h...........cccc..............................",
     "................ccc.....BBBB........c.c.c............cc...cc.....BBB..........BBBB........ccc....ccc....#.......",
@@ -208,8 +209,8 @@ const LEVELS = [
   { name: "ALPII ÎNZĂPEZIȚI", map: [
     "..............................................................................................................",
     "..............................................................................................................",
-    "..................................................h...........................................................",
-    ".................................................BBB..........................................................",
+    "..................................................h.......................?...................................",
+    ".................................................BBB.....................BB...................................",
     "............................................cccc..............................................................",
     "............c.........cccc..................BBBB....................cccc......................................",
     "...........c.c........BBBB............ccc..................ccc......BBBB.......ccc......#.....................",
@@ -224,7 +225,7 @@ const LEVELS = [
     "....................................",
     "....................................",
     "....................................",
-    ".........h.......c.c................",
+    "........?h.......c.c................",
     "........CCC......CCC................",
     "....................................",
     ".R.P.cc...................X.......R.",
@@ -235,8 +236,8 @@ const LEVELS = [
   { name: "GRĂDINA CIREȘILOR", map: [
     "..........................................................................................................",
     "..........................................................................................................",
-    ".................................ccc......................................................................",
-    ".................................BBB......................................................................",
+    "...................?.............ccc......................................................................",
+    "..................BB.............BBB......................................................................",
     "..........................................................................................................",
     ".............cccc........c..............................cccc..............................................",
     ".............BBBB.......c.c..................c...c......BBBB..........ccc............c..c.................",
@@ -248,8 +249,8 @@ const LEVELS = [
   { name: "PĂDUREA DE BAMBUS", map: [
     "............................................................................................................",
     "............................................................................................................",
-    ".....................................h......................................................................",
-    "....................................BBB.....................................................................",
+    ".....................................h....................?.................................................",
+    "....................................BBB..................BB.................................................",
     ".................................cccc...................................cccc................................",
     "........cccc.....................BBBB...............cccc................BBBB................................",
     "........BBBB.......ccc...................ccc........BBBB.......ccc....................ccc..........#........",
@@ -261,8 +262,8 @@ const LEVELS = [
   { name: "MARELE ZID", map: [
     "..............................................................................................................",
     "..............................................................................................................",
-    "............................................................ccc...............................................",
-    "............................................................CCC...............................................",
+    "............................................................ccc...?...........................................",
+    "............................................................CCC..CC...........................................",
     "..............................................................................................................",
     "..........ccc.....................cccch....................................cccc...............................",
     "..........CCC...ccc...................CC...............cccCCCC............................ccc........C........",
@@ -280,7 +281,7 @@ const LEVELS = [
     ".........CCC...............CCC..........",
     "........................................",
     "........................................",
-    ".Z..P.cc..l.........l.........Y......Z..",
+    "?Z..P.cc..l.........l.........Y......Z..",
     "########################################",
     "########################################",
   ]},
@@ -288,8 +289,8 @@ const LEVELS = [
   { name: "SAVANA AURIE", map: [
     "..............................................................................................................",
     "..............................................................................................................",
-    "..................................ccc.........................................................................",
-    "..................................BBB.........................................................................",
+    "..................................ccc.............................................?...........................",
+    "..................................BBB............................................BB...........................",
     "..............................................................................................................",
     "...........cccc...............cccc.........................h................cccc..............................",
     "...........BBBB.......c.......BBBB............c....ccc....BBB..........c....BBBB.......ccc.......#............",
@@ -301,8 +302,8 @@ const LEVELS = [
   { name: "PE MALUL NILULUI", map: [
     "..................................................................................................................",
     "..................................................................................................................",
-    "...............................ccc................................................................................",
-    "...............................BBB................................................................................",
+    "...............................ccc...?............................................................................",
+    "...............................BBB..BB............................................................................",
     "..................................................................................................................",
     "..................c........cccc........................h...................cccc...................................",
     "........cccc...............BBBB..........c...ccc......BBB.......ccc........BBBB......c...ccc..c........#..........",
@@ -314,8 +315,8 @@ const LEVELS = [
   { name: "VALEA PIRAMIDELOR", map: [
     "....................................................................................................................",
     "....................................................................................................................",
-    "..........................................................................................ccc.......................",
-    "..................................c..................................h....................BBB.......................",
+    ".........................................................................?................ccc.......................",
+    "..................................c..................................h..CC................BBB.......................",
     ".................................ccc................................................................................",
     "..........cccc...................CCC.................cccc...........CCC...............ccc...........................",
     "..........BBBB.......c..........CCCCC...........c....BBBB..........CCCCC........c.....BBB..............C............",
@@ -330,7 +331,7 @@ const LEVELS = [
     "..........................",
     "..........................",
     "..........................",
-    "...h.................c.c..",
+    "..?h.................c.c..",
     "..CCC................CCC..",
     "..........................",
     ".o.P..cc.l......l..S....o.",
@@ -1105,7 +1106,7 @@ const CHARGE_FULL = 55; // cadre de ținut apăsat pentru laser (~1 secundă)
 const LASER_T = 34;     // cât ține raza laser // cât de departe pot fi cei doi jucători unul de altul
 
 function loadLevel(i) {
-  const lv = LEVELS[i]; lvlHit = false; race = null;
+  const lv = LEVELS[i]; lvlHit = false; race = null; resetSecret();
   tiles = duoRooms(i, lv.map).map(r => r.split(''));
   LW = tiles[0].length; theme = THEMES[i % THEMES.length];
   enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; statue = null; flag = null; floats.length = 0;
@@ -1121,6 +1122,7 @@ function loadLevel(i) {
     else if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4, ph: x * 0.7 });
     else if (c === 'g' || FOES[c]) enemies.push(newEnemy(c, x, y));
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
+    else if (c === '?') { door = newDoor(x, y); tiles[y][x] = '.'; }
     else if (c === 'F') flag = { x: x * T + 7, y: y * T };
     else if (c === 'D') dragon = { x: x * T, y: y * T, baseY: y * T, w: 64, h: 46, hp: 24, max: 24, t: 0, flash: 0, cd: 150, dir: -1, face: -1, active: false, dead: false, deathT: 0 };
     else if (c === 'X') dragon = { kind: 'troll', x: x * T - 24, y: (y + 1) * T - TROLL_H, baseY: (y + 1) * T - TROLL_H, w: 64, h: TROLL_H, hp: 32, max: 32, shield: 14, shieldMax: 14, t: 0, flash: 0, cd: 120, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, throwT: 0, stone: 0 };
@@ -1143,6 +1145,7 @@ function placeCrate() {
     if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
     if (duoAt(x) || Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
     if (y < 5 && tiles[y + 2][x] === '.') continue; // platformă prea înaltă: fără bomboană nu ajungi la ea
+    if (door && y === door.ty && Math.abs(x - door.tx) < 2) continue; // nu acoperă ușa secretă
     ok.push([x, y]);
   }
   if (!ok.length) return;
@@ -2488,6 +2491,7 @@ function startRace(two, daily = raceDaily) {
   race = { stage: 0, off: 0, m: 0, v: 0, day: daily ? today() : null, best: 0, passed: false, isNew: false };
   race.v = raceSpeed(0); race.best = raceRecord();
   score = 0; lives = [dif().lives, dif().lives]; coinCount = coinPeak = 0; lvlHit = false; duo = [];
+  resetSecret();
   enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
   dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
   sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
@@ -2671,6 +2675,8 @@ function update() {
   else if (state === 'missions') updateMissions();
   else if (state === 'raceMenu') updateRaceMenu();
   else if (state === 'map') updateMap();
+  else if (state === 'album') updateAlbum();
+  else if (state === 'card') updateCard();
   else if (state === 'play') {
     if (pressed.KeyP || pressed.Escape) state = 'pause';
     else if (superT > 0) {
@@ -2678,7 +2684,7 @@ function update() {
       for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.1; if (--q.life <= 0) particles.splice(i, 1); }
       if (superT === 0) { if (superP.kind === 'pigeon') startStorm(superP); else if (superP.kind === 'frog') startQuake(superP); else { fireLaser(superP); startPetals(superP); } }
     }
-    else { updatePlay(); updateCommon(); }
+    else { updatePlay(); updateCommon(); if (state === 'play' && !race) updateSecret(); }
   }
   else if (state === 'pause') {
     if (pressed.Gear || pressed.Digit4 || pressed.Numpad4) openSettings('pause');
@@ -2714,8 +2720,9 @@ function update() {
   else if (state === 'over' && race) updateRaceOver();
   else if (state === 'over') { if (pressed.Escape) state = 'title'; else if (OK()) openMap(twoP, levelIdx); }
   else if (state === 'win') { if (OK()) state = 'title'; }
-  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
+  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : secret ? SONGS.calm : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
   else if (state === 'map') music(SONGS.main);
+  else if (state === 'card' || state === 'album') music(SONGS.calm);
   else if (state === 'story') music(storySong());
   if (state === 'play' && score > msn.c.scor) { msn.c.scor = score; if (frame % 15 === 0) msnCheck(); }
   msnState();
@@ -5208,8 +5215,8 @@ function drawSuper() {
 function drawWorld() {
   const sxShake = shake && SET.tremur ? Math.round((Math.random() - 0.5) * 4) : 0;
   const cx = Math.round(camX) + sxShake;
-  drawBG(cx, theme);
-  if (!dragon && levelIdx < 3 && sky.wait <= 0) drawSkyDragon();
+  if (secret) drawRoomBG(); else drawBG(cx, theme);
+  if (!secret && !dragon && levelIdx < 3 && sky.wait <= 0) drawSkyDragon();
   ctx.drawImage(levelCanvas, cx, 0, W, H, 0, 0, W, H);
   const t0 = Math.max(0, Math.floor(cx / T)), t1 = Math.min(LW - 1, t0 + 21);
   for (let y = 0; y < tiles.length; y++) for (let x = t0; x <= t1; x++) {
@@ -5237,6 +5244,7 @@ function drawWorld() {
       ctx.fillStyle = '#5e5478'; ctx.fillRect(fx - 4, flag.y + T - 4, 10, 4);
     }
   }
+  drawSecretBits(cx);
   for (const c of coins) {
     const sx = c.x - cx; if (sx < -10 || sx > W) continue;
     const s = Math.abs(Math.cos(frame * 0.08 + c.ph)), w = Math.max(2, Math.round(8 * s));
@@ -5540,6 +5548,7 @@ function resetProgress() {
   acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
   try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); localStorage.removeItem('mitu_cursa_zi'); } catch (e) {}
   msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn(); stele = {}; saveStars();
+  cards = []; saveCards();
   saveAcc(); SFX.boom(); floatMsg = 120;
 }
 let floatMsg = 0;
@@ -5652,7 +5661,7 @@ function drawHUD() {
     if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
   if (duo.length && banner <= 0 && state === 'play') { const s = t(duoHint()); if (s) { ctx.fillStyle = 'rgba(43,29,46,.72)'; ctx.fillRect(Math.floor(W / 2 - s.length * 2) - 5, 30, s.length * 4 + 9, 13); text(s, W / 2, 34, 1, '#fff6b0', 'center'); } }
   if (race) drawRaceHUD();
-  else { text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center'); drawStarsHUD(); }
+  else { text(secret ? 'CAMERĂ SECRETĂ' : t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center'); drawStarsHUD(); }
   text(t('SCOR ') + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
   if (muted) text('SUNET OPRIT', W - 6, race ? 16 : 26, 1, '#ffd93d', 'right');
   if (dragon && dragon.active && !dragon.dead) {
@@ -5715,6 +5724,8 @@ function draw() {
   if (state === 'missions') { drawMissions(); return; }
   if (state === 'raceMenu') { drawRaceMenu(); return; }
   if (state === 'map') { drawMap(); return; }
+  if (state === 'album') { drawAlbum(); return; }
+  if (state === 'card') { drawCard(); drawMsnToast(); return; }
   if (state === 'path') { drawPath(); drawMsnToast(); return; }
   if (state === 'story') { drawStory(); return; }
   drawWorld(); if (race) drawRaceFx(); drawHUD();
@@ -5752,6 +5763,304 @@ function draw() {
   if (state === 'win') drawWin();
   drawMsnToast();
 }
+
+// ================== CAMERE SECRETE ȘI CĂRȚI POȘTALE ==================
+// Semnul ? din LEVELS e o ușă magică invizibilă: se văd doar câteva scântei. O lovești cu magia, apare și intri.
+// Înăuntru e o carte poștală din locul acela. Cărțile găsite rămân în album (pe harta lumii), în localStorage 'mitu_carti'.
+// Un nivel nou = un rând în CARDS, în aceeași ordine ca în LEVELS. Textele sunt [română, engleză, italiană].
+// art(c) desenează monumentul pe un strat separat (pământul e la y = 144); front() desenează peste el; who = unde stau [Mițu, Gugu]
+const HI = {
+  din: ['SALUTĂRI DIN', 'GREETINGS FROM'], dela: ['SALUTĂRI DE LA', 'GREETINGS FROM'], depe: ['SALUTĂRI DE PE', 'GREETINGS FROM'],
+};
+const CARDS = [
+  { id: 'padure', hi: [...HI.din, 'SALUTI DALLA'], place: ['PĂDUREA FERMECATĂ', 'ENCHANTED FOREST', 'FORESTA INCANTATA'], who: [130, 160],
+    fact: ['AICI FLORILE CÂNTĂ DACĂ LE ASCULȚI CU RĂBDARE', 'HERE THE FLOWERS SING IF YOU LISTEN PATIENTLY', 'QUI I FIORI CANTANO SE LI ASCOLTI CON PAZIENZA'],
+    art: c => { for (const x of [3, 5, 12, 15]) drawTree(c, x, 8); }, front: () => { for (let i = 0; i < 9; i++) sFlower(66 + i * 23, 150, FLOWER_COL[i % 5]); } },
+  { id: 'lac', hi: [...HI.dela, 'SALUTI DAL'], place: ['LACUL DE CRISTAL', 'CRYSTAL LAKE', 'LAGO DI CRISTALLO'], who: [92, 228],
+    fact: ['APA E ATÂT DE LIMPEDE CĂ PEȘTII ÎȚI FAC CU ÎNOTĂTOAREA', 'THE WATER IS SO CLEAR THAT THE FISH WAVE A FIN AT YOU', "L'ACQUA È COSÌ LIMPIDA CHE I PESCI TI SALUTANO"],
+    art: c => { drawTree(c, 3, 8); drawTree(c, 15, 8); }, front: () => { cardWater(112, 208); drawLily(0, 126, 142); drawLily(0, 176, 143); ctx.drawImage(FROG, 178, 134); } },
+  { id: 'castel', hi: [...HI.dela, 'SALUTI DAL'], place: ['CASTEL', 'THE CASTLE', 'CASTELLO'], who: [82, 238],
+    fact: ['PORȚILE SUNT DESCHISE PENTRU ORICE PISICĂ POLITICOASĂ', 'THE GATES ARE OPEN TO EVERY POLITE CAT', 'LE PORTE SONO APERTE A OGNI GATTO EDUCATO'],
+    art: c => drawCastle(c, 7, 8) },
+  { id: 'dragon', hi: [...HI.dela, 'SALUTI DALLA'], place: ['TURNUL DRAGONULUI', "DRAGON'S TOWER", 'TORRE DEL DRAGO'], who: [84, 112],
+    fact: ['DRAGONUL DOARME TOATĂ ZIUA ȘI SFORĂIE CU SCÂNTEI', 'THE DRAGON SLEEPS ALL DAY AND SNORES SPARKS', 'IL DRAGO DORME TUTTO IL GIORNO E RUSSA SCINTILLE'],
+    art: c => { stoneWall(c, 204, 74, 34, 70, '#6a5a8a', '#4a3b6a', '#8a7aaa'); stoneWall(c, 199, 66, 44, 10, '#6a5a8a', '#4a3b6a', '#8a7aaa'); c.fillStyle = '#ffb347'; c.fillRect(216, 88, 9, 13); }, front: () => drawDragonAt(134, 84, -1, 1, { phase: 1.2, t: 20, open: 3 }) },
+  { id: 'paris', hi: [...HI.din, 'SALUTI DA'], place: ['PARIS', 'PARIS', 'PARIGI'], who: [94, 122],
+    fact: ['TURNUL EIFFEL ARE 1665 DE TREPTE PÂNĂ ÎN VÂRF', 'THE EIFFEL TOWER HAS 1665 STEPS TO THE TOP', 'LA TORRE EIFFEL HA 1665 GRADINI FINO IN CIMA'],
+    art: c => { towerShape(c, 196, 144, 94, '#7a5a3e', true); drawLamp(c, 4, 8); drawLamp(c, 15, 8); }, front: () => sBread(132, 128) },
+  { id: 'venetia', hi: [...HI.din, 'SALUTI DA'], place: ['VENEȚIA', 'VENICE', 'VENEZIA'], who: [148, 176],
+    fact: ['VENEȚIA E CONSTRUITĂ PE MAI MULT DE 100 DE INSULE', 'VENICE IS BUILT ON MORE THAN 100 ISLANDS', "VENEZIA È COSTRUITA SU PIÙ DI 100 ISOLE"],
+    ground: false, back: () => { cardWater(56, 264, 134); }, front: () => cardGondola(160, 146) },
+  { id: 'alpi', hi: [...HI.din, 'SALUTI DALLE'], place: ['ALPI', 'THE ALPS', 'ALPI'], who: [92, 122],
+    fact: ['MONT BLANC ARE PESTE 4800 DE METRI ÎNĂLȚIME', 'MONT BLANC IS MORE THAN 4800 METRES HIGH', 'IL MONTE BIANCO È ALTO PIÙ DI 4800 METRI'],
+    art: c => { drawChalet(c, 12, 8); drawTree(c, 9, 8); } },
+  { id: 'fiord', hi: [...HI.din, 'SALUTI DAI'], place: ['FIORDURI', 'THE FJORDS', 'FIORDI'], who: [84, 112],
+    fact: ['CEL MAI LUNG FIORD DIN NORVEGIA ARE PESTE 200 DE KM', "NORWAY'S LONGEST FJORD IS OVER 200 KM LONG", 'IL FIORDO PIÙ LUNGO DELLA NORVEGIA SUPERA I 200 KM'],
+    art: c => drawRune(c, 14, 8), front: () => drawTroll(150, 144 - TROLL_H, -1, { stone: 0, t: 0 }) },
+  { id: 'japonia', hi: [...HI.din, 'SALUTI DAL'], place: ['JAPONIA', 'JAPAN', 'GIAPPONE'], who: [146, 172],
+    fact: ['SĂRBĂTOAREA CIREȘILOR ÎNFLORIȚI SE CHEAMĂ HANAMI', 'THE CHERRY BLOSSOM FESTIVAL IS CALLED HANAMI', 'LA FESTA DEI CILIEGI IN FIORE SI CHIAMA HANAMI'],
+    art: c => { drawTorii(c, 9, 8); drawTree(c, 4, 8); drawTree(c, 14, 8); } },
+  { id: 'bambus', hi: [...HI.din, 'SALUTI DALLA'], place: ['PĂDUREA DE BAMBUS', 'BAMBOO FOREST', 'FORESTA DI BAMBÙ'], who: [100, 220],
+    fact: ['BAMBUSUL POATE CREȘTE CU 90 DE CM ÎNTR-O SINGURĂ ZI', 'BAMBOO CAN GROW 90 CM IN A SINGLE DAY', 'IL BAMBÙ PUÒ CRESCERE DI 90 CM IN UN SOLO GIORNO'],
+    art: c => { for (const x of [3, 4, 15]) drawTree(c, x, 8); drawPanda(c, 8, 8); drawPanda(c, 11, 8); } },
+  { id: 'zid', hi: [...HI.dela, 'SALUTI DALLA'], place: ['MARELE ZID', 'THE GREAT WALL', 'GRANDE MURAGLIA'], who: [96, 126],
+    fact: ['MARELE ZID CHINEZESC ARE PESTE 21000 DE KM', 'THE GREAT WALL OF CHINA IS OVER 21000 KM LONG', 'LA GRANDE MURAGLIA CINESE SUPERA I 21000 KM'],
+    art: c => { drawPagoda(c, 12, 8); drawLamp(c, 9, 8); }, stone: true },
+  { id: 'leu', hi: [...HI.dela, 'SALUTI DAL'], place: ['TEMPLUL LEULUI', "LION'S TEMPLE", 'TEMPIO DEL LEONE'], who: [84, 112],
+    fact: ['ÎN CHINA, DANSUL LEULUI ADUCE NOROC DE ANUL NOU', 'IN CHINA, THE LION DANCE BRINGS NEW YEAR LUCK', 'IN CINA LA DANZA DEL LEONE PORTA FORTUNA'],
+    art: c => { drawLamp(c, 14, 8); }, front: () => drawLion(150, 144 - LION_H, -1, { tame: 1, t: 0 }) },
+  { id: 'savana', hi: [...HI.din, 'SALUTI DALLA'], place: ['SAVANĂ', 'THE SAVANNA', 'SAVANA'], who: [122, 148],
+    fact: ['GIRAFA E CEL MAI ÎNALT ANIMAL DE PE PĂMÂNT', 'THE GIRAFFE IS THE TALLEST ANIMAL ON EARTH', "LA GIRAFFA È L'ANIMALE PIÙ ALTO DELLA TERRA"],
+    art: c => { drawTree(c, 4, 8); drawGiraffe(c, 11, 8); drawElephant(c, 14, 8); } },
+  { id: 'nil', hi: [...HI.depe, 'SALUTI DAL'], place: ['NIL', 'THE NILE', 'NILO'], who: [146, 174],
+    fact: ['NILUL CURGE SPRE NORD, PESTE 6600 DE KM', 'THE NILE FLOWS NORTH FOR MORE THAN 6600 KM', 'IL NILO SCORRE VERSO NORD PER PIÙ DI 6600 KM'],
+    art: c => { drawTree(c, 4, 8); drawTree(c, 15, 8); drawPapyrus(c, 5, 8); drawPapyrus(c, 14, 8); }, front: () => { cardWater(100, 220); cardPapyrusBoat(160, 146); } },
+  { id: 'piramide', hi: [...HI.dela, 'SALUTI DALLE'], place: ['PIRAMIDE', 'THE PYRAMIDS', 'PIRAMIDI'], who: [82, 238],
+    fact: ['MAREA PIRAMIDĂ ARE PESTE 4500 DE ANI', 'THE GREAT PYRAMID IS OVER 4500 YEARS OLD', 'LA GRANDE PIRAMIDE HA PIÙ DI 4500 ANNI'],
+    art: c => { for (let k = 0; k < 72; k++) { const w = Math.round((72 - k) * 0.95); c.fillStyle = k % 8 ? '#f2d08a' : '#dcae68'; c.fillRect(150 - w, 143 - k, w, 1); c.fillStyle = k % 8 ? '#cfa050' : '#b8863f'; c.fillRect(150, 143 - k, w, 1); } drawCamel(c, 11, 8); } },
+  { id: 'sfinx', hi: [...HI.dela, 'SALUTI DALLA'], place: ['SFINX', 'THE SPHINX', 'SFINGE'], who: [84, 112],
+    fact: ['SFINXUL ARE TRUP DE LEU ȘI CAP DE OM', "THE SPHINX HAS A LION'S BODY AND A HUMAN HEAD", 'LA SFINGE HA IL CORPO DI LEONE E LA TESTA UMANA'],
+    art: c => drawObelisk(c, 14, 8), front: () => drawSphinx(146, 144 - SPHINX_H, -1, { tame: 1, t: 0 }) },
+];
+const L3 = a => a[Math.max(0, LANGS.indexOf(LANG))];
+let cards = []; // id-urile cărților găsite
+try { const s = JSON.parse(localStorage.getItem('mitu_carti') || '[]'); if (Array.isArray(s)) cards = s.filter(id => CARDS.some(c => c.id === id)); } catch (e) {}
+function saveCards() { try { localStorage.setItem('mitu_carti', JSON.stringify(cards)); } catch (e) {} }
+const hasCard = i => !!CARDS[i] && cards.includes(CARDS[i].id);
+
+// --- camera: câte un plan pentru fiecare lume; P = intrarea (tot pe acolo ieși), k = cartea poștală
+const ROOMS = [
+  ["CCCCCCCCCCCCCCCCCCCC", "C..................C", "C..................C", "C..............k...C", "C..................C", "C.............CCC..C", "C..................C", "C.......CCC........C", "C.P................C", "CCCCCCCCCCCCCCCCCCCC", "CCCCCCCCCCCCCCCCCCCC"],
+  ["CCCCCCCCCCCCCCCCCCCC", "C..................C", "C...k..............C", "C..................C", "C..CCC..CCC........C", "C..................C", "C............CCC...C", "C..................C", "C.P..............C.C", "CCCCCCCCCCCCCCCCCCCC", "CCCCCCCCCCCCCCCCCCCC"],
+  ["CCCCCCCCCCCCCCCCCCCC", "C..................C", "C........k.........C", "C..................C", "C.......CCC........C", "C..................C", "C....CC.....CC.....C", "C..................C", "C.P................C", "CCCCCCCCCCCCCCCCCCCC", "CCCCCCCCCCCCCCCCCCCC"],
+  ["CCCCCCCCCCCCCCCCCCCC", "C..................C", "C..................C", "C..........k.......C", "C..................C", "C.........CCC......C", "C........CCCCC.....C", "C.......CCCCCCC....C", "C.P....CCCCCCCCC...C", "CCCCCCCCCCCCCCCCCCCC", "CCCCCCCCCCCCCCCCCCCC"],
+];
+const ROOM_STONE = { m: '#2e2348', s: '#6a5a96', l: '#8a78b8', S: '#574a80' };
+let door = null, secret = null; // door = ușa din nivel; secret = camera în care ești acum (null în nivel)
+const newDoor = (tx, ty) => ({ x: tx * T, y: ty * T, tx, ty, open: 0, done: false });
+function resetSecret() { door = null; secret = null; }
+// magia care atinge ușa o face să apară: stele, pene, laser, limbă, petale, fulgere sau saltul-cutremur
+function doorHit() {
+  const b = { x: door.x - 2, y: door.y - 10, w: 20, h: 26 }, near = (q, r) => overlap(b, { x: q.x - r, y: q.y - r, w: r * 2, h: r * 2 });
+  return bolts.some(q => near(q, 3)) || petals.some(q => near(q, 2)) || strikes.some(s => s.t > 0 && Math.abs(s.x - door.x - 8) < 20)
+    || players.some(p => (p.laser > 0 && overlap(b, laserBeam(p))) || (p.tongue > 0 && p.tongueReach > 0 && overlap(b, { x: p.face > 0 ? p.x + p.w : p.x - p.tongueReach, y: p.y + 3, w: p.tongueReach, h: 5 })) || (p.quake === 2 && Math.abs(p.x - door.x) < 60));
+}
+const atDoor = (p, d) => overlap(p, { x: d.x + 4, y: d.y - 4, w: 8, h: 20 });
+function updateSecret() {
+  if (secret) {
+    const s = secret; s.t++;
+    if (s.card && players.some(p => overlap(p, { x: s.card.x - 8, y: s.card.y - 6, w: 16, h: 14 }))) { takeCard(); return; }
+    // ușa te lasă afară abia după ce te-ai îndepărtat o dată de ea
+    for (const p of players) if (Math.abs(p.x - s.door.x) > 20) s.away.add(p);
+    if (players.some(p => s.away.has(p) && p.onGround && atDoor(p, s.door))) leaveSecret();
+    return;
+  }
+  if (!door || door.done) return;
+  if (!door.open) {
+    if (doorHit()) { door.open = 1; SFX.superMitu(); puff(door.x + 8, door.y + 4, 26, SPARK, 2.4, 1.4); floatText('UȘĂ SECRETĂ!', Math.max(30, Math.min(LW * T - 30, door.x + 8)), door.y - 16); }
+    return;
+  }
+  if (door.open < 30) { door.open++; return; }
+  if (!(dragon && (dragon.riddle || dragon.dead)) && players.some(p => atDoor(p, door))) enterSecret();
+}
+// la intrare, nivelul se pune deoparte așa cum e, iar la ieșire se întoarce la fel
+function placePlayers(x, footY) {
+  players.forEach(p => { p.x = p.safeX = x; p.y = p.safeY = footY - p.h; p.vx = p.vy = 0; p.jumpBuf = 0; p.charge = 0; p.laser = 0; p.storm = 0; p.tongue = 0; p.quake = 0; p.face = 1; });
+}
+function enterSecret() {
+  const i = levelIdx, room = ROOMS[worldOf(i) % ROOMS.length], back = { tiles, LW, levelCanvas, enemies, coins, hearts, lollies, bumps, dragon, statue, flag, duo, camX };
+  const s = secret = { back, t: 0, away: new Set(), card: null, door: null, had: hasCard(i) };
+  tiles = room.map(r => r.split('')); LW = tiles[0].length;
+  enemies = []; coins = []; hearts = []; lollies = []; bumps = {}; dragon = null; statue = null; flag = null; duo = []; clearShots();
+  for (let y = 0; y < tiles.length; y++) for (let x = 0; x < LW; x++) {
+    if (tiles[y][x] === 'P') s.door = { ...newDoor(x, y), open: 30 };
+    else if (tiles[y][x] === 'k') s.card = { x: x * T + 8, y: y * T + 8 };
+    if ('Pk'.includes(tiles[y][x])) tiles[y][x] = '.';
+  }
+  const th = theme; theme = { stone: ROOM_STONE, ground: { top: ['#b388ff', '#d9c2ff', '#7b4bd6'] } }; prerender(); theme = th;
+  camX = 0; banner = 0; musStep = 0; flashT = 5; SFX.magic();
+  placePlayers(s.door.x + 3, s.door.y + T);
+  last = performance.now();
+}
+function clearShots() { bolts = []; fireballs = []; petals = []; petalGen = 0; petalP = null; strikes = []; particles = []; floats.length = 0; }
+function leaveSecret() {
+  ({ tiles, LW, levelCanvas, enemies, coins, hearts, lollies, bumps, dragon, statue, flag, duo, camX } = secret.back);
+  secret = null; clearShots(); door.done = true; musStep = 0; flashT = 5; SFX.poof();
+  placePlayers(door.x + 3, door.y + T);
+  for (const p of players) p.inv = Math.max(p.inv, dif().inv); // puțin timp ca să te dezmeticești
+  puff(door.x + 8, door.y + 4, 22, SPARK, 2, 1.2);
+}
+function takeCard() {
+  const i = levelIdx, isNew = !hasCard(i);
+  secret.card = null;
+  if (isNew && CARDS[i]) { cards.push(CARDS[i].id); saveCards(); }
+  score += isNew ? 1000 : 100; SFX.heart(); SFX.yay();
+  if (CARDS[i]) { cardView = { i, t: 0, from: 'play', isNew }; state = 'card'; musStep = 0; }
+}
+
+// --- desenul ușii și al camerei
+function drawDoor(d, cx) {
+  const x = Math.round(d.x - cx), y = d.y, R = (a, b, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + a, y + b, w, h); };
+  if (x < -30 || x > W + 14) return;
+  if (!d.open) {
+    // cât e ascunsă, sclipește din când în când
+    const tt = frame % 130;
+    for (let k = 0; k < 3; k++) { const q = tt - k * 13; if (q > 0 && q < 22) { const px = 2 + (k * 7) % 13, py = 10 - k * 7; if (q > 6 && q < 16) { R(px - 2, py, 5, 1, '#fff6b0'); R(px, py - 2, 1, 5, '#fff6b0'); } R(px, py, 1, 1, '#ffffff'); } }
+    return;
+  }
+  const h = Math.round(26 * Math.min(1, d.open / 20));
+  for (let r = 0; r < h; r++) {
+    const top = r > 20 ? r - 20 : 0, hw = 9 - Math.round(top * top * 0.18), yy = 15 - r;
+    R(8 - hw, yy, hw * 2, 1, '#2b1d2e');
+    if (hw > 1) R(9 - hw, yy, hw * 2 - 2, 1, r % 6 === 5 ? '#e8a317' : '#ffd93d');
+    if (hw > 3 && r < 24) { const w = hw - 3; R(8 - w, yy, w * 2, 1, ['#4b2a9a', '#5a32a8', '#7b4bd6', '#5a32a8'][Math.floor((r + frame * 0.15) / 3) % 4]); }
+  }
+  if (h > 20) for (let k = 0; k < 3; k++) { const a = frame * 0.07 + k * 2.1; R(8 + Math.round(Math.cos(a) * 4), 4 + Math.round(Math.sin(a) * 7), 1, 1, SPARK[k]); }
+}
+function drawRoomBG() {
+  // zid întunecat cu două ferestre boltite prin care se vede locul
+  drawBG(levelIdx * 97, theme);
+  const wins = [[92, 60], [228, 60]], hw0 = 30, top = 34, bot = 104;
+  const span = (r, grow) => wins.map(([c]) => { const d = top + 22 - r, w = hw0 + grow - (d > 0 ? Math.round((hw0 + grow) * (1 - Math.sqrt(Math.max(0, 1 - (d / (22 + grow)) ** 2)))) : 0); return r >= top - grow && r < bot + grow ? [c - w, c + w] : null; });
+  for (let r = 0; r < H; r++) {
+    const inn = span(r, 0), out = span(r, 3); let x = 0;
+    ctx.fillStyle = r % 12 === 0 ? '#1c1436' : '#2a1f4a';
+    for (const s of inn) { const a = s ? s[0] : W; if (!s) break; ctx.fillRect(x, r, a - x, 1); x = s[1]; }
+    ctx.fillRect(x, r, W - x, 1);
+    if (r % 12) { ctx.fillStyle = '#1c1436'; for (let b = Math.floor(r / 12) % 2 ? 0 : 14; b < W; b += 28) if (!inn.some(s => s && b >= s[0] && b < s[1])) ctx.fillRect(b, r, 1, 1); }
+    ctx.fillStyle = '#8a78b8';
+    out.forEach((o, k) => { if (!o) return; const s = inn[k]; if (!s || s[1] <= s[0]) ctx.fillRect(o[0], r, o[1] - o[0], 1); else { ctx.fillRect(o[0], r, s[0] - o[0], 1); ctx.fillRect(s[1], r, o[1] - s[1], 1); ctx.fillRect(Math.round((s[0] + s[1]) / 2) - 1, r, 2, 1); } });
+  }
+  for (const x of [40, 160, 280]) { if (tileAt(x / T | 0, 4) !== '.') continue; ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 3, 78, 7, 8); ctx.fillStyle = '#e8a317'; ctx.fillRect(x - 2, 78, 5, 6); drawFlame(x, 78, x); }
+}
+function drawSecretBits(cx) {
+  if (!secret) { if (door && !door.done) drawDoor(door, cx); return; }
+  const s = secret; drawDoor(s.door, cx);
+  if (s.card) {
+    const x = s.card.x - Math.round(cx), y = s.card.y + Math.round(Math.sin(s.t * 0.07) * 2);
+    for (let k = 0; k < 6; k++) { const a = s.t * 0.04 + k * Math.PI / 3; ctx.fillStyle = k % 2 ? '#ffd93d' : '#fff6b0'; ctx.fillRect(x + Math.round(Math.cos(a) * 15), y + Math.round(Math.sin(a) * 11), 2, 2); }
+    drawMiniCard(x - 8, y - 6, 16, 12, THEMES[levelIdx % THEMES.length]);
+    if (s.had && s.t % 60 < 40) text('O AI DEJA', x, y - 18, 1, '#c9b8e8', 'center');
+  }
+}
+function drawMiniCard(x, y, w, h, th) {
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#fff4e0'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = th.sky[0]; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  const g = th.ground && th.ground.top ? th.ground.top[0] : '#5ccf5c', b = Math.max(2, Math.round(h * 0.3)); ctx.fillStyle = g; ctx.fillRect(x + 1, y + h - 1 - b, w - 2, b);
+  if (w > 9) { ctx.fillStyle = '#ff4d6d'; ctx.fillRect(x + w - 5, y + 2, 3, 3); }
+}
+
+// --- ilustrațiile: se desenează o dată pe ecran, la mărime normală, apoi se păstrează
+const CARD_X = 56, CARD_Y = 40, CARD_W = 208, CARD_H = 120, cardArts = {};
+function cardWater(x0, x1, y0 = 145) {
+  ctx.fillStyle = '#4fa8e8'; ctx.fillRect(x0, y0, x1 - x0, 170 - y0); ctx.fillStyle = '#cfeeff'; ctx.fillRect(x0, y0, x1 - x0, 1);
+  ctx.fillStyle = '#8fd3ff'; for (let i = 0; i < (x1 - x0) / 7; i++) ctx.fillRect(x0 + (i * 37) % (x1 - x0 - 8), y0 + 3 + (i * 5) % (166 - y0), 7, 1);
+}
+function cardGondola(cx, y) {
+  for (let i = -46; i <= 46; i++) { const u = Math.abs(i) / 46, up = Math.round(u ** 4 * 13); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx + i, y - 4 - up, 1, 11 - Math.round(u * u * 6)); if (u < 0.8) { ctx.fillStyle = '#c9184a'; ctx.fillRect(cx + i, y - 3 - up, 1, 1); } }
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(cx - 47, y - 20, 2, 7); ctx.fillRect(cx + 46, y - 20, 2, 7); pLine(cx + 34, y - 34, cx + 42, y + 8, 2, '#8a5a3a');
+}
+function cardPapyrusBoat(cx, y) {
+  for (let i = -44; i <= 44; i++) { const u = Math.abs(i) / 44, up = Math.round(u ** 3 * 16); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(cx + i, y - 5 - up, 1, 11 - Math.round(u * 4)); ctx.fillStyle = Math.abs(i) % 9 === 0 ? '#a87a3a' : '#d9ac64'; ctx.fillRect(cx + i, y - 4 - up, 1, 8 - Math.round(u * 4)); }
+}
+function cardStamp(x, y) {
+  // timbrul cu lăbuță și ștampila poștei
+  ctx.fillStyle = '#fff4e0'; ctx.fillRect(x, y, 20, 24); ctx.fillStyle = '#c9b8e8'; for (let k = 0; k < 24; k += 3) { ctx.fillRect(x, y + k, 1, 1); ctx.fillRect(x + 19, y + k, 1, 1); } for (let k = 0; k < 20; k += 3) { ctx.fillRect(x + k, y, 1, 1); ctx.fillRect(x + k, y + 23, 1, 1); }
+  ctx.fillStyle = '#7b4bd6'; ctx.fillRect(x + 2, y + 2, 16, 20);
+  ctx.fillStyle = '#ffd93d'; ctx.fillRect(x + 7, y + 11, 6, 5); ctx.fillRect(x + 6, y + 12, 8, 3); for (const [a, b] of [[4, 8], [7, 6], [11, 6], [14, 8]]) ctx.fillRect(x + a, y + b, 2, 3);
+  ctx.fillStyle = 'rgba(43,29,46,.75)';
+  for (let a = 0; a < 44; a++) { const q = a * Math.PI / 22; ctx.fillRect(Math.round(x - 3 + Math.cos(q) * 9), Math.round(y + 18 + Math.sin(q) * 9), 1, 1); }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 18; i++) ctx.fillRect(x - 32 + i, y + 14 + k * 4 + Math.round(Math.sin(i * 0.7)), 1, 1);
+}
+function cardArt(i) {
+  const key = i + LANG; if (cardArts[key]) return cardArts[key];
+  // desenele folosesc tema și cadrul curent, așa că le schimbăm doar cât ține ilustrația
+  const d = CARDS[i], th0 = theme, f0 = frame, a0 = acc, t0 = tiles, w0 = LW;
+  theme = THEMES[i % THEMES.length]; frame = 40; acc = { cat: 0, pigeon: 0, frog: 0 }; tiles = [['.']]; LW = 1;
+  drawBG(i * 53, theme);
+  if (d.back) d.back();
+  if (d.ground !== false) {
+    const g = { dirt: ['#c2794a', '#a35f38', '#d99a66'], top: ['#5ccf5c', '#9af08a', '#3fa34d'], ...(theme.ground || {}) };
+    for (let x = 0; x < W; x += T) if (d.stone) paintTile(ctx, STONE_TILE, theme.stone || { m: '#5e5478', s: '#a89ec0', l: '#c4bcd6', S: '#8f86aa' }, x, 144);
+    else paintTile(ctx, GROUND_TOP[(x / T) % 2], { 1: g.dirt[0], 2: g.dirt[1], 3: g.dirt[2], g: g.top[0], h: g.top[1], G: g.top[2] }, x, 144);
+  }
+  if (d.art) { const c = document.createElement('canvas'); c.width = W; c.height = H; d.art(c.getContext('2d')); ctx.drawImage(c, 0, 0); }
+  if (d.front) d.front();
+  const [mx, gx] = d.who, mid = CARD_X + CARD_W / 2;
+  sHero('cat', mx, 145, { img: CAT.charge, flip: mx > mid, shadow: d.ground !== false }); sHero('pigeon', gx, 145, { flip: gx > mid, shadow: d.ground !== false });
+  if (d.ground === false) cardGondola(160, 146);
+  if (d.id === 'nil') cardPapyrusBoat(160, 146);
+  const rt = (s, x, y, sc, col) => { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]]) rawText(s, x + a, y + b, sc, '#2b1d2e'); rawText(s, x, y, sc, col); };
+  rt(L3(d.hi), CARD_X + 6, CARD_Y + 7, 1, '#ffffff'); rt(L3(d.place), CARD_X + 6, CARD_Y + 18, L3(d.place).length > 9 ? 2 : 3, '#ffd93d');
+  cardStamp(CARD_X + CARD_W - 25, CARD_Y + 5);
+  const out = document.createElement('canvas'); out.width = CARD_W; out.height = CARD_H; out.getContext('2d').drawImage(cv, CARD_X, CARD_Y, CARD_W, CARD_H, 0, 0, CARD_W, CARD_H);
+  const mini = document.createElement('canvas'); mini.width = CARD_W / 4; mini.height = CARD_H / 4; const m = mini.getContext('2d'); m.imageSmoothingQuality = 'high'; m.drawImage(out, 0, 0, mini.width, mini.height);
+  theme = th0; frame = f0; acc = a0; tiles = t0; LW = w0;
+  return cardArts[key] = { out, mini };
+}
+
+// --- cartea poștală văzută mare
+let cardView = null;
+function updateCard() {
+  const v = cardView; v.t++;
+  if (v.t < 25 || !(OK() || pressed.Escape || pressed.Backspace || pressed.TouchGJump || pressed.TouchMagic || pressed.TouchGMagic)) return;
+  cardView = null; musStep = 0; SFX.poof();
+  if (v.from === 'album') state = 'album'; else { state = 'play'; last = performance.now(); }
+}
+function drawCard() {
+  const v = cardView, d = CARDS[v.i], img = cardArt(v.i).out, k = Math.min(1, v.t / 22), w = Math.max(2, Math.round((CARD_W + 8) * Math.sin(k * Math.PI / 2)));
+  ctx.fillStyle = '#1e1530'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#2a1f4a'; for (let y = 0; y < H; y += 16) for (let x = (y / 16) % 2 * 16; x < W; x += 32) ctx.fillRect(x, y, 16, 16);
+  const x0 = Math.round(W / 2 - w / 2), y0 = 5;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x0 + 4, y0 + 4, w, CARD_H + 8);
+  ctx.fillStyle = '#fff4e0'; ctx.fillRect(x0, y0, w, CARD_H + 8); if (w > 10) ctx.drawImage(img, x0 + 4, y0 + 4, w - 8, CARD_H);
+  if (k < 1) return;
+  text(L3(d.fact), W / 2, 140, 1, '#ffffff', 'center');
+  if (v.from === 'play') text(v.isNew ? t('CARTE POȘTALĂ NOUĂ ') + cards.length + '/' + CARDS.length : 'O AI DEJA ÎN ALBUM', W / 2, 151, 1, '#ffd93d', 'center');
+  if (v.from === 'play' && v.isNew) text('ALBUMUL E PE HARTA LUMII', W / 2, 160, 1, '#c9b8e8', 'center');
+  if (blink()) text(IS_TOUCH ? 'ATINGE ECRANUL CA SĂ CONTINUI' : 'ENTER CONTINUĂ', W / 2, 169, 1, '#8fe0c8', 'center');
+}
+
+// --- albumul, deschis de pe harta lumii
+const ALB_C = 4, ALB_R = 4, ALB_X = 26, ALB_Y = 18, ALB_DX = 68, ALB_DY = 35;
+let albSel = 0, albTop = 0;
+const albBtn = { x: 4, y: 18, w: 68, h: 13 };
+function albShow() { const r = Math.floor(albSel / ALB_C); albTop = Math.max(0, Math.min(Math.max(albTop, r - ALB_R + 1), r)); }
+function openAlbum(sel = 0) { albSel = Math.min(sel, CARDS.length - 1); albShow(); state = 'album'; SFX.magic(); }
+function updateAlbum() {
+  const go = i => { if (i < 0 || i >= CARDS.length) { SFX.bump(); return; } albSel = i; albShow(); SFX.jump(); };
+  const back = () => { state = 'map'; SFX.poof(); }, see = () => { if (hasCard(albSel)) { cardView = { i: albSel, t: 0, from: 'album' }; state = 'card'; SFX.magic(); } else SFX.bump(); };
+  if (pressed.ArrowRight || pressed.KeyD || pressed.tap_right || pressed.tap_g_right) go(albSel + 1);
+  else if (pressed.ArrowLeft || pressed.KeyA || pressed.tap_left || pressed.tap_g_left) go(albSel - 1);
+  else if (pressed.ArrowDown || pressed.KeyS) go(albSel + ALB_C);
+  else if (pressed.ArrowUp || pressed.KeyW) go(albSel - ALB_C);
+  else if (pressed.Escape || pressed.Backspace || pressed.KeyC) back();
+  else if (pressed.Tap && ptr) {
+    if (ptr.y > 160) back();
+    else { const c = Math.floor((ptr.x - ALB_X) / ALB_DX), r = Math.floor((ptr.y - ALB_Y) / ALB_DY), i = (r + albTop) * ALB_C + c; if (c >= 0 && c < ALB_C && r >= 0 && r < ALB_R && i < CARDS.length) { if (i === albSel) see(); else go(i); } }
+  }
+  else if (pressed.Enter || pressed.Space || pressed.Touch || pressed.TouchGJump) see();
+}
+function drawAlbum() {
+  for (let k = 0; k < ALB_R * ALB_C; k++) { const i = albTop * ALB_C + k; if (i < CARDS.length && hasCard(i)) cardArt(i); } // ilustrațiile se fac înainte de ecran
+  ctx.fillStyle = '#6e4a2e'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#8a5a3a'; ctx.fillRect(3, 3, W - 6, H - 6); ctx.fillStyle = '#f0dcb8'; ctx.fillRect(8, 14, W - 16, 146); ctx.fillStyle = '#d9c090'; ctx.fillRect(W / 2 - 1, 14, 2, 146);
+  text('ALBUMUL CU CĂRȚI POȘTALE', 10, 6, 1, '#ffd93d'); text(cards.length + '/' + CARDS.length, W - 10, 6, 1, '#fff', 'right');
+  for (let k = 0; k < ALB_R * ALB_C; k++) {
+    const i = albTop * ALB_C + k; if (i >= CARDS.length) break;
+    const x = ALB_X + (k % ALB_C) * ALB_DX + 4, y = ALB_Y + Math.floor(k / ALB_C) * ALB_DY, sel = i === albSel;
+    ctx.fillStyle = sel ? (blink() ? '#ff7aa2' : '#c9184a') : '#b89a6a'; ctx.fillRect(x - 2, y - 2, 58, 36 - 2);
+    if (hasCard(i)) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 1, 56, 32); ctx.drawImage(cardArt(i).mini, x + 1, y); }
+    else { ctx.fillStyle = '#e0c898'; ctx.fillRect(x - 1, y - 1, 56, 32); text('?', x + 24, y + 6, 3, '#b89a6a', 'left', null); text(String(i + 1), x + 1, y + 1, 1, '#a08050', 'left', null); }
+  }
+  text(hasCard(albSel) ? L3(CARDS[albSel].place) : t('NIVEL ') + (albSel + 1) + ': ' + t('CAUTĂ SCÂNTEILE ASCUNSE ȘI FOLOSEȘTE MAGIA'), W / 2, 162, 1, hasCard(albSel) ? '#ffd93d' : '#fff', 'center');
+  text(IS_TOUCH ? 'ATINGE AICI PENTRU HARTĂ' : 'ENTER VEZI   ESC HARTA', W / 2, 168, 1, '#f0dcb8', 'center', null);
+}
+function drawAlbumBtn() {
+  const b = albBtn; ctx.fillStyle = '#2b1d2e'; ctx.fillRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  text((IS_TOUCH ? '' : 'C ') + 'ALBUM ' + cards.length + '/' + CARDS.length, b.x + b.w / 2, b.y + 4, 1, '#ffd93d', 'center');
+}
+const inAlbBtn = q => q.x <= albBtn.x + albBtn.w + 2 && q.y >= albBtn.y - 2 && q.y <= albBtn.y + albBtn.h + 3;
+Object.assign(TR.en, { 'CAMERĂ SECRETĂ': 'SECRET ROOM', 'UȘĂ SECRETĂ!': 'SECRET DOOR!', 'O AI DEJA': 'YOU HAVE IT', 'O AI DEJA ÎN ALBUM': 'ALREADY IN YOUR ALBUM', 'CARTE POȘTALĂ NOUĂ': 'NEW POSTCARD', 'ALBUMUL E PE HARTA LUMII': 'THE ALBUM IS ON THE WORLD MAP', 'ENTER CONTINUĂ': 'ENTER TO CONTINUE', 'ALBUMUL CU CĂRȚI POȘTALE': 'POSTCARD ALBUM', 'CAUTĂ SCÂNTEILE ASCUNSE ȘI FOLOSEȘTE MAGIA': 'FIND THE HIDDEN SPARKLES AND USE MAGIC', 'ATINGE AICI PENTRU HARTĂ': 'TAP HERE FOR THE MAP', 'ENTER VEZI   ESC HARTA': 'ENTER VIEW   ESC MAP' });
+Object.assign(TR.it, { 'CAMERĂ SECRETĂ': 'STANZA SEGRETA', 'UȘĂ SECRETĂ!': 'PORTA SEGRETA!', 'O AI DEJA': "CE L'HAI GIÀ", 'O AI DEJA ÎN ALBUM': "GIÀ NELL'ALBUM", 'CARTE POȘTALĂ NOUĂ': 'NUOVA CARTOLINA', 'ALBUMUL E PE HARTA LUMII': "L'ALBUM È SULLA MAPPA DEL MONDO", 'ENTER CONTINUĂ': 'ENTER PER CONTINUARE', 'ALBUMUL CU CĂRȚI POȘTALE': 'ALBUM DELLE CARTOLINE', 'CAUTĂ SCÂNTEILE ASCUNSE ȘI FOLOSEȘTE MAGIA': 'CERCA LE SCINTILLE NASCOSTE E USA LA MAGIA', 'ATINGE AICI PENTRU HARTĂ': 'TOCCA QUI PER LA MAPPA', 'ENTER VEZI   ESC HARTA': 'ENTER GUARDA   ESC MAPPA' });
 
 // ================== HARTA LUMII ==================
 // Progresul e msn.c.niveluri (câte niveluri ai terminat la rând), salvat în 'mitu_misiuni' când termini un nivel.
@@ -5876,6 +6185,7 @@ function updateMap() {
   if (mapPos !== mapSel) { const d = mapSel - mapPos, v = Math.max(0.03, Math.abs(d) * 0.05); mapPos = Math.abs(d) <= v ? mapSel : mapPos + Math.sign(d) * v; if (frame % 12 === 0) SFX.step(); }
   mapGlow += (mapGlowX(mapDone()) - mapGlow) * 0.03;
   if (pressed.Escape || pressed.Backspace) back();
+  else if (pressed.KeyC || (pressed.Tap && ptr && inAlbBtn(ptr))) openAlbum(mapSel);
   else if (pressed.Tap && ptr) {
     if (ptr.y >= MAP_BOT) { if (ptr.x < 56) back(); else if (ptr.x > W - 56) play(); }
     else {
@@ -5913,6 +6223,7 @@ function drawMap() {
     ctx.fillStyle = a; ctx.fillRect(x - 5, y - 7, 11, 15); ctx.fillRect(x - 7, y - 5, 15, 11); ctx.fillStyle = b; ctx.fillRect(x - 5, y - 7, 11, 2);
     if (fin || next) { const s = String(i + 1); text(s, x + 1 - Math.floor((s.length * 4 - 1) / 2), y - 2, 1, fin ? '#fff' : '#2b1d2e', 'left', null); }
     else { ctx.fillStyle = '#c9b8e8'; ctx.fillRect(x - 2, y - 4, 5, 1); ctx.fillRect(x - 3, y - 3, 1, 3); ctx.fillRect(x + 3, y - 3, 1, 3); ctx.fillRect(x - 4, y, 9, 5); ctx.fillStyle = '#5a5470'; ctx.fillRect(x, y + 1, 1, 2); }
+    if (hasCard(i)) drawMiniCard(x - 14, y - 11, 9, 7, THEMES[i % THEMES.length]); // cartea poștală găsită
     if (n.boss) drawMsnIcon('boss', x + 7, y + 3, mapOpen(i) ? '#ff6b6b' : '#a39bb8');
     if (fin && !n.boss) drawMsnIcon('flag', x + 7, y + 1);
     if (fin) drawStarRow(i, x, y + (n.boss ? 14 : 12));
@@ -5930,6 +6241,7 @@ function drawMap() {
     ctx.save(); if (back) { ctx.translate(x + 12, y); ctx.scale(-1, 1); } else ctx.translate(x, y);
     ctx.drawImage(img, 0, 0); drawAcc(ctx, kind, acc[kind], 0, 0, 1); ctx.restore();
   });
+  drawAlbumBtn();
   // sus: lumea și câte niveluri sunt gata; jos: nivelul ales
   ctx.fillStyle = '#1e1530'; ctx.fillRect(0, 0, W, MAP_TOP); ctx.fillRect(0, MAP_BOT, W, H - MAP_BOT);
   ctx.fillStyle = '#b388ff'; ctx.fillRect(0, MAP_TOP - 1, W, 1); ctx.fillRect(0, MAP_BOT, W, 1);
@@ -6097,6 +6409,7 @@ function padMenu(s, seat) {
   if (hit('back')) pressed.Escape = true;
   if (hit('start')) pressed[state === 'pause' ? 'KeyP' : ['story', 'settings', 'missions', 'wardrobe'].includes(state) ? 'Escape' : 'Enter'] = true;
   if (state === 'pause') { if (hit('top')) pressed.Digit4 = true; if (hit('left')) pressed.Digit5 = true; }
+  if ((state === 'map' || state === 'album') && hit('top')) pressed.KeyC = true; // albumul cu cărți poștale
 }
 // adaugă controllerul peste taste: singur ascultă de amândouă, în doi fiecare de al lui
 function padWrap(c, who) {
@@ -6120,6 +6433,7 @@ function padText(s, key = '') {
   if (key === 'P PENTRU A CONTINUA') return s.replace(/^P /, k.ok + ' ');
   if (key.startsWith('4 SET')) return s.replace(/^4/, k.top);
   if (key.startsWith('5 HARTA') || key.startsWith('5 TERMIN')) return s.replace(/^5/, k.left);
+  if (key.startsWith('C ALBUM')) return s.replace(/^C/, k.top);
   return s.replace(/\bENTER\b/g, k.ok).replace(/\bESC\b/g, k.back);
 }
 function drawPadToast() {
