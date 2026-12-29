@@ -167,9 +167,21 @@ Jocul ține minte ultimul nivel terminat. După ce termini primul nivel, **1 juc
 - Lumea e gri până ajungi în ea: culorile revin pe măsură ce termini niveluri.
 - După GAME OVER ajungi pe hartă, la nivelul la care ai pierdut. Începi cu vieți noi și cu scorul de la 0.
 - Din **pauză**, tasta **5** (sau butonul **HARTA LUMII**) te scoate din nivel. Punctele strânse până atunci rămân.
-- „Șterge progresul” din setări golește și harta.
+- „Șterge progresul” din setări golește și harta, și albumul cu cărți poștale.
 
 Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WORLDS` (cu numărul primului ei nivel, de la 0) și, dacă vrei, un desen mic pentru fiecare nivel în `MAP_ART`.
+
+## Camere secrete și cărți poștale 💌
+
+În fiecare nivel e ascunsă **o ușă magică**. Nu se vede, dar din când în când scapă câteva scântei. Unele uși sunt pe rafturi înalte, altele chiar în spatele locului de unde pornești.
+
+- **Lovește scânteile cu magia** (stele, pene, laser, petale, fulgere, limba broscoiului) și ușa apare. Intri mergând în ea; în doi intrați amândoi.
+- În cameră nu sunt dușmani, iar nivelul te așteaptă exact cum l-ai lăsat. Urcă la **cartea poștală**, apoi ieși pe unde ai intrat.
+- O carte nouă aduce 1000 de puncte și rămâne în album. Dacă o ai deja, primești 100.
+- **Albumul** se deschide de pe harta lumii, cu tasta **C** sau cu butonul **ALBUM**. Enter (sau încă o atingere) mărește cartea. Pe hartă, nivelurile cu cartea găsită au o carte mică lângă număr.
+- Fiecare din cele 16 cărți are ilustrația ei și un rând despre loc, în română, engleză și italiană.
+
+În cursa nesfârșită nu sunt camere secrete. Cărțile sunt salvate în browser (`mitu_carti`). Pentru un nivel nou pui un `?` în hartă, pe un loc unde se poate ajunge, și adaugi un rând în `CARDS`. Camerele sunt în `ROOMS`, câte una pentru fiecare lume.
 
 ## Niveluri
 
@@ -255,6 +267,7 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `S` | Sfinxul (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
+| `?` | ușa ascunsă spre camera secretă (una pe nivel) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
