@@ -926,8 +926,9 @@ function t(s) {
   return m[1] + (TR[LANG][k] || m[2]) + m[3];
 }
 function text(s, x, y, sc = 1, col = '#fff', align = 'left', shadow = '#2b1d2e') {
-  s = String(s).toUpperCase();
+  s = String(s).toUpperCase(); const key = s;
   if (LANG !== 'ro' && TR[LANG][s]) s = TR[LANG][s];
+  s = padText(s, key);
   const w = s.length * 4 * sc - sc;
   if (align === 'center') x -= Math.floor(w / 2); else if (align === 'right') x -= w;
   if (shadow) rawText(s, x + sc, y + sc, sc, shadow);
@@ -2628,7 +2629,7 @@ function startGame(two = false, from = 0) {
 }
 
 function update() {
-  frame++;
+  frame++; pollPads();
   if (pressed.KeyM) muted = !muted;
   if (state === 'title') {
     if (pressed.ArrowDown || pressed.KeyS) menuGo(1);
@@ -5016,7 +5017,7 @@ function drawStory() {
     sText(lbl.toUpperCase(), W - w + 1, 7, '#fff4e0', 1, null);
     if (story.t < 400 || blink()) sText(t('ATINGE: MAI DEPARTE').toUpperCase(), 4, 6, '#c9b8e8', 1, '#2b1d2e');
   } else {
-    const h = t('> MAI DEPARTE   ESC: SĂRI PESTE').toUpperCase();
+    const h = padUI ? padText('ENTER' + t('> MAI DEPARTE   ESC: SĂRI PESTE').slice(1)).toUpperCase() : t('> MAI DEPARTE   ESC: SĂRI PESTE').toUpperCase();
     sText(h, W - h.length * 4 - 3, 4, '#c9b8e8', 1, '#2b1d2e');
   }
 }
@@ -5454,7 +5455,7 @@ const SP = document.getElementById('setp');
 let panelOn = false;
 function openSettings(from) {
   setFrom = from; state = 'settings'; setSel = 0; confirmReset = false; SFX.magic();
-  if (IS_TOUCH) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
+  if (IS_TOUCH && !padUI) { panelOn = true; syncPanel(); SP.classList.add('on'); SP.querySelector('.card').scrollTop = 0; document.getElementById('ask').classList.remove('on'); document.getElementById('n_reset').textContent = ''; }
 }
 function closePanel() { if (!panelOn) return; panelOn = false; SP.classList.remove('on'); for (const k in touch) touch[k] = false; leaveSettings(); }
 const DOMTR = {"ro": {"m1": "▶ 1 JUCĂTOR", "m2": "▶ 2 JUCĂTORI", "m3": "🎩 ACCESORII", "m4": "⚙ SETĂRI", "m5": "📜 MISIUNI", "lang": "Limbă", "mus": "Muzică", "sfx": "Efecte sonore", "lum": "Luminozitate", "dif": "Dificultate", "shk": "Tremurat și fulger", "fs": "Ecran complet", "def": "Valori inițiale", "reset": "Șterge progresul", "yes": "DA, șterge", "no": "NU", "close": "Înapoi la joc", "title": "⚙ SETĂRI", "on": "DA", "off": "NU", "mOff": "OPRITĂ", "sOff": "OPRITE", "sure": "Sigur? Se șterg punctele, recordul, accesoriile și harta.", "done": "Progres șters. O luăm de la început!", "d0": "5 vieți, dușmanii sunt mai blânzi", "d1": "3 vieți, jocul obișnuit", "d2": "2 vieți, totul e mai rapid", "next": " (viețile se schimbă la jocul următor)", "hint": null}, "en": {"m1": "▶ 1 PLAYER", "m2": "▶ 2 PLAYERS", "m3": "🎩 ACCESSORIES", "m4": "⚙ SETTINGS", "m5": "📜 MISSIONS", "lang": "Language", "mus": "Music", "sfx": "Sound effects", "lum": "Brightness", "dif": "Difficulty", "shk": "Shake and flash", "fs": "Full screen", "def": "Defaults", "reset": "Delete progress", "yes": "YES, delete", "no": "NO", "close": "Back to the game", "title": "⚙ SETTINGS", "on": "YES", "off": "NO", "mOff": "OFF", "sOff": "OFF", "sure": "Sure? This deletes your points, best score, accessories and map.", "done": "Progress deleted. Fresh start!", "d0": "5 lives, gentler enemies", "d1": "3 lives, the usual game", "d2": "2 lives, everything is faster", "next": " (lives change in the next game)", "hint": "Solo: <b>← →</b> walk · <b>Space</b> / <b>↑</b> jump · <b>X</b> / <b>J</b> magic (hold = laser) · <b>Shift</b> run · <b>P</b> pause · <b>M</b> sound<br>\n2 players: 🐱 Mițu <b>A D</b> walk · <b>W</b> jump · <b>X</b> magic (hold = laser) · <b>Left Shift</b> run &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> walk · <b>↑</b> jump/fly · <b>↓</b> feathers (hold = lightning) · <b>Right Shift</b> run"}, "it": {"m1": "▶ 1 GIOCATORE", "m2": "▶ 2 GIOCATORI", "m3": "🎩 ACCESSORI", "m4": "⚙ OPZIONI", "m5": "📜 MISSIONI", "lang": "Lingua", "mus": "Musica", "sfx": "Effetti sonori", "lum": "Luminosità", "dif": "Difficoltà", "shk": "Tremolio e lampi", "fs": "Schermo intero", "def": "Valori iniziali", "reset": "Cancella progressi", "yes": "SÌ, cancella", "no": "NO", "close": "Torna al gioco", "title": "⚙ OPZIONI", "on": "SÌ", "off": "NO", "mOff": "SPENTA", "sOff": "SPENTI", "sure": "Sicuro? Si cancellano punti, record, accessori e mappa.", "done": "Progressi cancellati. Si ricomincia!", "d0": "5 vite, nemici più gentili", "d1": "3 vite, il gioco normale", "d2": "2 vite, tutto è più veloce", "next": " (le vite cambiano nella prossima partita)", "hint": "Da solo: <b>← →</b> cammina · <b>Spazio</b> / <b>↑</b> salta · <b>X</b> / <b>J</b> magia (tieni premuto = laser) · <b>Shift</b> corri · <b>P</b> pausa · <b>M</b> audio<br>\n2 giocatori: 🐱 Mițu <b>A D</b> cammina · <b>W</b> salta · <b>X</b> magia (tieni = laser) · <b>Shift sinistro</b> corri &nbsp;|&nbsp; 🐦 Gugu <b>← →</b> cammina · <b>↑</b> salta/vola · <b>↓</b> piume (tieni = fulmini) · <b>Shift destro</b> corri"}};
@@ -6005,6 +6006,149 @@ function drawStarNames(i, y) {
 Object.assign(TR.en, { 'TERMINAT': 'FINISHED', 'TOATE MONEDELE': 'ALL COINS', 'FĂRĂ LOVITURI': 'NO HITS' });
 Object.assign(TR.it, { 'TERMINAT': 'FINITO', 'TOATE MONEDELE': 'TUTTE LE MONETE', 'FĂRĂ LOVITURI': 'SENZA COLPI' });
 
+// ================== CONTROLLER (GAMEPAD) ==================
+// Orice controller cu mapare standard (Xbox, PlayStation, Switch Pro). Nu trebuie pornit de nicăieri: apeși un buton și intră în joc.
+// Primul controller = Mițu, al doilea = Gugu; cu unul singur în doi, celălalt rămâne pe tastatură. Select schimbă personajele între ei.
+// În meniuri, controllerul „apasă” săgeți / Enter / Esc, deci un ecran nou care știe de tastele astea merge și cu el, fără cod în plus.
+// În joc, trece prin p.ctl (L, R, JH, JP, RUN, MH, MP), la fel ca tastele.
+const PAD_KINDS = {
+  xbox: { ok: 'A', back: 'B', left: 'X', top: 'Y', run: 'RB', lr: 'LB RB', start: 'Start', sel: 'View' },
+  sony: { ok: 'X', back: 'O', left: '□', top: '△', run: 'R1', lr: 'L1 R1', start: 'Options', sel: 'Create / Share' },
+  nintendo: { ok: 'B', back: 'A', left: 'Y', top: 'X', run: 'R', lr: 'L R', start: '+', sel: '−' },
+};
+FONT['△'] = [0, 2, 5, 7, 0]; FONT['□'] = [0, 7, 5, 7, 0]; // □ mai mic, ca să nu semene cu cifra 0
+const seats = [null, null]; // seats[0] = controllerul lui Mițu, seats[1] = al lui Gugu
+let padUI = false, padLast = 'xbox', padToast = null, padPairs = '', padFreed = 0;
+const padKind = id => /054c|sony|playstation|dualshock|dualsense|ps[345]/i.test(id) ? 'sony' : /057e|nintendo|switch|joy-?con/i.test(id) ? 'nintendo' : 'xbox';
+function padList() { try { return navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected) : []; } catch (e) { return []; } }
+function padRead(g) {
+  const b = i => { const q = g.buttons[i]; return !!q && (q.pressed || q.value > 0.5); }, x = g.axes[0] || 0, y = g.axes[1] || 0;
+  let l = x < -0.4 || b(14), r = x > 0.4 || b(15), u = y < -0.5 || b(12), d = y > 0.5 || b(13);
+  // controllere simple, fără mapare standard: crucea vine de obicei pe axa 9, în 8 trepte
+  if (g.mapping !== 'standard' && g.axes.length > 9) {
+    const h = (g.axes[9] + 1) * 3.5, k = Math.round(h);
+    if (k >= 0 && k <= 7 && Math.abs(h - k) < 0.1) { u = u || k === 7 || k <= 1; r = r || (k >= 1 && k <= 3); d = d || (k >= 3 && k <= 5); l = l || (k >= 5 && k <= 7); }
+  }
+  return { l, r, u, d, ok: b(0), back: b(1), left: b(2), top: b(3), run: b(4) || b(5) || b(6) || b(7), lb: b(4), rb: b(5), start: b(9), sel: b(8) };
+}
+const padNote = s => { padToast = { s, t: 120 }; };
+const padWho = i => seats[i] ? 'CONTROLLER' : t('TASTATURĂ');
+const padPairText = () => NAMES[p1Kind] + ': ' + padWho(0) + '   GUGU: ' + padWho(1);
+// în doi: anunță cine cu ce joacă, dar numai când s-a schimbat ceva
+function padTellPairs() {
+  const k = (seats[0] ? 1 : 0) + '' + (seats[1] ? 1 : 0);
+  if (twoP && k !== padPairs && k !== '00') padNote(padPairText());
+  padPairs = k;
+}
+function pollPads() {
+  const list = padList();
+  // un controller deconectat (sau rămas fără baterie) pune jocul pe pauză
+  seats.forEach((s, i) => {
+    if (!s || list.some(g => g.index === s.index)) return;
+    seats[i] = null; padFreed = i; padPairs = ''; padNote(t('CONTROLLER DECONECTAT'));
+    if (state === 'play') state = 'pause';
+  });
+  for (const g of list) {
+    let s = seats.find(q => q && q.index === g.index);
+    const now = padRead(g);
+    if (!s) {
+      // locul se ocupă la prima apăsare de buton, iar apăsarea aceea nu face nimic în joc
+      const any = g.buttons.some(q => q.pressed);
+      if (!any) continue;
+      const i = !seats[padFreed] ? padFreed : seats.findIndex(q => !q);
+      if (i < 0) continue;
+      s = seats[i] = { index: g.index, kind: padKind(g.id), now, was: now, hold: 0 };
+      padFreed = 0; padUI = true; padLast = s.kind; padPairs = ''; audioInit(); SFX.yay();
+      if (twoP && state !== 'title') padTellPairs(); else padNote(t('CONTROLLER CONECTAT'));
+      continue;
+    }
+    s.was = s.now; s.now = now;
+    if (Object.keys(now).some(k => now[k] && !s.was[k])) { padUI = true; padLast = s.kind; audioInit(); }
+  }
+  seats.slice().forEach((s, i) => { if (s) padMenu(s, i); });
+  if (state === 'play') padTellPairs();
+}
+// apăsările din meniuri; „hit” e adevărat doar în cadrul în care ai apăsat
+function padMenu(s, seat) {
+  const n = s.now, hit = k => n[k] && !s.was[k];
+  if (hit('sel') && twoP && (state === 'play' || state === 'pause' || state === 'map')) {
+    seats.reverse(); padPairs = ''; padTellPairs(); SFX.coin(); s.was = n; return;
+  }
+  if (state === 'play') { if (hit('start')) pressed.KeyP = true; return; }
+  if (panelOn) { if (hit('back') || hit('start')) closePanel(); return; }
+  // ținut apăsat, stick-ul merge mai departe prin listă
+  s.hold = n.l || n.r || n.u || n.d ? s.hold + 1 : 0;
+  const rep = s.hold > 24 && s.hold % 8 === 0, dir = k => hit(k) || (n[k] && rep);
+  if (state === 'wardrobe') {
+    // fiecare își schimbă accesoriile lui; cu un singur controller, LB / RB le schimbă pe ale celuilalt
+    const mine = seat ? ['ArrowLeft', 'ArrowRight'] : ['KeyA', 'KeyD'], his = seat ? ['KeyA', 'KeyD'] : ['ArrowLeft', 'ArrowRight'];
+    if (dir('l')) pressed[mine[0]] = true;
+    if (dir('r')) pressed[mine[1]] = true;
+    if (hit('lb')) pressed[his[0]] = true;
+    if (hit('rb')) pressed[his[1]] = true;
+    if (hit('u') || hit('d')) pressed.KeyW = true;
+  } else {
+    if (dir('l')) pressed.ArrowLeft = true;
+    if (dir('r')) pressed.ArrowRight = true;
+    if (dir('u')) pressed.ArrowUp = true;
+    if (dir('d')) pressed.ArrowDown = true;
+  }
+  if (hit('ok')) pressed[state === 'story' ? 'Space' : 'Enter'] = true;
+  if (hit('back')) pressed.Escape = true;
+  if (hit('start')) pressed[state === 'pause' ? 'KeyP' : ['story', 'settings', 'missions', 'wardrobe'].includes(state) ? 'Escape' : 'Enter'] = true;
+  if (state === 'pause') { if (hit('top')) pressed.Digit4 = true; if (hit('left')) pressed.Digit5 = true; }
+}
+// adaugă controllerul peste taste: singur ascultă de amândouă, în doi fiecare de al lui
+function padWrap(c, who) {
+  const any = f => who.some(i => seats[i] && f(seats[i].now, seats[i].was));
+  const add = (k, f) => { const old = c[k]; c[k] = () => old() || any(f); };
+  add('L', n => n.l); add('R', n => n.r); add('RUN', n => n.run);
+  add('JH', n => n.ok); add('JP', (n, w) => n.ok && !w.ok);
+  add('MH', n => n.left || n.back); add('MP', (n, w) => (n.left && !w.left) || (n.back && !w.back));
+}
+padWrap(CTL_SOLO, [0, 1]); padWrap(CTL_P1, [0]); padWrap(CTL_P2, [1]);
+addEventListener('keydown', () => { padUI = false; });
+addEventListener('pointerdown', () => { padUI = false; }, true);
+// cât joci cu controllerul, indicațiile de pe ecran arată butoanele lui în loc de taste (key = textul românesc)
+function padText(s, key = '') {
+  if (!padUI) return s;
+  const k = PAD_KINDS[padLast];
+  if (key.startsWith('ENTER START  1/2')) return t('SUS/JOS ALEGI') + '   ' + k.ok + ' START';
+  if (/^6 CURSĂ/.test(key)) return '';
+  if (key === 'A D ACCESORIU   W S PERSONAJ') return (seats[0] ? '< >' : k.lr) + t(' ACCESORIU') + t('   SUS/JOS PERSONAJ');
+  if (key === '< > ACCESORIU') return (seats[1] ? '< >' : k.lr) + t(' ACCESORIU');
+  if (key === 'P PENTRU A CONTINUA') return s.replace(/^P /, k.ok + ' ');
+  if (key.startsWith('4 SET')) return s.replace(/^4/, k.top);
+  if (key.startsWith('5 HARTA') || key.startsWith('5 TERMIN')) return s.replace(/^5/, k.left);
+  return s.replace(/\bENTER\b/g, k.ok).replace(/\bESC\b/g, k.back);
+}
+function drawPadToast() {
+  if (!padToast) return;
+  const s = padToast.s, w = s.length * 4 + 14, y = H - 20;
+  ctx.fillStyle = 'rgba(30,21,48,.92)'; ctx.fillRect(Math.round((W - w) / 2), y, w, 13);
+  ctx.fillStyle = '#8fe0c8'; ctx.fillRect(Math.round((W - w) / 2), y, w, 1);
+  text(s, W / 2, y + 5, 1, '#fff', 'center', null);
+}
+// textul de sub joc: varianta pentru controller
+const padHintEl = document.createElement('p'); let padHintKey = '';
+padHintEl.className = 'hint'; padHintEl.style.display = 'none'; document.getElementById('hint').after(padHintEl);
+const PAD_HINT = {
+  ro: k => `🎮 <b>stick</b> sau <b>cruce</b> mers · <b>${k.ok}</b> săritură · <b>${k.left}</b> / <b>${k.back}</b> magie (ține apăsat = atac super) · <b>${k.run}</b> fugă · <b>${k.start}</b> pauză<br>2 jucători: primul controller e Mițu, al doilea e Gugu · <b>${k.sel}</b> schimbă personajele`,
+  en: k => `🎮 <b>stick</b> or <b>D-pad</b> walk · <b>${k.ok}</b> jump · <b>${k.left}</b> / <b>${k.back}</b> magic (hold = super attack) · <b>${k.run}</b> run · <b>${k.start}</b> pause<br>2 players: the first controller is Mițu, the second is Gugu · <b>${k.sel}</b> swaps characters`,
+  it: k => `🎮 <b>levetta</b> o <b>croce</b> cammina · <b>${k.ok}</b> salta · <b>${k.left}</b> / <b>${k.back}</b> magia (tieni premuto = attacco super) · <b>${k.run}</b> corri · <b>${k.start}</b> pausa<br>2 giocatori: il primo controller è Mițu, il secondo è Gugu · <b>${k.sel}</b> scambia i personaggi`,
+};
+function syncPadUI() {
+  if (padToast && --padToast.t <= 0) padToast = null;
+  const key = padUI + LANG + padLast + SET.comenzi;
+  if (key === padHintKey) return;
+  padHintKey = key;
+  document.getElementById('hint').style.display = padUI ? 'none' : '';
+  padHintEl.style.display = padUI ? '' : 'none'; padHintEl.style.visibility = SET.comenzi ? '' : 'hidden';
+  padHintEl.innerHTML = PAD_HINT[LANG](PAD_KINDS[padLast]);
+}
+Object.assign(TR.en, { 'CONTROLLER CONECTAT': 'CONTROLLER CONNECTED', 'CONTROLLER DECONECTAT': 'CONTROLLER DISCONNECTED', 'TASTATURĂ': 'KEYBOARD', 'SUS/JOS ALEGI': 'UP/DOWN CHOOSE', 'ACCESORIU': 'ACCESSORY', 'SUS/JOS PERSONAJ': 'UP/DOWN CHARACTER' });
+Object.assign(TR.it, { 'CONTROLLER CONECTAT': 'CONTROLLER COLLEGATO', 'CONTROLLER DECONECTAT': 'CONTROLLER SCOLLEGATO', 'TASTATURĂ': 'TASTIERA', 'SUS/JOS ALEGI': 'SU/GIÙ SCEGLI', 'ACCESORIU': 'ACCESSORIO', 'SUS/JOS PERSONAJ': 'SU/GIÙ PERSONAGGIO' });
+
 // ================== BUCLĂ ==================
 let last = performance.now(), accum = 0;
 // pe telefon, pe ecranul de start, maneta se ascunde și apar butoane mari de meniu
@@ -6032,7 +6176,7 @@ TM.querySelectorAll('button').forEach(b => {
 function loop(now) {
   accum += Math.min(100, now - last); last = now;
   while (accum >= 1000 / 60) { update(); accum -= 1000 / 60; }
-  draw(); syncTouchUI();
+  draw(); drawPadToast(); syncTouchUI(); syncPadUI();
   requestAnimationFrame(loop);
 }
 function fit() {

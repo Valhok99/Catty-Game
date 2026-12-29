@@ -19,6 +19,26 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 
 Pe telefon apar butoane pe ecran.
 
+## Controller 🎮
+
+Conectează un controller (USB sau Bluetooth) și apasă orice buton: jocul îl recunoaște singur. Merg cele cu mapare standard (Xbox, PlayStation, Switch Pro), iar indicațiile de pe ecran arată butoanele controllerului folosit.
+
+| Xbox | PlayStation | Switch Pro | Acțiune |
+|---|---|---|---|
+| stick stânga sau cruce | la fel | la fel | mers, alegere în meniuri |
+| A | ✕ | B | săritură / zbor, OK în meniuri |
+| X sau B | □ sau ○ | Y sau A | magie / pene (ține apăsat = atacul super); B / ○ / A e și „înapoi” în meniuri |
+| LB, RB, LT, RT | L1, R1, L2, R2 | L, R, ZL, ZR | fugă |
+| Start | Options | + | pauză |
+| View | Create / Share | − | în doi: schimbă personajele între jucători |
+
+- **Un jucător**: controllerul și tastatura merg amândouă, oricând.
+- **Doi jucători, două controllere**: primul pe care apeși e Mițu, al doilea e Gugu.
+- **Doi jucători, un controller**: controllerul e Mițu, iar Gugu rămâne pe tastatură (← → ↑ ↓). Cu **View / Share / −** faceți schimb: controllerul trece la Gugu, iar Mițu la A D W X.
+- Din **pauză**: butonul de sus (Y / △ / X) deschide setările, cel din stânga (X / □ / Y) harta lumii.
+- La **accesorii**: stick-ul le schimbă pe ale tale, iar LB / RB pe ale celuilalt.
+- Dacă un controller se deconectează în timpul jocului, jocul intră singur pe pauză.
+
 ## Laserul lui Mițu ✨
 
 Ține apăsată tasta de magie (X, sau butonul ✦ pe telefon). Mițu închide ochii fericit și se leagănă, iar scânteile se adună în jurul lui. Când e gata, se aude un „ding”, îi strălucește pălăria și tremură de nerăbdare. Dă drumul tastei și jocul se oprește o clipă: în mijlocul ecranului apare un banner mov pe toată lățimea, „SUPER MIȚU! FURTUNA DE PETALE”, cu Mițu mare, o floare care crește și petale care zboară. Apoi Mițu trage o rază laser curcubeu și din bagheta lui suflă o furtună de petale de flori care lovesc doar inamicii (300 de puncte pe broască, sparg și focul dragonului). Mițu trage cu ochii strânși și gura deschisă. Raza laser:
