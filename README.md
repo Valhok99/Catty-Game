@@ -150,7 +150,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile, harta și stelele (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
@@ -167,9 +167,21 @@ Jocul ține minte ultimul nivel terminat. După ce termini primul nivel, **1 juc
 - Lumea e gri până ajungi în ea: culorile revin pe măsură ce termini niveluri.
 - După GAME OVER ajungi pe hartă, la nivelul la care ai pierdut. Începi cu vieți noi și cu scorul de la 0.
 - Din **pauză**, tasta **5** (sau butonul **HARTA LUMII**) te scoate din nivel. Punctele strânse până atunci rămân.
-- „Șterge progresul” din setări golește și harta.
+- „Șterge progresul” din setări golește și harta, cu tot cu stele.
 
 Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WORLDS` (cu numărul primului ei nivel, de la 0) și, dacă vrei, un desen mic pentru fiecare nivel în `MAP_ART`.
+
+## Trei stele la fiecare nivel ⭐
+
+Fiecare nivel are trei stele:
+
+1. **Terminat**: ai ajuns la steag sau ai învins șeful.
+2. **Toate monedele**: ai luat toate monedele din nivel. La unele niveluri ai nevoie de bomboană (dubla săritură) ca să ajungi la cele de sus.
+3. **Fără lovituri**: nu ai fost lovit și nu ai căzut în apă sau în groapă. În doi, niciunul dintre voi.
+
+Nu trebuie să le iei pe toate dintr-o dată: jocul le adună din mai multe încercări. În timpul nivelului, sus în dreapta, vezi câte monede ai luat și dacă mai ai steaua „fără lovituri”. Pe hartă, stelele apar sub fiecare nivel terminat, iar sus vezi câte ai în total.
+
+Se salvează în browser, separat de restul progresului (`mitu_stele`). Nivelurile terminate înainte de apariția stelelor au deja prima stea. Cursa nesfârșită nu dă stele.
 
 ## Niveluri
 
