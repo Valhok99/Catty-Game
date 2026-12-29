@@ -799,7 +799,7 @@ function msnState() {
     if (twoP) msn.c.doi++;
     if (!lvlHit) msn.c.curat++;
     if (levelIdx === 3) msn.c.dragon++; else if (levelIdx === 7) msn.c.trol++; else if (levelIdx === 11) msn.c.leu++; else if (levelIdx === 15) msn.c.sfinx++;
-    msnCheck(); saveMsn();
+    msnCheck(); saveMsn(); winStars();
   }
   if (state === 'win') { msn.c.lume++; if (twoP && winners.length > 1) msn.c.lume2++; if (SET.dificultate === 2) msn.c.lumegreu++; msnCheck(); saveMsn(); }
   if (state === 'over') saveMsn();
@@ -1100,7 +1100,7 @@ function loadLevel(i) {
     if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D' || c === 'X' || c === 'Y' || c === 'S') tiles[y][x] = '.';
   }
   prerender();
-  placeCrate();
+  placeCrate(); lvlCoins = coins.length;
   camX = 0; banner = 130; musStep = 0; superT = 0; superP = null; strikes = []; flashT = 0; petals = []; petalGen = 0; petalP = null; sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
 }
 // o singură cutie pe nivel, pusă la întâmplare pe pământ; în ea e bomboana verde cu alb
@@ -1112,6 +1112,7 @@ function placeCrate() {
   for (let y = 1; y < tiles.length - 1; y++) for (let x = 3; x < LW - 3; x++) {
     if (tiles[y][x] !== '.' || tiles[y - 1][x] !== '.') continue;
     if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
+    if (y < 5 && tiles[y + 2][x] === '.') continue; // platformă prea înaltă: fără bomboană nu ajungi la ea
     if (Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
     ok.push([x, y]);
   }
@@ -2238,7 +2239,7 @@ function update() {
       p.vy = Math.min(p.vy + GRAV, MAXFALL); moveY(p);
       if (timer % 12 === 0) puff(p.x + 5, p.y - 4, 3, p.kind === 'pigeon' ? FEATHERS : SPARK, 1.2);
     }
-    updateCommon();
+    updateCommon(); tickStars();
     if (--timer <= 0) {
       // după dragon, după trol și după leu, personajele merg pe o cărare spre lumea următoare
       if (levelIdx === 3 || levelIdx === 7 || levelIdx === 11) { state = 'path'; pathT = 0; }
@@ -5078,7 +5079,7 @@ function resetProgress() {
   bank = 0; wallet = 0; best = 0; raceBest = 0; newUnlocks = [];
   acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
   try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); } catch (e) {}
-  msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn();
+  msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn(); stele = {}; saveStars();
   saveAcc(); SFX.boom(); floatMsg = 120;
 }
 let floatMsg = 0;
@@ -5190,9 +5191,9 @@ function drawHUD() {
   players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
     if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
   if (race) drawRaceHUD();
-  else text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
+  else { text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center'); drawStarsHUD(); }
   text(t('SCOR ') + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
-  if (muted) text('SUNET OPRIT', W - 6, 16, 1, '#ffd93d', 'right');
+  if (muted) text('SUNET OPRIT', W - 6, race ? 16 : 26, 1, '#ffd93d', 'right');
   if (dragon && dragon.active && !dragon.dead) {
     const bk = dragon.kind, bn = { troll: ['TROLUL', '#8fe0c8'], lion: ['LEUL CHINEZESC', '#ffd93d'], sphinx: ['SFINXUL', '#8fd3ff'] }[bk] || ['DRAGONUL', '#ff6b6b'];
     text(bn[0], W / 2, 16, 1, bn[1], 'center');
@@ -5272,11 +5273,11 @@ function draw() {
     text(race ? (IS_TOUCH ? 'TERMINĂ CURSA' : '5 TERMINĂ CURSA') : IS_TOUCH ? 'HARTA LUMII' : '5 HARTA LUMII', W / 2, mb.y + 6, 1, '#ffd93d', 'center');
   }
   if (state === 'clear') {
-    panel(58, 42);
+    panel(36, 63);
     const boss = levelIdx === LEVELS.length - 1;
     const msg = { 3: 'DRAGONUL A FOST ÎNVINS', 7: 'TROLUL S-A FĂCUT PIATRĂ', 11: 'LEUL A FOST ÎMBLÂNZIT', 15: 'TAINA SFINXULUI E DEZLEGATĂ' }[levelIdx] || 'NIVEL TERMINAT';
-    text(boss ? 'VICTORIE!' : 'BRAVO!', W / 2, 64, 3, '#ffd93d', 'center');
-    text(msg, W / 2, 88, 1, '#fff', 'center');
+    text(boss ? 'VICTORIE!' : 'BRAVO!', W / 2, 41, 3, '#ffd93d', 'center');
+    text(msg, W / 2, 61, 1, '#fff', 'center'); drawStarsClear();
   }
   if (state === 'over' && race) drawRaceOver();
   else if (state === 'over') {
@@ -5453,6 +5454,7 @@ function drawMap() {
     else { ctx.fillStyle = '#c9b8e8'; ctx.fillRect(x - 2, y - 4, 5, 1); ctx.fillRect(x - 3, y - 3, 1, 3); ctx.fillRect(x + 3, y - 3, 1, 3); ctx.fillRect(x - 4, y, 9, 5); ctx.fillStyle = '#5a5470'; ctx.fillRect(x, y + 1, 1, 2); }
     if (n.boss) drawMsnIcon('boss', x + 7, y + 3, mapOpen(i) ? '#ff6b6b' : '#a39bb8');
     if (fin && !n.boss) drawMsnIcon('flag', x + 7, y + 1);
+    if (fin) drawStarRow(i, x, y + (n.boss ? 14 : 12));
   });
   // personajele merg pe drum; între insule trec cu barca
   const moving = mapPos !== mapSel, back = mapSel < mapPos;
@@ -5472,16 +5474,73 @@ function drawMap() {
   ctx.fillStyle = '#b388ff'; ctx.fillRect(0, MAP_TOP - 1, W, 1); ctx.fillRect(0, MAP_BOT, W, 1);
   text('HARTA LUMII', 6, 5, 1, '#c9b8e8'); text(WORLDS[worldOf(mapSel)].n, W / 2, 5, 1, '#ffd93d', 'center');
   text(t('TERMINATE ') + done + '/' + LEVELS.length, W - 6, 5, 1, '#8fe0c8', 'right');
+  { const s = totalStars() + '/' + LEVELS.length * 3; ctx.drawImage(STEA, 203, 4); text(s, 212, 5, 1, '#ffd93d'); }
   text(t('NIVEL ') + (mapSel + 1), W / 2, MAP_BOT + 5, 1, '#ffd93d', 'center');
   text(LEVELS[mapSel].name, W / 2, MAP_BOT + 13, 1, '#fff', 'center');
-  text(mapNo > 0 ? 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE' : mapSel < done ? 'TERMINAT. ÎL POȚI JUCA DIN NOU' : 'AICI AI AJUNS', W / 2, MAP_BOT + 21, 1, mapNo > 0 ? '#ff7aa2' : '#c9b8e8', 'center', null);
+  if (mapNo <= 0 && mapSel < done) drawStarNames(mapSel, MAP_BOT + 21);
+  else text(mapNo > 0 ? 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE' : 'AICI AI AJUNS', W / 2, MAP_BOT + 21, 1, mapNo > 0 ? '#ff7aa2' : '#c9b8e8', 'center', null);
   for (const [x, a, b, f, tc] of [[4, 'ÎNAPOI', 'ESC', '#4b2a9a', '#fff'], [W - 52, 'JOACĂ', 'ENTER', '#ffd93d', '#2b1d2e']]) {
     ctx.fillStyle = f; ctx.fillRect(x, MAP_BOT + 4, 48, 22);
     text(a, x + 24, MAP_BOT + (IS_TOUCH ? 13 : 8), 1, tc, 'center', null); if (!IS_TOUCH) text(b, x + 24, MAP_BOT + 17, 1, tc, 'center', null);
   }
 }
-Object.assign(TR.en, { 'HARTA LUMII': 'WORLD MAP', 'ȚINUTUL FERMECAT': 'THE ENCHANTED LAND', 'EUROPA': 'EUROPE', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINISHED', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'FINISH THE LEVEL BEFORE IT FIRST', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINISHED. YOU CAN PLAY IT AGAIN', 'AICI AI AJUNS': 'YOU ARE HERE', 'JOACĂ': 'PLAY', '5 HARTA LUMII': '5 WORLD MAP', 'ENTER PENTRU HARTĂ': 'ENTER FOR THE MAP', 'ACCESORIILE ȘI HARTA': 'ACCESSORIES AND THE MAP' });
-Object.assign(TR.it, { 'HARTA LUMII': 'MAPPA DEL MONDO', 'ȚINUTUL FERMECAT': 'LA TERRA INCANTATA', 'EUROPA': 'EUROPA', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINITI', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'PRIMA FINISCI IL LIVELLO PRECEDENTE', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINITO. PUOI RIGIOCARLO', 'AICI AI AJUNS': 'SEI ARRIVATO QUI', 'JOACĂ': 'GIOCA', '5 HARTA LUMII': '5 MAPPA DEL MONDO', 'ENTER PENTRU HARTĂ': 'ENTER PER LA MAPPA', 'ACCESORIILE ȘI HARTA': 'GLI ACCESSORI E LA MAPPA' });
+Object.assign(TR.en, { 'HARTA LUMII': 'WORLD MAP', 'ȚINUTUL FERMECAT': 'THE ENCHANTED LAND', 'EUROPA': 'EUROPE', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINISHED', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'FINISH THE LEVEL BEFORE IT FIRST', 'AICI AI AJUNS': 'YOU ARE HERE', 'JOACĂ': 'PLAY', '5 HARTA LUMII': '5 WORLD MAP', 'ENTER PENTRU HARTĂ': 'ENTER FOR THE MAP', 'ACCESORIILE ȘI HARTA': 'ACCESSORIES AND THE MAP' });
+Object.assign(TR.it, { 'HARTA LUMII': 'MAPPA DEL MONDO', 'ȚINUTUL FERMECAT': 'LA TERRA INCANTATA', 'EUROPA': 'EUROPA', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINITI', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'PRIMA FINISCI IL LIVELLO PRECEDENTE', 'AICI AI AJUNS': 'SEI ARRIVATO QUI', 'JOACĂ': 'GIOCA', '5 HARTA LUMII': '5 MAPPA DEL MONDO', 'ENTER PENTRU HARTĂ': 'ENTER PER LA MAPPA', 'ACCESORIILE ȘI HARTA': 'GLI ACCESSORI E LA MAPPA' });
+
+// ================== TREI STELE LA FIECARE NIVEL ==================
+// 1 = nivel terminat, 2 = toate monedele, 4 = fără nicio lovitură (nici căzut în apă sau în groapă; în doi, niciunul).
+// Stelele se adună din mai multe încercări și se salvează separat, în 'mitu_stele': { numărul nivelului de la 0: suma stelelor }.
+// Steaua 1 vine și din msn.c.niveluri, așa că nivelurile terminate înainte să existe stelele o au deja.
+const STEA_ROWS = ["...c...", "...c...", "ccyyyyY", ".cyyyY.", ".cyyyY.", ".cy.yY.", ".y...Y."];
+const STEA_MARE_ROWS = [".......k.......", "......kck......", "......kck......", ".....kccyk.....", ".kkkkkcyykkkkk.", "kccccccyyyyyyYk", ".kccyyyyyyyyYk.", "..kcyyyyyyyYk..", "...kyyyyyyYk...", "...kyyyyyyYk...", "..kcyyyyyyyYk..", "..kyyyYkYyyYk..", ".kyyYkk.kkYyYk.", ".kkkk.....kkkk."];
+const golStea = rows => rows.map(r => r.replace(/[cyY]/g, 'q'));
+const STEA = sprite(STEA_ROWS), STEA_E = sprite(golStea(STEA_ROWS)), STEA_MARE = sprite(STEA_MARE_ROWS), STEA_MARE_E = sprite(golStea(STEA_MARE_ROWS));
+const STAR_NAMES = ['TERMINAT', 'TOATE MONEDELE', 'FĂRĂ LOVITURI'];
+let lvlCoins = 0, stele = {}, starRun = { now: 0, all: 0, t: 0 }; // lvlCoins = câte monede are nivelul; starRun = stelele de pe ecranul de final
+try { const s = JSON.parse(localStorage.getItem('mitu_stele') || 'null'); if (s) for (const k in s) if (+k >= 0) stele[k] = s[k] & 7; } catch (e) {}
+function saveStars() { try { localStorage.setItem('mitu_stele', JSON.stringify(stele)); } catch (e) {} }
+const starsOf = i => (stele[i] || 0) | (i < mapDone() ? 1 : 0);
+const totalStars = () => LEVELS.reduce((n, _, i) => n + [1, 2, 4].filter(b => starsOf(i) & b).length, 0);
+function winStars() {
+  const now = 1 | (coins.length === 0 ? 2 : 0) | (lvlHit ? 0 : 4);
+  stele[levelIdx] = starsOf(levelIdx) | now; saveStars();
+  starRun = { now, all: stele[levelIdx], t: 0 };
+}
+const STAR_AT = [24, 46, 68]; // cadrul la care apare fiecare stea pe ecranul de final
+function tickStars() {
+  starRun.t++;
+  const k = STAR_AT.indexOf(starRun.t);
+  if (k >= 0 && starRun.all & (1 << k)) { tone(660 + k * 220, 0.1, 'triangle', 0.07, 120); tone(990 + k * 330, 0.14, 'triangle', 0.05, 0, 0.06); }
+  if (starRun.t === 90 && starRun.now === 7) SFX.yay();
+}
+function drawStarsClear() {
+  for (let k = 0; k < 3; k++) {
+    const x = W / 2 + (k - 1) * 80, a = starRun.t - STAR_AT[k], now = starRun.now & (1 << k), on = starRun.all & (1 << k) && a >= 0;
+    ctx.drawImage(STEA_MARE_E, x - 7, 70);
+    if (on) { const z = Math.max(0, 1 - a / 10), w = Math.round(15 * (1 + z)), h = Math.round(14 * (1 + z)); ctx.drawImage(STEA_MARE, x - (w >> 1), 77 - (h >> 1), w, h); }
+    if (on && a < 24) for (let i = 0; i < 6; i++) { const u = i * 1.05 + k, d = 8 + a * 0.6; ctx.fillStyle = SPARK[i % 4]; ctx.fillRect(Math.round(x + Math.cos(u) * d), Math.round(77 + Math.sin(u) * d * 0.6), 2, 2); }
+    // alb = luată acum; mov = o aveai deja sau îți lipsește
+    text(k === 1 && !now ? t('MONEDE ') + (lvlCoins - coins.length) + '/' + lvlCoins : STAR_NAMES[k], x, 89, 1, now ? '#fff' : '#a39bb8', 'center');
+  }
+}
+// sus în dreapta, în timpul nivelului: steaua „fără lovituri” și steaua monedelor
+function drawStarsHUD() {
+  const s = (lvlCoins - coins.length) + '/' + lvlCoins, x = W - 6 - s.length * 4;
+  ctx.fillStyle = 'rgba(30,21,48,.88)'; ctx.fillRect(x - 44, 14, W - x + 41, 11); // fundal, ca să se vadă și peste soare
+  text(s, x, 17, 1, coins.length ? '#fff' : '#ffd93d');
+  ctx.drawImage(COIN, x - 10, 15); ctx.drawImage(coins.length ? STEA_E : STEA, x - 19, 16);
+  ctx.drawImage(HEART, x - 32, 16); ctx.drawImage(lvlHit ? STEA_E : STEA, x - 41, 16);
+}
+function drawStarRow(i, x, y) {
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 12, y, 25, 9); ctx.fillRect(x - 13, y + 1, 27, 7);
+  for (let k = 0; k < 3; k++) ctx.drawImage(starsOf(i) & (1 << k) ? STEA : STEA_E, x - 11 + k * 8, y + 1);
+}
+function drawStarNames(i, y) {
+  const names = STAR_NAMES.map(t); let x = Math.round(W / 2 - names.reduce((n, s) => n + s.length * 4 + 17, -9) / 2);
+  names.forEach((s, k) => { const on = starsOf(i) & (1 << k); ctx.drawImage(on ? STEA : STEA_E, x, y - 1); text(s, x + 9, y, 1, on ? '#ffd93d' : '#a39bb8', 'left', null); x += s.length * 4 + 17; });
+}
+Object.assign(TR.en, { 'TERMINAT': 'FINISHED', 'TOATE MONEDELE': 'ALL COINS', 'FĂRĂ LOVITURI': 'NO HITS' });
+Object.assign(TR.it, { 'TERMINAT': 'FINITO', 'TOATE MONEDELE': 'TUTTE LE MONETE', 'FĂRĂ LOVITURI': 'SENZA COLPI' });
 
 // ================== BUCLĂ ==================
 let last = performance.now(), accum = 0;
