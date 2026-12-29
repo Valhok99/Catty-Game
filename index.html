@@ -117,6 +117,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // ================== NIVELURI (le poți edita!) ==================
 // # pământ  C piatră  B cărămidă  = pod  w apă  L nufăr  ^ țepi
 // c monedă  h inimă  g broască rea  D dragon  P start  F steag
+// dușmanii fiecărei lumi: u liliac (se pune sub o piatră)  p porumbel hoț (în aer)  z bulgăre de zăpadă  M maimuță  s scorpion
 // decor: t copac  f floare  b tufiș  K castel
 // Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
 // O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde bomboana
@@ -144,11 +145,11 @@ const LEVELS = [
     "................................................................................................",
     ".....................................................................ccc........................",
     ".....................................................................BBB........................",
-    "................................................................................................",
+    "......................................................................u.........................",
     "............................................cccc........h.......cccc............................",
     "............................................BBBB........BB......BBBB................#...........",
     ".................c.c...................................c.c.........................##...........",
-    "..Pt.ff.b.tgf...........ccc.gf.t.b....g.....ft.bg.f...........ft..g.f.t.g.f^^.ffg.###.t.F.K.....",
+    "..Pt.ff.b.tgf...........ccc.gf.t.b....g.....ft.bg.f...........ft..g.f.t...f^^.ffg.###.t.F.K.....",
     "###############wwLwLww#############=======###########wwLwLww####################################",
     "###############wwwwwww#############wwwwwww###########wwwwwww####################################",
   ]},
@@ -156,12 +157,12 @@ const LEVELS = [
     "....................................................................................................",
     "....................................................................................................",
     ".......................................ccc..........................................................",
-    ".......................................BBB..........................................................",
-    "....................................................................................................",
+    ".......................................BBB................................CC........................",
+    "........................................u..................................u........................",
     "..............c........cccc.....c...c.......................h...................cccc................",
     ".............c.c.......CCCC....c.c..C............c.........BBB....cc............BBBB.....C..........",
     "........C...........................C............B................CC....C...............CC..........",
-    "..Pft.f.C.b......ft.^^...f..g....f..C...g.b.g.......tf.^^.g...gb......ftC.f.g.^^.f.g...CCC..F.K.....",
+    "..Pft.f.C.b......ft.^^...f..g....f..C...g.b.g.......tf.^^.g...gb......ftC.f.g.^^.f.....CCC..F.K.....",
     "CCCCCCCCCCCCC...CCCCCCCCCCCCCCC...CCCCCCCCCCCCC....CCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
     "CCCCCCCCCCCCC...CCCCCCCCCCCCCCC...CCCCCCCCCCCCC....CCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
   ]},
@@ -183,11 +184,11 @@ const LEVELS = [
     "........................................................................................................",
     "........................................................ccc.............................................",
     "........................................................BBB.............................................",
-    "........................................................................................................",
-    "...........cccc........c.......cccc.............c..h..............cccc..................................",
+    "...................................p..................................................p.................",
+    "...........cccc........c.......cccc.............c..h...........p..cccc..................................",
     "...........BBBB.......c.c......BBBB............c.cBBB.............BBBB....ccc...........#...............",
     ".......................................................................................##...............",
-    "..Pf.tcccl.bf..g.l.f.......l..t..f.g.f..l.gf.b......l.^^f.t.b.fg.l..gf.l.......t.fg.l.###.g.f.fF.E......",
+    "..Pf.tcccl.bf..g.l.f.......l..t..f.g.f..l..f.b......l.^^f.t.b.fg.l...f.l.......t.fg.l.###...f.fF.E......",
     "######################...######################...########################...###########################",
     "######################...######################...########################...###########################",
   ]},
@@ -195,12 +196,12 @@ const LEVELS = [
     "................................................................................................................",
     "................................................................................................................",
     "............................................ccc.................................................................",
-    "............................................BBB.................................................................",
-    "................................................................................................................",
+    "............................................BBB...................................................p.............",
+    "..............................p...............................p.................................................",
     ".................c......cccc......................................h...........cccc..............................",
     "................ccc.....BBBB........c.c.c............cc...cc.....BBB..........BBBB........ccc....ccc....#.......",
     ".......................................................................................................##.......",
-    "..Pf.l..fg.l............l.fg.f.l...........g.lf.g............^^.l..fg.l.g.........f.gl.............gfl###..F....",
+    "..Pf.l..fg.l............l.f..f.l...........g.lf.g............^^.l..f..l.g.........f.gl..............fl###..F....",
     "##############wwLLLww#############=======###########wLLLwwLLLw############=======#######wwLLLwLLLww#############",
     "##############wwwwwww#############wwwwwww###########wwwwwwwwww############wwwwwww#######wwwwwwwwwww#############",
   ]},
@@ -213,7 +214,7 @@ const LEVELS = [
     "............c.........cccc..................BBBB....................cccc......................................",
     "...........c.c........BBBB............ccc..................ccc......BBBB.......ccc......#.....................",
     ".......................................................................................##.....................",
-    "..P...A......t.g.........t...g...t.^^.......g.......t..g........g.t...g..t..^^.......g###...g.tF...A..........",
+    "..P...A......t.g.........t...z...t.^^.......g.......t..z........g.t...z..t..^^.......g###...z.tF...A..........",
     "##################...#################...##################...#################...############################",
     "##################...#################...##################...#################...############################",
   ]},
@@ -240,7 +241,7 @@ const LEVELS = [
     ".............cccc........c..............................cccc..............................................",
     ".............BBBB.......c.c..................c...c......BBBB..........ccc............c..c.................",
     "...............................................h.................................................#........",
-    "..P.f.Q..l..t..fg...t.f......gl..t..f.g.t...........lgf.t..g.l^^t.fg........l.t.gf.........gt.fl##..F.Q...",
+    "..P.f.Q..l..t..fg...t.f......Ml..t..f.g.t...........lgf.t..M.l^^t.fg........l.t.Mf.........gt.fl##..F.Q...",
     "########################...#################wwLwLww###################...###########wLwwLw################",
     "########################...#################wwwwwww###################...###########wwwwww################",
   ]},
@@ -253,7 +254,7 @@ const LEVELS = [
     "........cccc.....................BBBB...............cccc................BBBB................................",
     "........BBBB.......ccc...................ccc........BBBB.......ccc....................ccc..........#........",
     "..................................................................................................##........",
-    "..P...t...N..t.g........g.t..^^g..t...g.......g.t..N...g.t..^^......g.t...g..^.t..N........g.t..g###...F....",
+    "..P...t...N..t.g........g.t..^^M..t...g.......g.t..N...M.t..^^......g.t...M..^.t..N........g.t..M###...F....",
     "###################...###################...###################...####################...###################",
     "###################...###################...###################...####################...###################",
   ]},
@@ -266,7 +267,7 @@ const LEVELS = [
     "..........ccc.....................cccch....................................cccc...............................",
     "..........CCC...ccc...................CC...............cccCCCC............................ccc........C........",
     "....................................................................................................CC........",
-    "..P....Z....l.g......g.l..Z..g.l........g.^^l.g.Z...lg........g.l...Z.g.l.......^^g.Z...l.......gl.CCC...F....",
+    "..P....Z....l.g......M.l..Z..g.l........g.^^l.M.Z...lg........g.l...Z.M.l.......^^g.Z...l.......Ml.CCC...F....",
     "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
     "CCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCC....CCCCCCCCCCCCCCCCC...CCCCCCCCCCCCCCCCC....CCCCCCCCCCC...CCCCCCCCCCCCCCCCC",
   ]},
@@ -293,7 +294,7 @@ const LEVELS = [
     "...........cccc...............cccc.........................h................cccc..............................",
     "...........BBBB.......c.......BBBB............c....ccc....BBB..........c....BBBB.......ccc.......#............",
     "................................................................................................##............",
-    "..P..t..f....g...G.b.....t..g..g..e...^^...f.....t..g...G...g..b..t......e....g..^^..t..g..f.g.###...F..t..b..",
+    "..P..t..f....g...G.b.....t..s..g..e...^^...f.....t..s...G...g..b..t......e....s..^^..t..g..f.g.###...F..t..b..",
     "#####################...#####################...######################...#####################################",
     "#####################...#####################...######################...#####################################",
   ]},
@@ -306,7 +307,7 @@ const LEVELS = [
     "..................c........cccc........................h...................cccc...................................",
     "........cccc...............BBBB..........c...ccc......BBB.......ccc........BBBB......c...ccc..c........#..........",
     "......................................................................................................##..........",
-    "..P..t..r.g..r..........r.t..g..f.g.r...............t..g.f..l....g....l..^^..g.t.r................rg.###...F..t.r.",
+    "..P..t..r.g..r..........r.t..s..f.g.r...............t..s.f..l....g....l..^^..s.t.r................rg.###...F..t.r.",
     "###############wwLLLwww###############wwwLwwwLLLwww###########=======##############wwLwwwLLLwwLww#################",
     "###############wwwwwwww###############wwwwwwwwwwwww###########wwwwwww##############wwwwwwwwwwwwww#################",
   ]},
@@ -319,7 +320,7 @@ const LEVELS = [
     "..........cccc...................CCC.................cccc...........CCC...............ccc...........................",
     "..........BBBB.......c..........CCCCC...........c....BBBB..........CCCCC........c.....BBB..............C............",
     "...............................CCCCCCC............................CCCCCCC.............................CC............",
-    "..P..o..t..g...m..t......l.g..CCCCCCCCC...g.l.......t.g..^^.m.g..CCCCCCCCC..gt......o.g..^^..m.g.t...CCC...F..o..t..",
+    "..P..o..t..g...m..t......l.s..CCCCCCCCC...g.l.......t.s..^^.m.g..CCCCCCCCC..st......o.g..^^..m.s.t...CCC...F..o..t..",
     "####################...########################...#############################...##################################",
     "####################...########################...#############################...##################################",
   ]},
@@ -389,11 +390,11 @@ const PAL = {
   // pixel-art-forge, restul jocului: lumină broscoi, burtă în umbră, broscoi jucător, aur deschis/închis, petală în umbră
   g:'#8ccf5a', U:'#9fbf5a', I:'#6fd6b6', c:'#fff2a8', x:'#b0700f', Q:'#c9406a',
 };
-function sprite(rows) {
+function sprite(rows, pal = PAL) {
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
-  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const col = PAL[r[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } });
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const col = pal[r[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } });
   return c;
 }
 // Mițu magicianul (pălărie + mantie)
@@ -555,6 +556,33 @@ const frogTop = [
 ];
 const FROG = sprite([...frogTop, "kknFuuuUFnkk", "kkk......kkk"]);
 const FROG_J = sprite([...frogTop, ".knnFFFFnnk.", "k.k......k.k", "k..........k"]);
+// ---- dușmanii fiecărei lumi (desenați cu pixel-art-forge, toți privesc spre stânga) ----
+const batPal = { k: '#2b1d2e', 1: '#5a4a86', 2: '#8a74bd', 3: '#b8a4e0', y: '#ffd93d', w: '#ffffff', p: '#ff7aa2' };
+const BAT = {
+  hang: sprite(["...k....k...", "...kk..kk...", "...k2kk2k...", "..k1k22k1k..", ".k11k22k11k.", ".k11k22k11k.", ".k11k22k11k.", ".k11kkkk11k.", "..k1kkkk1k..", "..kk3223kk..", "...k2222k...", "...kpkkpk...", "...kk..kk..."], batPal),
+  up: sprite(["kk............kk", "k1k..k....k..k1k", "k11k.kkkkkk.k11k", "k121kk3222kk121k", ".k11k2y22y2k11k.", ".kk1k2k22k2k1kk.", "...kk22ww22kk...", "....k222222k....", ".....kkkkkk....."], batPal),
+  down: sprite([".....k....k.....", ".....kkkkkk.....", "..kkkk3222kkkk..", ".k11k2y22y2k11k.", "k121k2k22k2k121k", "k11kk22ww22kk11k", "k1k.k222222k.k1k", "kk...kkkkkk...kk"], batPal),
+};
+const thiefPal = { k: '#2b1d2e', 1: '#565d78', 2: '#7d8699', 3: '#aab3c8', W: '#ffffff', w: '#fff4e0', y: '#ffb03a', i: '#7b4bd6', r: '#d94141' };
+const THIEF = sprite(["...kkkk.......", "..k3222k......", ".kkkkkkkk.....", "kykWWkkkkkkk..", "kykWkkkk2221kk", ".kkiiik222211k", "..kwwwwww2211k", "..kkkkkkkk11k.", "...kwwwwwwkk..", "....kkkkkk....", ".....y..y....."], thiefPal);
+const THIEF_UP = sprite(["....kk", "..kk3k", ".k332k", "k3322k", "k2222k", ".kkkk."], thiefPal);
+const THIEF_DN = sprite([".kkkk.", "k3322k", "k3222k", ".k221k", "..kk1k", "....kk"], thiefPal);
+const snowPal = { k: '#3a4a78', W: '#ffffff', s: '#cfe2f6', S: '#9dbbe0', e: '#2b1d2e', p: '#ff9ab8', r: '#d94141' };
+const snowRows = ["....kkkkkk....", "..kkWWWWWskk..", ".kWWWWWWWWssk.", ".kWWWWWWWWWsk.", "kWeeWWWWeeWssk", "kWWeeWWeeWWssk", "kWWeeWWeeWWssk", "kWpWWWWWWpWssk", "kWWWeeeeWWsssk", "kWWeerreeWsSsk", ".kWWWWWWWssSk.", ".kssWWWsssSSk.", "..kksssSSSkk..", "....kkkkkk...."];
+const SNOWBALL = [snowRows]; // 4 cadre: fața se rostogolește odată cu bulgărele
+for (let i = 0; i < 3; i++) { const r = SNOWBALL[i]; SNOWBALL.push(r.map((_, y) => [...r].map((_, x) => r[x][13 - y]).join(''))); }
+SNOWBALL.forEach((r, i) => { SNOWBALL[i] = sprite(r, snowPal); });
+const SNOW_NAP = sprite(snowRows.map((r, y) => y === 4 ? "kWWWWWWWWWWssk" : y === 5 ? "kWeeeWWeeeWssk" : y === 6 ? "kWWWWWWWWWWssk" : y === 9 ? "kWWWWWWWWWsSsk" : r), snowPal);
+const monkPal = { k: '#2b1d2e', 1: '#8a6a58', 2: '#b8947a', 3: '#dcc0a0', r: '#f08a7a', R: '#c95a5a', w: '#ffffff' };
+const monkTop = ["...kkkkkk.....", "..k332222k....", ".k33222222k...", ".k3rrrrrr2kk..", "kkrkwrrwkrkrk.", "krrkkrrkkrkrk.", ".kkrrRRrrkkk..", "..kkrrrrkkk.k.", ".k332222221kk1", ".k232333221k1k", ".k232333221k1k", ".kk2k332k21kk.", "..kkkkkkkkkk.."];
+const MONKEY = sprite(monkTop, monkPal);
+const MONKEY_T = sprite(["..kk..kkkk..kk", ".k3kkk3322kk2k", ...monkTop.slice(1, 7).map((r, i) => i ? r : "..k332222k.k2k"), "..kkrrrrkkkkk.", "..k332222221kk", "...k33332221k.", "...k33332221k.", "..k2kk33kk21k.", "..kkkkkkkkkk.."], monkPal);
+const BAMBOO = sprite(["kkkkkkkkkk", "kggYgggYgk", "kGGYGGGYGk", "kkkkkkkkkk"], { k: '#2e5e25', g: '#a6e07a', G: '#5aa03c', Y: '#e0f0a0' });
+const BAMBOO_V = document.createElement('canvas'); BAMBOO_V.width = 4; BAMBOO_V.height = 10;
+{ const c = BAMBOO_V.getContext('2d'); c.translate(4, 0); c.rotate(Math.PI / 2); c.drawImage(BAMBOO, 0, 0); }
+const scorpPal = { k: '#2b1d2e', 1: '#8a3b2e', 2: '#c9622e', 3: '#f09a4a', W: '#ffffff' };
+const SCORP = [0, 1].map(f => sprite(["kkk...........", "k3kk.kkkkkkk..", "k3k.k3333322k.", ".kkkWk3222221k", "kk2kkk3222211k", "k2kkk22212121k", "kkk.kkkkkkkkk.", f ? "....k.k.k.k..." : "...k.k.k.k.k.."], scorpPal));
+
 // broscoiul ca personaj: aceeași broască rea, întoarsă spre dreapta și puțin mai turcoaz ca să nu o confunzi cu dușmanii
 const toPlayerFrog = rows => rows.map(r => [...r].reverse().join('').replace(/F/g, 'T').replace(/n/g, 'N').replace(/g/g, 'I'));
 const FROGP = {
@@ -1065,7 +1093,7 @@ let enemies, coins, hearts, flag, particles, bumps, bolts, fireballs, dragon, ca
 let sky = { x: 400, y: 26, dir: -1, t: 0, wait: 120 }; // dragonul de pe cer (doar decor)
 let superT = 0, superP = null, strikes = [], flashT = 0, petals = [], petalGen = 0, petalP = null; // atacul încărcat al lui Gugu
 const SUPER_T = 80;
-let score = 0, lives = [3, 3], coinCount = 0, best = 0; // vieți separate: [Mițu, Gugu]
+let score = 0, lives = [3, 3], coinCount = 0, coinPeak = 0, best = 0; // vieți separate: [Mițu, Gugu]
 let ghosts = [], winners = ['cat'];
 const floats = [];
 try { best = +localStorage.getItem('mitu_record') || 0; } catch (e) {}
@@ -1090,14 +1118,14 @@ function loadLevel(i) {
       ghosts = [];
     }
     else if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4, ph: x * 0.7 });
-    else if (c === 'g') enemies.push({ x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 });
+    else if (c === 'g' || FOES[c]) enemies.push(newEnemy(c, x, y));
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
     else if (c === 'F') flag = { x: x * T + 7, y: y * T };
     else if (c === 'D') dragon = { x: x * T, y: y * T, baseY: y * T, w: 64, h: 46, hp: 24, max: 24, t: 0, flash: 0, cd: 150, dir: -1, face: -1, active: false, dead: false, deathT: 0 };
     else if (c === 'X') dragon = { kind: 'troll', x: x * T - 24, y: (y + 1) * T - TROLL_H, baseY: (y + 1) * T - TROLL_H, w: 64, h: TROLL_H, hp: 32, max: 32, shield: 14, shieldMax: 14, t: 0, flash: 0, cd: 120, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, throwT: 0, stone: 0 };
     else if (c === 'Y') dragon = { kind: 'lion', x: x * T - 24, y: (y + 1) * T - LION_H, baseY: (y + 1) * T - LION_H, w: 64, h: LION_H, hp: 48, max: 48, t: 0, flash: 0, cd: 90, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, modeT: 0, tame: 0 };
     else if (c === 'S') dragon = { kind: 'sphinx', x: x * T - 24, y: (y + 1) * T - SPHINX_H, baseY: (y + 1) * T - SPHINX_H, w: 64, h: SPHINX_H, hp: 52, max: 52, t: 0, flash: 0, cd: 90, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, modeT: 0, tame: 0, asks: 0, want: false, riddle: null, geysers: [] };
-    if ('Pcghf'.includes(c) && c !== 'f' || c === 'F' || c === 'D' || c === 'X' || c === 'Y' || c === 'S') tiles[y][x] = '.';
+    if ('Pcghf'.includes(c) && c !== 'f' || FOES[c] || c === 'F' || c === 'D' || c === 'X' || c === 'Y' || c === 'S') tiles[y][x] = '.';
   }
   prerender();
   placeCrate();
@@ -1130,6 +1158,11 @@ function breakCrate(tx, ty) {
 function cratesIn(box) {
   for (let ty = Math.floor(box.y / T); ty <= Math.floor((box.y + box.h) / T); ty++)
     for (let tx = Math.floor(box.x / T); tx <= Math.floor((box.x + box.w) / T); tx++) breakCrate(tx, ty);
+}
+function newEnemy(c, x, y) {
+  const e = { x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 };
+  if (FOES[c]) { e.kind = FOES[c]; FOE[e.kind].init(e, y); }
+  return e;
 }
 function newPlayer(x, y, kind, ctl, slot = 0) {
   const pig = kind === 'pigeon';
@@ -1220,7 +1253,8 @@ function fallReset(p, water) {
 }
 function killEnemy(e, pts = 100) {
   e.alive = false; e.squish = 40; score += pts; SFX.stomp(); msnAdd('dusmani');
-  puff(e.x + 6, e.y + 4, 10, ['#5a9a3c', '#c9e07a', '#ffffff']);
+  puff(e.x + 6, e.y + 4, 10, e.kind ? FOE[e.kind].col : ['#5a9a3c', '#c9e07a', '#ffffff']);
+  if (e.kind) foeDead(e);
   floatText(String(pts), e.x + 6, e.y - 4);
 }
 function hitDragon(dmg) {
@@ -1495,6 +1529,8 @@ function updatePlay() {
   if (state !== 'play') return;
   updateFrogs();
   if (state !== 'play') return;
+  updateBamboo();
+  if (state !== 'play') return;
   updateDragon();
   if (state !== 'play') return;
 
@@ -1504,7 +1540,8 @@ function updatePlay() {
       if (overlap(p, { x: c.x, y: c.y, w: 8, h: 8 })) {
         coins.splice(i, 1); coinCount++; score += 10; SFX.coin(); msnAdd('monede');
         puff(c.x + 4, c.y + 4, 6, ['#ffd93d', '#fff', '#ffe98a'], 1.2);
-        if (coinCount % 30 === 0 && lives[p.slot] < maxLives()) { lives[p.slot]++; SFX.heart(); floatText('+1 VIAȚĂ', c.x + 4, c.y - 6); }
+        const topCoins = coinCount > coinPeak; if (topCoins) coinPeak = coinCount; // monedele furate și luate înapoi nu dau vieți de două ori
+        if (topCoins && coinCount % 30 === 0 && lives[p.slot] < maxLives()) { lives[p.slot]++; SFX.heart(); floatText('+1 VIAȚĂ', c.x + 4, c.y - 6); }
       }
     }
     for (let i = lollies.length - 1; i >= 0; i--) {
@@ -1568,9 +1605,10 @@ function updateBolts() {
 
 function updateFrogs() {
   for (const e of enemies) {
-    if (!e.alive) { if (e.squish > 0) e.squish--; continue; }
+    if (!e.alive) { if (e.squish > 0) { e.squish--; if (e.kind) { e.vy += 0.3; e.y += e.vy; } } continue; }
     if (Math.abs(e.x - camX - W / 2) > W) continue;
     const p = nearestPlayer(e.x);
+    if (e.kind) { FOE[e.kind].update(e, p); if (state !== 'play') return; if (e.alive) foeTouch(e); if (state !== 'play') return; continue; }
     e.vy = Math.min(e.vy + GRAV, MAXFALL);
     if (e.onGround) {
       e.vx *= 0.6;
@@ -1597,6 +1635,199 @@ function updateFrogs() {
       }
     }
   }
+}
+// ================== DUȘMANII FIECĂREI LUMI ==================
+// liliacul (castel) coboară și urcă în valuri: treci pe sub el când e sus
+// porumbelul hoț (Paris, Veneția) nu ia vieți, ci monede: lovește-l cât fuge și le primești înapoi
+// bulgărele de zăpadă (Alpi) se rostogolește spre tine: sari peste el, sari pe el sau sparge-l cu magie
+// maimuța (Asia) aruncă bețe de bambus în arc
+// scorpionul (Africa) înțeapă în față; pe el poți sări doar cât are coada înfiptă în pământ
+const FOES = { u: 'bat', p: 'thief', z: 'snow', M: 'monkey', s: 'scorp' };
+const LOOT = 5; // câte monede fură porumbelul
+const foeSp = () => dif().frogSp / 1.1; // 1 pe NORMAL
+const foeWait = n => Math.round(n * dif().frogWait / 70);
+// gravitație și ziduri; întoarce true dacă a dat de un zid
+function foeWalk(e) {
+  e.vy = Math.min(e.vy + GRAV, MAXFALL);
+  const wall = moveX(e); moveY(e);
+  if (e.y > tiles.length * T + 30) { e.alive = false; e.squish = 0; }
+  else if (inWater(e)) { e.alive = false; e.squish = 0; puff(e.x + 6, e.y + 8, 10, WATER, 1.4, 1.4); }
+  return wall;
+}
+const foeSafe = (e, d) => { const lx = Math.floor((e.x + e.w / 2 + d * 10) / T), gy = Math.floor((e.y + e.h + 2) / T); return solid(lx, gy) && !solid(lx, gy - 1) && tileAt(lx, gy - 1) !== '^'; };
+const FOE = {
+  bat: {
+    col: ['#8a74bd', '#5a4a86', '#ffffff'],
+    init(e, y) { e.y = y * T; e.hx = e.x; e.hy = e.y; e.mode = 'hang'; e.ph = 0; },
+    update(e, p) {
+      const near = Math.abs(p.x - e.x);
+      if (e.mode === 'hang') { if (near < (race ? 170 : 76)) { e.mode = 'wake'; e.t = 26; tone(1900, 0.06, 'square', 0.025, 500); tone(2300, 0.06, 'square', 0.025, 400, 0.08); } }
+      else if (e.mode === 'wake') { if (--e.t <= 0) { e.mode = 'fly'; e.dir = p.x < e.x ? -1 : 1; } }
+      else {
+        e.ph += 0.045 * foeSp(); e.x += e.dir * 0.9 * foeSp();
+        if (Math.abs(e.x - e.hx) > 60) e.dir = e.x > e.hx ? -1 : 1;
+        // jos aproape de pământ, sus cât să treci pe sub el
+        e.y = e.hy + (1 - Math.cos(e.ph)) / 2 * Math.max(0, 9 * T - 15 - e.hy);
+      }
+    },
+  },
+  thief: {
+    col: ['#7d8699', '#aab3c8', '#ffffff'],
+    init(e, y) { e.y = y * T; e.hx = e.x; e.hy = e.y; e.mode = 'idle'; e.t = 20; e.loot = 0; },
+    update(e, p) {
+      const dx = p.x - e.x, dy = p.y - e.y, run = race ? race.v : 0; // în cursă zboară odată cu alergătorul
+      if (e.mode === 'idle') {
+        e.vx = Math.cos(frame * 0.03 + e.hy) * 0.7; e.dir = e.vx < 0 ? -1 : 1; e.vy = Math.sin(frame * 0.08) * 0.3 + (e.hy - e.y) * 0.03;
+        e.x += (e.hx - e.x) * 0.02;
+        if (e.t > 0) e.t--;
+        else if (Math.abs(dx) < 105 && p.inv <= 0) { e.mode = 'dive'; e.t = 85; SFX.coo(); }
+      } else if (e.mode === 'dive') {
+        const d = Math.hypot(dx, dy) || 1, sp = 1.75 * foeSp();
+        e.vx += (dx / d * sp + run - e.vx) * 0.07; e.vy += (dy / d * sp - e.vy) * 0.07; e.dir = dx < 0 ? -1 : 1;
+        if (--e.t <= 0) { e.mode = race ? 'flee' : 'rise'; }
+      } else if (e.mode === 'rise') {
+        e.vx *= 0.95; e.vy += (-1.1 - e.vy) * 0.06;
+        if (e.y <= e.hy) { e.mode = 'idle'; e.t = foeWait(80); e.hx = e.x; }
+      } else {
+        // fuge cu prada, destul de încet cât să-l mai prinzi cu o stea
+        e.vx += (e.dir * 1.3 + run - e.vx) * 0.06; e.vy += (-0.55 - e.vy) * 0.06;
+        if (e.y < -16) { e.alive = false; e.squish = 0; }
+      }
+      e.x += e.vx; e.y += e.vy;
+    },
+    touch(e, q) {
+      if (e.mode === 'flee' || q.inv > 0 || q.gold > 0) return;
+      e.loot = Math.min(LOOT, coinCount); coinCount -= e.loot; e.mode = 'flee'; e.dir = q.x < e.x ? 1 : -1; e.vy = -1.4;
+      tone(700, 0.08, 'square', 0.05, -300); tone(420, 0.12, 'square', 0.05, -200, 0.08);
+      floatText(e.loot ? '-' + e.loot + ' ' + t('MONEDE') : 'BUZUNARE GOALE!', q.x + 5, q.y - 8);
+      if (e.loot) puff(q.x + 5, q.y + 4, 8, ['#ffd93d', '#fff2a8'], 1.6);
+    },
+  },
+  snow: {
+    col: ['#ffffff', '#cfe2f6', '#9dbbe0'],
+    init(e, y) { e.x -= 1; e.w = 14; e.h = 14; e.y = y * T + 2; e.mode = 'nap'; e.roll = 0; },
+    update(e, p) {
+      const dx = p.x - e.x;
+      if (e.mode === 'nap') { if (Math.abs(dx) < 135) { e.mode = 'wake'; e.t = 34; } }
+      else if (e.mode === 'wake') {
+        if (e.t % 8 === 0) tone(120, 0.05, 'triangle', 0.06, -30);
+        if (--e.t <= 0) { e.mode = 'roll'; e.dir = dx < 0 ? -1 : 1; }
+      } else {
+        e.vx = e.dir * Math.min(1.65 * foeSp(), Math.abs(e.vx) + 0.04); e.roll += e.vx;
+        if (e.onGround && frame % 5 === 0) puff(e.x + 7 - e.dir * 5, e.y + 13, 1, ['#ffffff', '#cfe2f6'], 0.7, 0.6);
+      }
+      if (foeWalk(e) && e.mode === 'roll') { e.alive = false; e.squish = 0; SFX.bump(); puff(e.x + 7, e.y + 7, 18, FOE.snow.col, 2.2, 1.4); }
+    },
+    // săritura pe el doar te aruncă mai sus
+    stomp(e, q) { q.y = e.y - q.h; q.vy = q.ctl.JH() ? -6.4 : -4.6; if (q.kind === 'pigeon') q.flaps = 2; SFX.bump(); puff(e.x + 7, e.y, 5, FOE.snow.col, 1.2, 0.8); },
+  },
+  monkey: {
+    col: ['#b8947a', '#dcc0a0', '#f08a7a'],
+    init(e, y) { e.x -= 0; e.h = 12; e.y = y * T + 4; e.mode = 'sit'; e.t = 50; },
+    update(e, p) {
+      const dx = p.x + 5 - (e.x + 6);
+      if (Math.abs(dx) > 4) e.dir = dx < 0 ? -1 : 1;
+      if (e.mode === 'sit') { if (Math.abs(dx) < 150 && --e.t <= 0) { e.mode = 'aim'; e.t = 30; tone(900, 0.06, 'square', 0.035, 300); tone(1100, 0.06, 'square', 0.035, 300, 0.09); } }
+      else if (--e.t <= 0) {
+        // 51 de cadre în aer: bățul cade unde erai când l-a aruncat
+        const vx = race ? e.dir * 1.2 : Math.max(-2.6, Math.min(2.6, dx / 51));
+        fireballs.push({ x: e.x + 6, y: e.y - 6, vx, vy: -3.4, life: 200, bamboo: true });
+        e.mode = 'sit'; e.t = foeWait(95) + Math.floor(Math.random() * 30); tone(500, 0.1, 'triangle', 0.06, 400);
+      }
+      foeWalk(e);
+    },
+  },
+  scorp: {
+    col: ['#c9622e', '#f09a4a', '#8a3b2e'],
+    init(e) { e.mode = 'walk'; e.t = 0; e.tail = 0; },
+    update(e, p) {
+      const dx = p.x + 5 - (e.x + 6);
+      if (e.t > 0) e.t--;
+      if (e.mode === 'walk') {
+        if (e.onGround && !foeSafe(e, e.dir)) e.dir = -e.dir;
+        e.vx = e.onGround && !foeSafe(e, e.dir) ? 0 : e.dir * 0.45 * foeSp();
+        if (e.t <= 0 && Math.abs(dx) < 38 && Math.abs(p.y + p.h - e.y - e.h) < 34) { e.mode = 'aim'; e.t = foeWait(26); e.dir = dx < 0 ? -1 : 1; tone(260, 0.12, 'sawtooth', 0.03, 200); }
+      } else e.vx = 0;
+      if (e.mode === 'aim' && e.t <= 0) { e.mode = 'strike'; e.t = 7; tone(700, 0.08, 'sawtooth', 0.04, -450); }
+      else if (e.mode === 'strike') {
+        const box = { x: e.dir < 0 ? e.x - 13 : e.x + e.w, y: e.y - 4, w: 13, h: 14 };
+        for (const q of [...players]) if (!q.out && overlap(q, box)) { hurt(q, e.x + 6); if (state !== 'play') return; }
+        if (e.t <= 0) { e.mode = 'stuck'; e.t = foeWait(85); SFX.bump(); puff(e.x + 6 + e.dir * 14, e.y + 9, 6, ['#ecc888', '#d9a860'], 1.2); }
+      } else if (e.mode === 'stuck' && e.t <= 0) { e.mode = 'walk'; e.t = foeWait(50); }
+      const want = e.mode === 'strike' || e.mode === 'stuck' ? 1 : e.mode === 'aim' ? -0.25 : 0;
+      e.tail += (want - e.tail) * (want === 1 ? 0.45 : 0.15);
+      foeWalk(e);
+    },
+    // acul e sus: cine sare pe el se înțeapă
+    stomp(e, q) { if (e.mode === 'stuck') foeStomp(e, q); else hurt(q, e.x + 6); },
+  },
+};
+function foeStomp(e, q) { killEnemy(e); q.vy = q.ctl.JH() ? -6 : -4; if (q.kind === 'pigeon') q.flaps = 2; }
+function foeTouch(e) {
+  const F = FOE[e.kind];
+  for (const q of [...players]) {
+    if (q.out || !e.alive || !overlap(q, e)) continue;
+    if (q.vy > 0 && q.y + q.h - e.y < 7 + q.vy) (F.stomp || foeStomp)(e, q);
+    else if (F.touch) F.touch(e, q);
+    else hurt(q, e.x + e.w / 2);
+    if (state !== 'play') return;
+  }
+}
+// ce se întâmplă când e învins: cade de pe ecran, iar hoțul dă monedele înapoi
+function foeDead(e) {
+  e.vy = -2.6;
+  if (e.kind === 'snow') { e.squish = 0; puff(e.x + 7, e.y + 7, 14, FOE.snow.col, 2.2, 1.4); }
+  if (e.loot) { coinCount += e.loot; SFX.coin(); floatText('+' + e.loot + ' ' + t('MONEDE'), e.x + 6, e.y - 14); puff(e.x + 6, e.y + 4, 12, ['#ffd93d', '#fff2a8', '#ffffff'], 2); e.loot = 0; }
+}
+function updateBamboo() {
+  for (let i = fireballs.length - 1; i >= 0; i--) {
+    const f = fireballs[i]; if (!f || !f.bamboo) continue;
+    f.vy = Math.min(f.vy + 0.14, 4); f.x += f.vx; f.y += f.vy; f.life--;
+    let gone = f.life <= 0 || solid(Math.floor(f.x / T), Math.floor((f.y + 2) / T));
+    if (!gone) for (const q of [...players]) if (!q.out && overlap(q, { x: f.x - 4, y: f.y - 3, w: 8, h: 6 })) { gone = true; hurt(q, f.x); break; }
+    if (gone) { fireballs.splice(i, 1); puff(f.x, f.y, 6, ['#a6e07a', '#5aa03c', '#2e5e25'], 1.2); }
+    if (state !== 'play') return;
+  }
+}
+function drawBamboo(x, y, r) { if (r % 2) ctx.drawImage(BAMBOO, x - 5, y - 2); else ctx.drawImage(BAMBOO_V, x - 2, y - 5); }
+// coada scorpionului: segmente legate, de la „ridicată” (a = 0) la „înfiptă în față” (a = 1)
+const TAIL_UP = [[11, 3], [13, 0], [12, -4], [9, -6], [5, -5]], TAIL_HIT = [[11, 2], [9, -2], [4, -5], [-2, -4], [-6, 1]];
+function drawTail(a) {
+  const pt = TAIL_UP.map((u, i) => [Math.round(u[0] + (TAIL_HIT[i][0] - u[0]) * a), Math.round(u[1] + (TAIL_HIT[i][1] - u[1]) * a)]);
+  const [ex, ey] = pt[4], down = a > 0.5, seg = (th, col) => { for (let i = 0; i < 4; i++) pLine(...pt[i], ...pt[i + 1], th, col(i)); };
+  seg(5, () => '#2b1d2e');
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(ex - 3, ey - 3, 6, 6); if (down) ctx.fillRect(ex - 2, ey + 3, 4, 5); else ctx.fillRect(ex - 5, ey - 1, 3, 5);
+  seg(3, i => i % 2 ? '#a84a2e' : '#c9622e');
+  ctx.fillStyle = '#f09a4a'; for (let i = 0; i < 4; i++) ctx.fillRect(pt[i][0] - 1, pt[i][1] - 1, 1, 1);
+  ctx.fillStyle = '#d94141'; ctx.fillRect(ex - 2, ey - 2, 4, 4); ctx.fillStyle = '#ff9a8a'; ctx.fillRect(ex - 1, ey - 2, 1, 1);
+  ctx.fillStyle = '#ffd93d'; if (down) ctx.fillRect(ex - 1, ey + 2, 2, 5); else ctx.fillRect(ex - 4, ey, 2, 3);
+}
+function drawFoe(e, sx) {
+  const y = Math.round(e.y), flap = Math.floor(frame / 5) % 2;
+  ctx.save(); ctx.translate(sx, y);
+  if (e.dir > 0 && e.kind !== 'snow') { ctx.translate(e.w, 0); ctx.scale(-1, 1); }
+  if (!e.alive) { ctx.translate(0, e.h); ctx.scale(1, -1); }
+  if (e.kind === 'bat') {
+    if (e.mode === 'fly' || !e.alive) ctx.drawImage(flap ? BAT.up : BAT.down, -2, flap ? 0 : 1);
+    else ctx.drawImage(BAT.hang, e.mode === 'wake' ? (frame % 4 < 2 ? -1 : 1) : 0, 0);
+  } else if (e.kind === 'thief') {
+    if (e.loot) { pDisc(5, 14, 4, '#2b1d2e'); pDisc(5, 14, 3, '#c8915a'); ctx.fillStyle = '#ffd93d'; ctx.fillRect(4, 13, 3, 3); }
+    ctx.drawImage(THIEF, -1, 0);
+    ctx.drawImage(flap ? THIEF_UP : THIEF_DN, 6, flap ? -1 : 5);
+  } else if (e.kind === 'snow') {
+    const k = ((Math.floor(e.roll / 11) % 4) + 4) % 4;
+    ctx.drawImage(e.mode === 'nap' ? SNOW_NAP : SNOWBALL[k], e.mode === 'wake' ? (frame % 4 < 2 ? -1 : 1) : 0, 0);
+  } else if (e.kind === 'monkey') {
+    if (e.mode === 'aim' && e.alive) { ctx.drawImage(MONKEY_T, -1, -2); ctx.drawImage(BAMBOO, 1, -5 - (e.t % 8 < 4 ? 1 : 0)); }
+    else ctx.drawImage(MONKEY, -1, -1);
+  } else {
+    if (e.mode === 'aim') ctx.translate(frame % 4 < 2 ? 0 : 1, 0);
+    ctx.drawImage(SCORP[e.mode === 'walk' ? Math.floor(frame / 8) % 2 : 0], -1, 2);
+    drawTail(e.tail);
+  }
+  ctx.restore();
+  // ametit: stelute deasupra cât poți sări pe el
+  if (e.alive && e.mode === 'stuck') for (let k = 0; k < 2; k++) drawStar(Math.round(sx + 6 + Math.cos(frame * 0.12 + k * Math.PI) * 8), Math.round(y - 9 + Math.sin(frame * 0.12 + k * Math.PI) * 2), false);
 }
 function bumpEnemies(tx, ty) {
   for (const e of enemies) if (e.alive && Math.abs(e.x + 6 - (tx * T + 8)) < 14 && Math.abs(e.y + e.h - ty * T) < 3) killEnemy(e);
@@ -1667,7 +1898,7 @@ function updateDragon() {
     }
   }
   for (let i = fireballs.length - 1; i >= 0; i--) {
-    const f = fireballs[i];
+    const f = fireballs[i]; if (f.bamboo) continue;
     f.x += f.vx; f.y += f.vy; f.life--;
     if (f.rock) f.vy += 0.18;
     if (f.grav) f.vy += f.grav;
@@ -1960,6 +2191,7 @@ function saveBest() { if (race) { saveRace(); return; } if (score > best) { best
 let race = null, raceBest = 0, raceSel = 0; // race = null în afara cursei
 try { raceBest = +localStorage.getItem('mitu_cursa') || 0; } catch (e) {}
 const RACE_WORLDS = [0, 4, 8, 12, 1, 6, 10, 13, 2, 5, 9, 14, 3, 7]; // ce lumi (niveluri) trec pe rând
+const RACE_FOES = { 1: 'u', 2: 'u', 3: 'u', 4: 'p', 5: 'p', 6: 'z', 7: 'z', 8: 'M', 9: 'M', 10: 'M', 12: 's', 13: 's', 14: 's' }; // dușmanul fiecărei lumi; restul au broaște
 const RACE_V = [[1.8, 3.9], [2, 4.6], [2.3, 5.2]];      // viteza de la început și cea maximă: ușor, normal, greu
 const RACE_TAIL = 24;                                   // drum neted la capătul bucății, cât se schimbă lumea
 const raceSpeed = m => { const [a, b] = RACE_V[SET.dificultate] || RACE_V[1]; return a + (b - a) * (1 - Math.exp(-m / 800)); };
@@ -1983,6 +2215,8 @@ function raceRoad(world, stage, m) {
     gap() { hole(rnd(2, gapMax), Math.random() < 0.4); },
     spikes() { const n = rnd(1, Math.max(1, Math.min(3, Math.floor(air * 0.32)))); for (let i = 0; i < n; i++) col()[8] = '^'; },
     frogs() { const n = stage > 1 ? rnd(1, 3) : 1; for (let i = 0; i < n; i++) { col()[8] = 'g'; flat(2, false); } },
+    // dușmanul lumii: câte unul, ca să ai loc să sari peste el
+    foes() { const f = RACE_FOES[world]; if (!f) return parts.frogs(); if (f === 'u') { const c = col(); c[2] = 'C'; c[3] = 'u'; flat(5, false); } else if (f === 'p') { col()[3] = 'p'; flat(3, false); } else { col()[8] = f; flat(2, false); } },
     hill() { const h = stage > 0 ? rnd(1, 2) : 1, n = rnd(3, 5) + calm; for (let i = 0; i < n; i++) { const c = col(); for (let k = 0; k < h; k++) c[8 - k] = gr; if (i > 1 && i % 2 === 0) c[7 - h] = 'c'; } },
     islands() { const w = Math.random() < 0.7, k = rnd(2, 3); for (let i = 0; i < k; i++) { const g = rnd(2, Math.max(2, gapMax - 1)); hole(g, w, false); const n = Math.max(3, Math.ceil(air) - g + 3); for (let j = 0; j < n; j++) { const c = col('=', w ? 'w' : '.'); if (j % 2) c[7] = 'c'; } } hole(2, w, false); },
     bricks() { const n = rnd(3, 5) + Math.floor(v0), h = stage % 2 === 1 && !heart; for (let i = 0; i < n; i++) { const c = col(); c[6] = 'B'; c[5] = h && i === n >> 1 ? 'h' : 'c'; if (i === n - 1 && stage > 0) c[8] = 'g'; } if (h) heart = true; flat(3); },
@@ -1990,7 +2224,7 @@ function raceRoad(world, stage, m) {
   };
   let heart = false, crate = false, last = '';
   // primele bucăți sunt mai blânde, apoi apar toate obstacolele
-  const bag = ['gap', 'spikes', 'frogs', 'hill', 'bricks', 'coins', ...(stage > 0 ? ['gap', 'islands', 'spikes', 'frogs'] : [])];
+  const bag = ['gap', 'spikes', 'frogs', 'foes', 'foes', 'hill', 'bricks', 'coins', ...(stage > 0 ? ['gap', 'islands', 'spikes', 'frogs'] : [])];
   const crateAt = rnd(30, len - 40);
   while (out.length < len) {
     flat(calm + rnd(1, stage > 3 ? 2 : 4));
@@ -2018,14 +2252,14 @@ function raceStage(first) {
   cols.push(...raceRoad(levelIdx, race.stage, race.off + from));
   LW = cols.length; tiles = Array.from({ length: 11 }, (_, y) => cols.map(c => c[y]));
   for (const list of [enemies, coins, hearts, lollies, particles, floats, bolts, petals, ghosts, fireballs]) {
-    for (let i = list.length - 1; i >= 0; i--) { list[i].x -= sh; if (list[i].x < -40) list.splice(i, 1); }
+    for (let i = list.length - 1; i >= 0; i--) { list[i].x -= sh; if (list[i].hx !== undefined) list[i].hx -= sh; if (list[i].x < -40) list.splice(i, 1); }
   }
   for (const p of players) { p.x -= sh; p.safeX -= sh; }
   camX -= sh; bumps = {}; strikes = [];
   for (let x = from; x < LW; x++) for (let y = 0; y < 11; y++) {
     const c = tiles[y][x];
     if (c === 'c') coins.push({ x: x * T + 4, y: y * T + 4, ph: x * 0.7 });
-    else if (c === 'g') enemies.push({ x: x * T + 2, y: y * T + 6, w: 12, h: 10, vx: 0, vy: 0, alive: true, squish: 0, onGround: false, t: 30 + (x * 13) % 60, dir: -1 });
+    else if (c === 'g' || FOES[c]) enemies.push(newEnemy(c, x, y));
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
     else continue;
     tiles[y][x] = '.';
@@ -2044,7 +2278,7 @@ function raceStage(first) {
   }
 }
 function startRace(two) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false;
+  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = coinPeak = 0; lvlHit = false;
   race = { stage: 0, off: 0, m: 0, v: raceSpeed(0), best: raceBest, passed: false, isNew: false };
   enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
   dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
@@ -2165,7 +2399,7 @@ Object.assign(TR.en, { 'CURSA NESFÂRȘITĂ': 'ENDLESS RUN', 'RECORD NOU!': 'NEW
 Object.assign(TR.it, { 'CURSA NESFÂRȘITĂ': 'CORSA INFINITA', 'RECORD NOU!': 'NUOVO RECORD!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'CORRI DA SOLO, SEMPRE PIÙ VELOCE. SALTA GLI OSTACOLI!', '< FRÂNEZI   > GRĂBEȘTI': '< FRENI   > ACCELERI', 'ATINGE AICI: ÎNAPOI': 'TOCCA QUI: INDIETRO', 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI': 'SU/GIÙ SCEGLI   ENTER VIA   ESC INDIETRO', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: ANCORA   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'ANCORA >', '6 CURSĂ': '6 CORSA', 'TERMINĂ CURSA': 'FINE CORSA', '5 TERMINĂ CURSA': '5 FINE CORSA' });
 
 function startGame(two = false, from = 0) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = from; loadLevel(from); state = 'play'; SFX.start(); if (two) SFX.coo();
+  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = coinPeak = 0; levelIdx = from; loadLevel(from); state = 'play'; SFX.start(); if (two) SFX.coo();
   // prima dată: povestea de la început (se poate revedea din setări)
   if (from === 0 && !storySeen()) startStory('intro', () => { state = 'play'; banner = 130; musStep = 0; });
 }
@@ -4787,6 +5021,7 @@ function drawWorld() {
   for (const h of hearts) { const sx = h.x - cx; if (sx > -10 && sx < W) ctx.drawImage(HEART, sx, h.y + Math.round(Math.sin(frame * 0.1) * 1.5)); }
   for (const e of enemies) {
     const sx = Math.round(e.x - cx); if (sx < -16 || sx > W + 4) continue;
+    if (e.kind) { if (e.alive || e.squish > 0) drawFoe(e, sx); continue; }
     if (e.alive) {
       const img = e.onGround ? FROG : FROG_J, ey = Math.round(e.y + e.h - img.height);
       if (e.dir > 0) { ctx.save(); ctx.translate(sx + 12, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, ey); ctx.restore(); }
@@ -4820,6 +5055,7 @@ function drawWorld() {
   }
   for (const f of fireballs) {
     const x = Math.round(f.x - cx), y = Math.round(f.y);
+    if (f.bamboo) { drawBamboo(x, y, f.life >> 2); continue; }
     if (f.rock) { drawRock(x, y, f.life); continue; }
     if (f.wave) { drawWave(x, y, f.vx); continue; }
     if (f.cracker) { drawCracker(x, y); continue; }
@@ -5480,6 +5716,7 @@ function drawMap() {
     text(a, x + 24, MAP_BOT + (IS_TOUCH ? 13 : 8), 1, tc, 'center', null); if (!IS_TOUCH) text(b, x + 24, MAP_BOT + 17, 1, tc, 'center', null);
   }
 }
+Object.assign(TR.en, { 'BUZUNARE GOALE!': 'EMPTY POCKETS!' }); Object.assign(TR.it, { 'BUZUNARE GOALE!': 'TASCHE VUOTE!' });
 Object.assign(TR.en, { 'HARTA LUMII': 'WORLD MAP', 'ȚINUTUL FERMECAT': 'THE ENCHANTED LAND', 'EUROPA': 'EUROPE', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINISHED', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'FINISH THE LEVEL BEFORE IT FIRST', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINISHED. YOU CAN PLAY IT AGAIN', 'AICI AI AJUNS': 'YOU ARE HERE', 'JOACĂ': 'PLAY', '5 HARTA LUMII': '5 WORLD MAP', 'ENTER PENTRU HARTĂ': 'ENTER FOR THE MAP', 'ACCESORIILE ȘI HARTA': 'ACCESSORIES AND THE MAP' });
 Object.assign(TR.it, { 'HARTA LUMII': 'MAPPA DEL MONDO', 'ȚINUTUL FERMECAT': 'LA TERRA INCANTATA', 'EUROPA': 'EUROPA', 'ASIA': 'ASIA', 'AFRICA': 'AFRICA', 'TERMINATE': 'FINITI', 'TERMINĂ ÎNTÂI NIVELUL DE DINAINTE': 'PRIMA FINISCI IL LIVELLO PRECEDENTE', 'TERMINAT. ÎL POȚI JUCA DIN NOU': 'FINITO. PUOI RIGIOCARLO', 'AICI AI AJUNS': 'SEI ARRIVATO QUI', 'JOACĂ': 'GIOCA', '5 HARTA LUMII': '5 MAPPA DEL MONDO', 'ENTER PENTRU HARTĂ': 'ENTER PER LA MAPPA', 'ACCESORIILE ȘI HARTA': 'GLI ACCESSORI E LA MAPPA' });
 

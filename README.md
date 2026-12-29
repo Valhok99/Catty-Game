@@ -196,6 +196,20 @@ Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WO
 
 **Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului, leului și Sfinxului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
 
+## Dușmanii fiecărei lumi 🦇
+
+Broaștele rele sunt peste tot, dar fiecare lume are și dușmanul ei, care cere altă mișcare:
+
+| Dușman | Unde | Ce face | Cum îl învingi |
+|---|---|---|---|
+| Liliacul | nivelurile 2 și 3 | doarme sub o piatră, tremură când te apropii, apoi coboară și urcă în valuri | treci pe sub el când e sus, sari pe el sau folosește magia |
+| Porumbelul hoț | Paris și Veneția | se repede la tine și fură până la 5 monede, dar nu ia vieți | lovește-l cât fuge cu săculețul și primești monedele înapoi |
+| Bulgărele de zăpadă | Alpi | se trezește și se rostogolește spre tine, tot mai repede | sari peste el; dacă sari pe el, te aruncă în sus; se sparge de ziduri sau cu magie |
+| Maimuța | nivelurile 9–11 | aruncă bețe de bambus în arc, spre locul unde ești | nu sta pe loc, apoi sari pe ea; bețele se pot sparge cu magie |
+| Scorpionul | nivelurile 13–15 | tremură, apoi înțeapă în față | cât are acul sus nu sări pe el; după ce înțeapă rămâne cu coada înfiptă, cu steluțe deasupra: atunci sari |
+
+Toți apar și în cursa nesfârșită, în lumea lor, iar viteza lor ține de dificultate. Codul e în `FOE`, iar literele de pe hartă în `FOES`.
+
 ## Trolul 🧌
 
 Trolul are un **scut rotund de lemn**: până nu-l spargi, toate loviturile ajung în scut (bara albastră „SCUT” de sub viața lui), iar scutul crapă tot mai tare. Abia după ce se sparge îi poți scădea viața.
@@ -249,6 +263,11 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `c` | monedă |
 | `h` | inimă |
 | `g` | broască rea |
+| `u` | liliac (pune-l sub un bloc sau o piatră) |
+| `p` | porumbel hoț (pune-l în aer) |
+| `z` | bulgăre de zăpadă |
+| `M` | maimuță |
+| `s` | scorpion |
 | `D` | dragon |
 | `X` | trolul (boss) |
 | `Y` | leul chinezesc (boss) |
