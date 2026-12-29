@@ -1067,16 +1067,20 @@ const OK = () => pressed.Enter || pressed.Space || pressed.Touch;
 // Comenzi pe jucător. Singur: Mițu folosește toate tastele.
 // Doi jucători: Mițu = A D W/Spațiu X/F, Shift stânga fuge · Gugu porumbelul = ← → ↑ ↓/Enter, Shift dreapta fuge
 // Gugu: ține ↓ ~1 secundă și dă drumul = SUPER GUGU, fulgere din cer pe inamicii apropiați
-const CTL_SOLO = { L, R, JH, JP, RUN: () => keys.ShiftLeft || keys.ShiftRight, MH, MP: () => pressed.KeyX || pressed.KeyJ || pressed.KeyK || pressed.TouchMagic };
+// pe telefon nu există Shift: dacă ții apăsată săgeata, după o jumătate de secundă începi să fugi
+const TOUCH_RUN = 25, touchHeld = { left: 0, right: 0, g_left: 0, g_right: 0 };
+function tickTouch() { for (const k in touchHeld) touchHeld[k] = touch[k] ? touchHeld[k] + 1 : 0; }
+const touchRun = (a, b) => touchHeld[a] > TOUCH_RUN || touchHeld[b] > TOUCH_RUN;
+const CTL_SOLO = { L, R, JH, JP, RUN: () => keys.ShiftLeft || keys.ShiftRight || touchRun('left', 'right'), MH, MP: () => pressed.KeyX || pressed.KeyJ || pressed.KeyK || pressed.TouchMagic };
 const CTL_P1 = {
-  L: () => keys.KeyA || touch.left, R: () => keys.KeyD || touch.right, RUN: () => keys.ShiftLeft,
+  L: () => keys.KeyA || touch.left, R: () => keys.KeyD || touch.right, RUN: () => keys.ShiftLeft || touchRun('left', 'right'),
   JH: () => keys.KeyW || keys.Space || keys.KeyZ || touch.jump,
   JP: () => pressed.KeyW || pressed.Space || pressed.KeyZ || (pressed.Touch && touch.jump),
   MH: () => keys.KeyX || keys.KeyF || touch.magic,
   MP: () => pressed.KeyX || pressed.KeyF || pressed.TouchMagic,
 };
 const CTL_P2 = {
-  L: () => keys.ArrowLeft || touch.g_left, R: () => keys.ArrowRight || touch.g_right, RUN: () => keys.ShiftRight,
+  L: () => keys.ArrowLeft || touch.g_left, R: () => keys.ArrowRight || touch.g_right, RUN: () => keys.ShiftRight || touchRun('g_left', 'g_right'),
   JH: () => keys.ArrowUp || touch.g_jump, JP: () => pressed.ArrowUp || pressed.TouchGJump,
   MH: () => keys.ArrowDown || keys.Enter || touch.g_magic, MP: () => pressed.ArrowDown || pressed.Enter || pressed.TouchGMagic,
 };
@@ -1619,15 +1623,15 @@ function updatePlayer(p) {
   if (race && p.hover > 0) { raceHover(p); return; }
   const run = c.RUN() && p.laser <= 0, top = run ? SPEED * 1.85 : SPEED;
   p.running = run && p.onGround && Math.abs(p.vx) > SPEED + 0.2;
-  const acc = (p.onGround ? 0.3 : 0.2) * (run ? 1.4 : 1);
+  const acc = (p.onGround ? 0.3 : 0.2) * (run ? 1.4 : 1), was = Math.abs(p.vx);
   if (race) raceRun(p, c);
   else if (p.laser > 0) { p.vx *= 0.85; }
   else if (c.L() && !c.R()) { p.vx -= acc; p.face = -1; }
   else if (c.R() && !c.L()) { p.vx += acc; p.face = 1; }
   else { p.vx *= p.onGround ? 0.72 : 0.92; if (Math.abs(p.vx) < 0.05) p.vx = 0; }
   if (p.proud > 0) p.proud--;
-  // fără Shift, frânează ușor înapoi la viteza normală
-  if (!race && Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.abs(p.vx) - 0.15);
+  // viteza maximă: accelerezi doar până la top; dacă erai deja mai repede (ai dat drumul la Shift), frânezi ușor până acolo
+  if (!race && Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.min(was, Math.abs(p.vx)) - 0.15);
   // în doi, nu vă puteți îndepărta mai mult decât încape pe ecran
   const o = race ? null : other(p);
   if (o) {
@@ -2636,7 +2640,7 @@ function startGame(two = false, from = 0) {
 }
 
 function update() {
-  frame++; pollPads();
+  frame++; pollPads(); tickTouch();
   if (pressed.KeyM) muted = !muted;
   if (state === 'title') {
     if (pressed.ArrowDown || pressed.KeyS) menuGo(1);

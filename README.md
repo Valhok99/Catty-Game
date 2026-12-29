@@ -12,6 +12,7 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 |---|---|
 | ← → sau A D | mers |
 | Shift (ținut apăsat) | fugă: aproape de 2 ori mai repede, cu pași lungi, aplecat în față, praf și linii de viteză |
+| Pe telefon: ține apăsată săgeata | după o jumătate de secundă începi să fugi singur, fără altă tastă |
 | Spațiu / ↑ / W | săritură (ține apăsat ca să sari mai sus) |
 | X / J | magie (stele). Ține apăsat ~1 secundă și dă drumul pentru **laser** |
 | P / Esc | pauză |
