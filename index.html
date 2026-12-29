@@ -918,7 +918,7 @@ const DIFF = [
   { name: 'NORMAL', lives: 3, max: 5, inv: 90,  frogWait: 70,  frogRnd: 50, frogSp: 1.1, fire: 1 },
   { name: 'GREU',   lives: 2, max: 4, inv: 70,  frogWait: 45,  frogRnd: 40, frogSp: 1.4, fire: 0.75 },
 ];
-const dif = () => DIFF[SET.dificultate] || DIFF[1];
+const dif = () => DIFF[race && race.day ? 1 : SET.dificultate] || DIFF[1]; // cursa zilei e mereu pe NORMAL
 const SET = { ...SET_DEF };
 SET.limba = LANG_AUTO;
 try { Object.assign(SET, JSON.parse(localStorage.getItem('mitu_setari') || '{}')); } catch (e) {}
@@ -1959,13 +1959,29 @@ function saveBest() { if (race) { saveRace(); return; } if (score > best) { best
 // Distanța e în metri (1 bloc = 1 m), iar recordul e separat, în localStorage 'mitu_cursa'.
 let race = null, raceBest = 0, raceSel = 0; // race = null în afara cursei
 try { raceBest = +localStorage.getItem('mitu_cursa') || 0; } catch (e) {}
+// Cursa zilei: drumul se face dintr-un număr scos din dată, deci e același pentru toți până la miezul nopții.
+// Recordul zilei e separat pentru unu și doi jucători, în localStorage 'mitu_cursa_zi': { d: '2026-12-29', b: [metri, metri] }
+let raceDaily = false, dayBest = { d: '', b: [0, 0] };
+try { const v = JSON.parse(localStorage.getItem('mitu_cursa_zi')); if (v && v.d && Array.isArray(v.b)) dayBest = { d: v.d, b: [+v.b[0] || 0, +v.b[1] || 0] }; } catch (e) {}
+const dayParam = new URLSearchParams(location.search).get('zi'); // pentru teste: ?zi=2026-12-29
+const today = () => { if (/^\d{4}-\d\d-\d\d$/.test(dayParam || '')) return dayParam; const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const dayText = d => d.slice(8) + '.' + d.slice(5, 7);
+const dayRecord = (d, two) => dayBest.d === d ? dayBest.b[two ? 1 : 0] : 0;
+const raceRecord = () => race && race.day ? dayRecord(race.day, twoP) : raceBest;
+// zarul drumului: tot ce ține de drum folosește roadRnd sau rnd, niciodată Math.random, altfel cursa zilei nu mai e la fel pentru toți
+let roadRnd = Math.random;
+function seededRnd(str) {
+  let a = 2166136261; for (let i = 0; i < str.length; i++) a = Math.imul(a ^ str.charCodeAt(i), 16777619);
+  return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+}
 const RACE_WORLDS = [0, 4, 8, 12, 1, 6, 10, 13, 2, 5, 9, 14, 3, 7]; // ce lumi (niveluri) trec pe rând
 const RACE_V = [[1.8, 3.9], [2, 4.6], [2.3, 5.2]];      // viteza de la început și cea maximă: ușor, normal, greu
 const RACE_TAIL = 24;                                   // drum neted la capătul bucății, cât se schimbă lumea
-const raceSpeed = m => { const [a, b] = RACE_V[SET.dificultate] || RACE_V[1]; return a + (b - a) * (1 - Math.exp(-m / 800)); };
-const raceK = () => { const [a, b] = RACE_V[SET.dificultate] || RACE_V[1]; return (race.v - a) / (b - a); }; // 0 = încet, 1 = viteză maximă
+const raceV = () => RACE_V[race && race.day ? 1 : SET.dificultate] || RACE_V[1];
+const raceSpeed = m => { const [a, b] = raceV(); return a + (b - a) * (1 - Math.exp(-m / 800)); };
+const raceK = () => { const [a, b] = raceV(); return (race.v - a) / (b - a); }; // 0 = încet, 1 = viteză maximă
 const raceSpot = p => twoP && players.length > 1 ? (p.slot ? 66 : 112) : 96; // unde stă fiecare pe ecran
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rnd = (a, b) => a + Math.floor(roadRnd() * (b - a + 1));
 
 // inventează o bucată de drum; întoarce coloane de câte 11 caractere, aceleași semne ca în LEVELS
 function raceRoad(world, stage, m) {
@@ -1977,14 +1993,14 @@ function raceRoad(world, stage, m) {
   const gapMax = Math.max(2, Math.floor(air * 0.6)), calm = Math.round(v1 * 25 / 16); // calm = timp de reacție
   const col = (g = gr, g2 = g) => { const c = Array(11).fill('.'); c[9] = g; c[10] = g2; out.push(c); return c; };
   const flat = (n, deco = true) => { for (let i = 0; i < n; i++) { const c = col(); big--;
-    if (deco && decor.length && Math.random() < 0.3) { const d = decor[rnd(0, decor.length - 1)]; if ('fbr'.includes(d)) c[8] = d; else if (big <= 0) { c[8] = d; big = 5; } } } };
+    if (deco && decor.length && roadRnd() < 0.3) { const d = decor[rnd(0, decor.length - 1)]; if ('fbr'.includes(d)) c[8] = d; else if (big <= 0) { c[8] = d; big = 5; } } } };
   const hole = (n, water, coins = true) => { for (let i = 0; i < n; i++) { const c = water ? col('w') : col('.'); if (coins) c[i === 0 || i === n - 1 ? 6 : 5] = 'c'; } };
   const parts = {
-    gap() { hole(rnd(2, gapMax), Math.random() < 0.4); },
+    gap() { hole(rnd(2, gapMax), roadRnd() < 0.4); },
     spikes() { const n = rnd(1, Math.max(1, Math.min(3, Math.floor(air * 0.32)))); for (let i = 0; i < n; i++) col()[8] = '^'; },
     frogs() { const n = stage > 1 ? rnd(1, 3) : 1; for (let i = 0; i < n; i++) { col()[8] = 'g'; flat(2, false); } },
     hill() { const h = stage > 0 ? rnd(1, 2) : 1, n = rnd(3, 5) + calm; for (let i = 0; i < n; i++) { const c = col(); for (let k = 0; k < h; k++) c[8 - k] = gr; if (i > 1 && i % 2 === 0) c[7 - h] = 'c'; } },
-    islands() { const w = Math.random() < 0.7, k = rnd(2, 3); for (let i = 0; i < k; i++) { const g = rnd(2, Math.max(2, gapMax - 1)); hole(g, w, false); const n = Math.max(3, Math.ceil(air) - g + 3); for (let j = 0; j < n; j++) { const c = col('=', w ? 'w' : '.'); if (j % 2) c[7] = 'c'; } } hole(2, w, false); },
+    islands() { const w = roadRnd() < 0.7, k = rnd(2, 3); for (let i = 0; i < k; i++) { const g = rnd(2, Math.max(2, gapMax - 1)); hole(g, w, false); const n = Math.max(3, Math.ceil(air) - g + 3); for (let j = 0; j < n; j++) { const c = col('=', w ? 'w' : '.'); if (j % 2) c[7] = 'c'; } } hole(2, w, false); },
     bricks() { const n = rnd(3, 5) + Math.floor(v0), h = stage % 2 === 1 && !heart; for (let i = 0; i < n; i++) { const c = col(); c[6] = 'B'; c[5] = h && i === n >> 1 ? 'h' : 'c'; if (i === n - 1 && stage > 0) c[8] = 'g'; } if (h) heart = true; flat(3); },
     coins() { for (let i = 0; i < 6; i++) col()[i % 5 === 0 ? 8 : 7] = 'c'; },
   };
@@ -2015,7 +2031,9 @@ function raceStage(first) {
   const g = LEVELS[levelIdx].map[9][0];
   for (const c of cols) for (let y = 0; y < 11; y++) if (c[y] === '#' || c[y] === 'C') c[y] = g;
   const from = cols.length;
+  roadRnd = race.day ? seededRnd(race.day + '/' + race.stage) : Math.random;
   cols.push(...raceRoad(levelIdx, race.stage, race.off + from));
+  roadRnd = Math.random;
   LW = cols.length; tiles = Array.from({ length: 11 }, (_, y) => cols.map(c => c[y]));
   for (const list of [enemies, coins, hearts, lollies, particles, floats, bolts, petals, ghosts, fireballs]) {
     for (let i = list.length - 1; i >= 0; i--) { list[i].x -= sh; if (list[i].x < -40) list.splice(i, 1); }
@@ -2043,9 +2061,11 @@ function raceStage(first) {
     last = performance.now(); // desenarea lumii noi durează puțin; jocul nu sare peste cadre
   }
 }
-function startRace(two) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false;
-  race = { stage: 0, off: 0, m: 0, v: raceSpeed(0), best: raceBest, passed: false, isNew: false };
+function startRace(two, daily = raceDaily) {
+  twoP = two; raceDaily = daily;
+  race = { stage: 0, off: 0, m: 0, v: 0, day: daily ? today() : null, best: 0, passed: false, isNew: false };
+  race.v = raceSpeed(0); race.best = raceRecord();
+  score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false;
   enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
   dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
   sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
@@ -2092,25 +2112,34 @@ function raceTick() {
   if (camX + W + 2 * T > LW * T) raceStage(false);
 }
 function saveRace() {
-  race.isNew = race.m > raceBest;
-  if (race.isNew) { raceBest = race.m; try { localStorage.setItem('mitu_cursa', raceBest); } catch (e) {} }
+  race.isNew = race.m > raceRecord();
+  if (race.isNew && race.day) {
+    if (dayBest.d !== race.day) dayBest = { d: race.day, b: [0, 0] };
+    dayBest.b[twoP ? 1 : 0] = race.m; try { localStorage.setItem('mitu_cursa_zi', JSON.stringify(dayBest)); } catch (e) {}
+  }
+  // metrii din cursa zilei contează și la recordul cursei
+  if (race.m > raceBest) { raceBest = race.m; try { localStorage.setItem('mitu_cursa', raceBest); } catch (e) {} }
 }
 const raceSong = () => ({ ...SONGS.party, bpm: Math.round(140 + 70 * raceK()) }); // muzica se grăbește odată cu voi
 function openRace() { state = 'raceMenu'; SFX.magic(); }
 const RACE_Y = [84, 104];
+const RACE_TABS = ['LA ÎNTÂMPLARE', 'CURSA ZILEI'], tabX = i => W / 2 - 91 + i * 93; // două butoane de 89 pe 13, la y 36
+const setDaily = d => { if (d !== raceDaily) { raceDaily = d; SFX.step(); } };
 function updateRaceMenu() {
   if (pressed.ArrowDown || pressed.KeyS || pressed.ArrowUp || pressed.KeyW) { raceSel = 1 - raceSel; SFX.step(); }
+  if (pressed.ArrowLeft || pressed.KeyA) setDaily(false); else if (pressed.ArrowRight || pressed.KeyD) setDaily(true);
   if (pressed.Escape || pressed.Backspace) { state = 'title'; SFX.poof(); }
   else if (ONE_KEY() || TWO_KEY()) { raceSel = TWO_KEY() ? 1 : 0; startRace(raceSel === 1); }
   else if (pressed.Tap && ptr) {
     if (ptr.y >= H - 22) { state = 'title'; SFX.poof(); }
+    else if (ptr.y >= 33 && ptr.y < 53) { const i = [0, 1].findIndex(k => ptr.x >= tabX(k) && ptr.x < tabX(k) + 89); if (i >= 0) setDaily(i === 1); }
     else { const i = RACE_Y.findIndex(y => ptr.y >= y - 5 && ptr.y < y + 14); if (i >= 0) { raceSel = i; startRace(i === 1); } }
   }
   else if (OK()) startRace(raceSel === 1);
 }
 function updateRaceOver() {
   if (--timer > -30) return; // ca să nu repornești din greșeală cât încă apeși săritura
-  if (pressed.Escape || (pressed.Tap && ptr && ptr.x < W / 2)) { state = 'title'; SFX.poof(); }
+  if (pressed.Escape || (pressed.Tap && ptr && ptr.x < W / 2)) { race = null; state = 'title'; SFX.poof(); }
   else if (OK()) startRace(twoP);
 }
 function drawRaceMenu() {
@@ -2119,10 +2148,15 @@ function drawRaceMenu() {
   ctx.fillStyle = '#3fa34d'; ctx.fillRect(0, 150, W, 26); ctx.fillStyle = '#5ccf5c'; ctx.fillRect(0, 150, W, 4); ctx.fillStyle = '#9af08a'; ctx.fillRect(0, 150, W, 1);
   ctx.fillStyle = '#2e7d3a'; for (let i = 0; i < 12; i++) ctx.fillRect(((i * 32 - frame * 3) % 384 + 384) % 384 - 32, 157 + (i % 3) * 3, 8, 1);
   panel(10, 112);
-  text('CURSA NESFÂRȘITĂ', W / 2, 18, 3, '#ffd93d', 'center', '#4b2a9a');
-  text(t('RECORD ') + raceBest + ' M', W / 2, 42, 1, '#9af08a', 'center');
-  text('ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!', W / 2, 54, 1, '#fff', 'center');
-  text('< FRÂNEZI   > GRĂBEȘTI', W / 2, 64, 1, '#c9b8e8', 'center');
+  const day = today();
+  text(raceDaily ? t('CURSA ZILEI') + ' ' + dayText(day) : 'CURSA NESFÂRȘITĂ', W / 2, 15, 3, '#ffd93d', 'center', '#4b2a9a');
+  RACE_TABS.forEach((o, i) => {
+    const sel = raceDaily === (i === 1), x = tabX(i); ctx.fillStyle = sel ? '#ffd93d' : '#2b1d2e'; ctx.fillRect(x, 36, 89, 13); if (!sel) { ctx.fillStyle = '#4b2a9a'; ctx.fillRect(x + 1, 37, 87, 11); }
+    text(o, x + 44, 40, 1, sel ? '#4b2a9a' : '#c9b8e8', 'center', sel ? null : undefined);
+  });
+  text(raceDaily ? t('RECORD AZI ') + dayRecord(day, raceSel === 1) + ' M' : t('RECORD ') + raceBest + ' M', W / 2, 54, 1, '#9af08a', 'center');
+  text(raceDaily ? 'ACELAȘI DRUM PENTRU TOȚI, PÂNĂ LA MIEZUL NOPȚII' : 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!', W / 2, 62, 1, '#fff', 'center');
+  text('< FRÂNEZI   > GRĂBEȘTI', W / 2, 70, 1, '#c9b8e8', 'center');
   ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU'].forEach((o, i) => {
     const sel = i === raceSel; ctx.fillStyle = sel ? '#ffd93d' : '#2b1d2e'; ctx.fillRect(W / 2 - 91, RACE_Y[i] - 6, 182, 17); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(W / 2 - 90, RACE_Y[i] - 5, 180, 15);
     text(o, W / 2, RACE_Y[i], 1, sel ? '#ffd93d' : '#fff', 'center');
@@ -2130,7 +2164,7 @@ function drawRaceMenu() {
   const f = Math.floor(frame / 5) % 2 ? 'run1' : 'run2', a = SPR[p1Kind][f], g = PIG[f] || PIG.idle;
   ctx.drawImage(a, 150, 150 - a.height); drawAcc(ctx, p1Kind, acc[p1Kind], 150, 150 - a.height, 1);
   if (raceSel) { ctx.drawImage(g, 120, 150 - g.height); drawAcc(ctx, 'pigeon', acc.pigeon, 120, 150 - g.height, 1); }
-  text(IS_TOUCH ? 'ATINGE AICI: ÎNAPOI' : 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI', W / 2, H - 10, 1, '#fff4e0', 'center');
+  text(IS_TOUCH ? 'ATINGE AICI: ÎNAPOI' : 'SĂGEȚI ALEGI   ENTER START   ESC ÎNAPOI', W / 2, H - 10, 1, '#fff4e0', 'center');
 }
 // balonul celor care revin și steagul de la distanța recordului
 function drawRaceFx() {
@@ -2149,23 +2183,25 @@ function drawRaceHUD() {
   // bara de viteză
   ctx.fillStyle = '#2b1d2e'; ctx.fillRect(W / 2 - 26, 18, 52, 5);
   const k = Math.max(0.03, Math.min(1, raceK())); ctx.fillStyle = k < 0.4 ? '#9af08a' : k < 0.75 ? '#ffd93d' : '#ff6b6b'; ctx.fillRect(W / 2 - 25, 19, Math.round(50 * k), 3);
-  text(t('RECORD ') + Math.max(raceBest, race.m) + ' M', W - 6, muted ? 24 : 16, 1, race.m > raceBest ? '#9af08a' : '#c9b8e8', 'right');
+  const rec = raceRecord();
+  text(t(race.day ? 'RECORD AZI ' : 'RECORD ') + Math.max(rec, race.m) + ' M', W - 6, muted ? 24 : 16, 1, race.m > rec ? '#9af08a' : '#c9b8e8', 'right');
 }
 function drawRaceOver() {
-  panel(40, 92);
+  panel(race.day ? 28 : 40, race.day ? 104 : 92);
+  if (race.day) text(t('CURSA ZILEI') + ' ' + dayText(race.day) + ' - ' + t(twoP ? '2 JUCĂTORI' : '1 JUCĂTOR'), W / 2, 36, 1, '#8fe0c8', 'center');
   text(race.m + ' M', W / 2, 48, 4, '#ffd93d', 'center', '#4b2a9a');
   if (race.isNew) text('RECORD NOU!', W / 2, 74, 2, blink() ? '#9af08a' : '#ffffff', 'center');
-  else text(t('RECORD ') + raceBest + ' M', W / 2, 77, 1, '#9af08a', 'center');
+  else text(t(race.day ? 'RECORD AZI ' : 'RECORD ') + raceRecord() + ' M', W / 2, 77, 1, '#9af08a', 'center');
   text(t('SCOR ') + score + t('   PUNCTE STRÂNSE ') + bank, W / 2, 92, 1, '#fff', 'center');
   if (newUnlocks.length) text(t('ACCESORIU NOU: ') + newUnlocks[Math.floor(frame / 90) % newUnlocks.length].split(': ').map(t).join(': '), W / 2, 102, 1, '#8fe0c8', 'center');
   if (IS_TOUCH) { text('< MENIU', W / 4, 116, 1, '#c9b8e8', 'center'); text('DIN NOU >', W * 3 / 4, 116, 1, '#ffd93d', 'center'); }
   else text('ENTER: DIN NOU   ESC: MENIU', W / 2, 116, 1, blink() ? '#ffffff' : '#c9b8e8', 'center');
 }
-Object.assign(TR.en, { 'CURSA NESFÂRȘITĂ': 'ENDLESS RUN', 'RECORD NOU!': 'NEW BEST!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'YOU RUN ON YOUR OWN, FASTER AND FASTER. JUMP!', '< FRÂNEZI   > GRĂBEȘTI': '< SLOW DOWN   > SPEED UP', 'ATINGE AICI: ÎNAPOI': 'TAP HERE: BACK', 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI': 'UP/DOWN CHOOSE   ENTER START   ESC BACK', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: AGAIN   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'AGAIN >', '6 CURSĂ': '6 RUN', 'TERMINĂ CURSA': 'END THE RUN', '5 TERMINĂ CURSA': '5 END THE RUN' });
-Object.assign(TR.it, { 'CURSA NESFÂRȘITĂ': 'CORSA INFINITA', 'RECORD NOU!': 'NUOVO RECORD!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'CORRI DA SOLO, SEMPRE PIÙ VELOCE. SALTA GLI OSTACOLI!', '< FRÂNEZI   > GRĂBEȘTI': '< FRENI   > ACCELERI', 'ATINGE AICI: ÎNAPOI': 'TOCCA QUI: INDIETRO', 'SUS/JOS ALEGI   ENTER START   ESC ÎNAPOI': 'SU/GIÙ SCEGLI   ENTER VIA   ESC INDIETRO', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: ANCORA   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'ANCORA >', '6 CURSĂ': '6 CORSA', 'TERMINĂ CURSA': 'FINE CORSA', '5 TERMINĂ CURSA': '5 FINE CORSA' });
+Object.assign(TR.en, { 'CURSA NESFÂRȘITĂ': 'ENDLESS RUN', 'RECORD NOU!': 'NEW BEST!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'YOU RUN ON YOUR OWN, FASTER AND FASTER. JUMP!', '< FRÂNEZI   > GRĂBEȘTI': '< SLOW DOWN   > SPEED UP', 'ATINGE AICI: ÎNAPOI': 'TAP HERE: BACK', 'SĂGEȚI ALEGI   ENTER START   ESC ÎNAPOI': 'ARROWS CHOOSE   ENTER START   ESC BACK', 'LA ÎNTÂMPLARE': 'RANDOM', 'CURSA ZILEI': 'DAILY RUN', '2 JUCĂTORI': '2 PLAYERS', 'RECORD AZI': 'BEST TODAY', 'ACELAȘI DRUM PENTRU TOȚI, PÂNĂ LA MIEZUL NOPȚII': 'SAME ROAD FOR EVERYONE, UNTIL MIDNIGHT', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: AGAIN   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'AGAIN >', '6 CURSĂ': '6 RUN', 'TERMINĂ CURSA': 'END THE RUN', '5 TERMINĂ CURSA': '5 END THE RUN' });
+Object.assign(TR.it, { 'CURSA NESFÂRȘITĂ': 'CORSA INFINITA', 'RECORD NOU!': 'NUOVO RECORD!', 'ALERGI SINGUR, TOT MAI REPEDE. SARI PESTE OBSTACOLE!': 'CORRI DA SOLO, SEMPRE PIÙ VELOCE. SALTA GLI OSTACOLI!', '< FRÂNEZI   > GRĂBEȘTI': '< FRENI   > ACCELERI', 'ATINGE AICI: ÎNAPOI': 'TOCCA QUI: INDIETRO', 'SĂGEȚI ALEGI   ENTER START   ESC ÎNAPOI': 'FRECCE SCEGLI   ENTER VIA   ESC INDIETRO', 'LA ÎNTÂMPLARE': 'A CASO', 'CURSA ZILEI': 'CORSA DEL GIORNO', '2 JUCĂTORI': '2 GIOCATORI', 'RECORD AZI': 'RECORD DI OGGI', 'ACELAȘI DRUM PENTRU TOȚI, PÂNĂ LA MIEZUL NOPȚII': 'STESSA STRADA PER TUTTI, FINO A MEZZANOTTE', 'ENTER: DIN NOU   ESC: MENIU': 'ENTER: ANCORA   ESC: MENU', '< MENIU': '< MENU', 'DIN NOU >': 'ANCORA >', '6 CURSĂ': '6 CORSA', 'TERMINĂ CURSA': 'FINE CORSA', '5 TERMINĂ CURSA': '5 FINE CORSA' });
 
 function startGame(two = false, from = 0) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = from; loadLevel(from); state = 'play'; SFX.start(); if (two) SFX.coo();
+  race = null; twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; levelIdx = from; loadLevel(from); state = 'play'; SFX.start(); if (two) SFX.coo();
   // prima dată: povestea de la început (se poate revedea din setări)
   if (from === 0 && !storySeen()) startStory('intro', () => { state = 'play'; banner = 130; musStep = 0; });
 }
@@ -5075,9 +5111,9 @@ function toggleFullscreen() {
 }
 // șterge punctele, recordul și accesoriile (broscoiul cumpărat rămâne al tău)
 function resetProgress() {
-  bank = 0; wallet = 0; best = 0; raceBest = 0; newUnlocks = [];
+  bank = 0; wallet = 0; best = 0; raceBest = 0; dayBest = { d: '', b: [0, 0] }; newUnlocks = [];
   acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
-  try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); } catch (e) {}
+  try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); localStorage.removeItem('mitu_cursa_zi'); } catch (e) {}
   msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn();
   saveAcc(); SFX.boom(); floatMsg = 120;
 }
@@ -5258,7 +5294,7 @@ function draw() {
   drawWorld(); if (race) drawRaceFx(); drawHUD();
   if (flashT > 0 && SET.tremur) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
   if (superT > 0 && state !== 'title') drawSuper();
-  if (race && state === 'play' && banner > 0) text(race.stage || banner < 40 ? LEVELS[levelIdx].name : 'CURSA NESFÂRȘITĂ', W / 2, 34, race.stage ? 1 : 2, '#fff', 'center');
+  if (race && state === 'play' && banner > 0) text(race.stage || banner < 40 ? LEVELS[levelIdx].name : race.day ? 'CURSA ZILEI' : 'CURSA NESFÂRȘITĂ', W / 2, 34, race.stage ? 1 : 2, '#fff', 'center');
   else if (state === 'play' && banner > 0) {
     panel(58, 42);
     text(t('NIVEL ') + (levelIdx + 1), W / 2, 66, 2, '#ffd93d', 'center');
@@ -5528,7 +5564,7 @@ const twoParam = new URLSearchParams(location.search).get('jucatori') === '2';
 const storyParam = new URLSearchParams(location.search).get('poveste');
 if (lvParam >= 1 && lvParam <= LEVELS.length) { startGame(twoParam); story = null; state = 'play'; levelIdx = lvParam - 1; loadLevel(levelIdx); }
 else if (storyParam === 'intro' || storyParam === 'final') { twoP = twoParam; startStory(storyParam === 'final' ? 'outro' : 'intro', () => { state = 'title'; }); story.t = +(new URLSearchParams(location.search).get('t') || 0); }
-else if (new URLSearchParams(location.search).has('cursa')) startRace(twoParam); // ?cursa=1
+else if (new URLSearchParams(location.search).has('cursa')) startRace(twoParam, new URLSearchParams(location.search).get('cursa') === 'zilei'); // ?cursa=1 sau ?cursa=zilei
 else if (twoParam) menuSel = 1;
 requestAnimationFrame(loop);
 }

@@ -116,7 +116,16 @@ Din meniul de start alegi **Cursa nesfârșită** (tasta **6**, sau butonul **�
 - **Recordul cursei** se măsoară în metri și e separat de recordul jocului. Pe drum, un steag galben arată locul recordului. Scorul din cursă se adaugă la punctele strânse, deci ajută la accesorii.
 - Dificultatea din setări schimbă viețile și viteza.
 
-Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`.
+### Cursa zilei 📅
+
+În meniul cursei alegi sus **La întâmplare** sau **Cursa zilei** (← → sau atingi butonul). La cursa zilei, drumul e același pentru toți până la miezul nopții, ca să puteți compara metrii. A doua zi e alt drum.
+
+- Se joacă mereu pe dificultatea NORMAL, orice ai alege în setări, ca să fie corect.
+- **Recordul de azi** e separat pentru unu și doi jucători și o ia de la zero în fiecare zi. Metrii contează și la recordul cursei.
+- La final scriu data, numărul de jucători și metrii, deci poți trimite o captură prietenilor.
+- Pentru cine schimbă codul: tot ce ține de drum folosește `rnd` sau `roadRnd`, nu `Math.random`.
+
+Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`. Cursa zilei: `index.html?cursa=zilei`, sau pentru altă zi `index.html?cursa=zilei&zi=2026-12-29`.
 
 ## Premiile de la final 🏆
 
@@ -150,7 +159,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, recordul de azi, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
