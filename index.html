@@ -1373,11 +1373,14 @@ Object.assign(TR.en, { 'GUGU, ZBOARĂ PE RAFT LA PÂRGHIE!': 'GUGU, FLY UP TO TH
 Object.assign(TR.it, { 'GUGU, ZBOARĂ PE RAFT LA PÂRGHIE!': 'GUGU, VOLA ALLA LEVA SULLA MENSOLA!', 'GUGU, PÂRGHIA E LIBERĂ! ZBOARĂ LA EA!': 'GUGU, LA LEVA È LIBERA! VOLA LÌ!', 'BROSCOI, SARI ȘI ATINGE CRISTALUL CU LIMBA!': 'RANOCCHIO, SALTA E TOCCA IL CRISTALLO CON LA LINGUA!', 'MIȚU, SARI ȘI LOVEȘTE CRISTALUL CU MAGIA!': 'MIȚU, SALTA E COLPISCI IL CRISTALLO CON LA MAGIA!', 'STAȚI AMÂNDOI PE PLĂCI, UNUL SUS ȘI UNUL JOS!': 'STATE SULLE DUE PIASTRE, UNO SU E UNO GIÙ!', 'ACUM ȚINE-I POARTA PRIETENULUI: STAI PE PLACĂ!': 'ORA TIENI APERTO PER L\'AMICO: STAI SULLA PIASTRA!', 'GUGU, STAI PE PLACA DE SUS CÂT TRECE PRIETENUL!': 'GUGU, RESTA SULLA PIASTRA IN ALTO MENTRE L\'AMICO PASSA!' });
 
 // ================== FIZICĂ ==================
+// mișcarea se face în pași de cel mult un bloc, ca nimeni să nu treacă prin ziduri sau porți când aleargă foarte repede
 function moveX(o) {
-  o.x += o.vx;
-  const top = Math.floor(o.y / T), bot = Math.floor((o.y + o.h - 0.01) / T);
-  if (o.vx > 0) { const tx = Math.floor((o.x + o.w) / T); for (let ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = tx * T - o.w; return true; } }
-  else if (o.vx < 0) { const tx = Math.floor(o.x / T); for (let ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = (tx + 1) * T; return true; } }
+  const n = Math.max(1, Math.ceil(Math.abs(o.vx) / T)), top = Math.floor(o.y / T), bot = Math.floor((o.y + o.h - 0.01) / T);
+  for (let k = 0; k < n; k++) {
+    o.x += o.vx / n;
+    if (o.vx > 0) { const tx = Math.floor((o.x + o.w) / T); for (let ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = tx * T - o.w; return true; } }
+    else if (o.vx < 0) { const tx = Math.floor(o.x / T); for (let ty = top; ty <= bot; ty++) if (solid(tx, ty)) { o.x = (tx + 1) * T; return true; } }
+  }
   return false;
 }
 function moveY(o) {
