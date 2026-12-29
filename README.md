@@ -52,6 +52,19 @@ Pe ecranul de start alege **2 JUCĂTORI** (cu ↑ ↓ și Enter, sau apasă dire
 
 Pentru testare: `index.html?nivel=4&jucatori=2`.
 
+## Puzzle-uri în doi 🚪
+
+Când jucați în doi, în nivelurile fără boss apar camere cu câte o **poartă care se deschide doar împreună** (una pe nivel în prima lume, două pe nivel în celelalte). Raftul e prea sus pentru săritura lui Mițu, dar Gugu ajunge la el dând din aripi. Un mesaj de sus vă spune ce aveți de făcut:
+
+- **Pârghia:** Gugu zboară pe raft și trage pârghia.
+- **Plăcile:** unul stă pe placa de jos și celălalt pe cea de pe raft, în același timp.
+- **Cristalul:** Mițu sare și lovește cristalul cu magia, apoi Gugu poate trage pârghia care era închisă în balonul de lumină.
+- **Schimbul:** Gugu ține poarta deschisă pentru Mițu, apoi Mițu i-o ține deschisă lui Gugu.
+
+Fiecare poartă rezolvată aduce **300 de puncte** și câteva monede. Cu un singur jucător camerele nu apar deloc, iar dacă unul dintre voi rămâne fără vieți, porțile se deschid singure.
+
+Camerele se adaugă din tabelul `DUO` din `index.html`, fără să schimbi hărțile: numărul nivelului, felul camerei și cam pe unde vine în nivel (0 = început, 1 = steag).
+
 ## Dragonul de pe cer 🐉
 
 În nivelurile 1–3, dragonul trece din când în când pe cer, deasupra voastră. E doar decor: nu atacă și nu poate fi lovit.

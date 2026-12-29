@@ -373,7 +373,7 @@ const THEMES = [
   { sky: ['#141a44', '#2c2a6c', '#7a4a7a'], far: ['pyramids', '#4c3c70'], near: ['columns', '#33264e'], stars: 1, moon: 1, palm: 1, torch: 1,
     ground: { dirt: ['#a87c4a', '#866038', '#c49a62'], top: ['#d9ac64', '#f2d08a', '#a87c3e'] }, stone: { m: '#5e4430', s: '#b88c54', l: '#d9ac64', S: '#9a7244' } },
 ];
-const SOLID = '#BC=LO'; // O = cutie de lemn (se sparge)
+const SOLID = '#BC=LO|_'; // | și _ = poarta și raftul din puzzle-urile în doi, O = cutie de lemn (se sparge)
 
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
@@ -1077,7 +1077,7 @@ const LASER_T = 34;     // cât ține raza laser // cât de departe pot fi cei d
 
 function loadLevel(i) {
   const lv = LEVELS[i]; lvlHit = false; race = null;
-  tiles = lv.map.map(r => r.split(''));
+  tiles = duoRooms(i, lv.map).map(r => r.split(''));
   LW = tiles[0].length; theme = THEMES[i % THEMES.length];
   enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; statue = null; flag = null; floats.length = 0;
   for (let y = 0; y < tiles.length; y++) for (let x = 0; x < LW; x++) {
@@ -1112,7 +1112,7 @@ function placeCrate() {
   for (let y = 1; y < tiles.length - 1; y++) for (let x = 3; x < LW - 3; x++) {
     if (tiles[y][x] !== '.' || tiles[y - 1][x] !== '.') continue;
     if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
-    if (Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
+    if (duoAt(x) || Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
     ok.push([x, y]);
   }
   if (!ok.length) return;
@@ -1138,7 +1138,8 @@ function newPlayer(x, y, kind, ctl, slot = 0) {
 const tileAt = (tx, ty) => (ty < 0 || ty >= tiles.length || tx < 0 || tx >= LW) ? '.' : tiles[ty][tx];
 function solid(tx, ty) {
   if (tx < 0 || tx >= LW) return true;
-  if (ty < 0 || ty >= tiles.length) return false;
+  if (ty < 0) return tiles[0][tx] === '|'; // peste poarta unui puzzle nu se poate zbura
+  if (ty >= tiles.length) return false;
   return SOLID.includes(tiles[ty][tx]);
 }
 const isWater = c => c === 'w' || c === 'L';
@@ -1148,6 +1149,190 @@ function nearestPlayer(x) {
   for (const p of players) if (Math.abs(p.x - x) < Math.abs(best.x - x)) best = p;
   return best;
 }
+
+// ================== PUZZLE-URI ÎN DOI (doar când joacă și Mițu, și Gugu) ==================
+// Când jucați în doi, în drum se adaugă câte o cameră cu o poartă care se deschide numai împreună.
+// Singur, camerele nu există deloc: harta din LEVELS rămâne exact cum e scrisă.
+// Dacă unul dintre voi rămâne fără vieți, toate porțile se deschid singure, ca celălalt să poată termina nivelul.
+// Feluri de camere:
+//   parghie = Gugu zboară pe raft și trage pârghia
+//   placi   = Mițu stă pe placa de jos și Gugu pe cea de pe raft, în același timp
+//   cristal = Mițu aprinde cristalul cu magia, apoi pârghia lui Gugu iese din balonul de lumină
+//   schimb  = Gugu ține poarta deschisă pentru Mițu, apoi Mițu o ține deschisă pentru Gugu
+// Camera nouă = un rând aici: numărul nivelului (de la 0) și [felul, cam pe unde vine în nivel: 0 = început, 1 = steag]
+const DUO = {
+  0: [['parghie', 0.45]],
+  1: [['placi', 0.5]],
+  2: [['cristal', 0.55]],
+  4: [['schimb', 0.35], ['parghie', 0.7]],
+  5: [['cristal', 0.4], ['placi', 0.75]],
+  6: [['placi', 0.3], ['schimb', 0.7]],
+  8: [['parghie', 0.3], ['cristal', 0.7]],
+  9: [['schimb', 0.4], ['placi', 0.75]],
+  10: [['cristal', 0.35], ['schimb', 0.7]],
+  12: [['placi', 0.35], ['parghie', 0.7]],
+  13: [['schimb', 0.4], ['cristal', 0.7]],
+  14: [['cristal', 0.3], ['schimb', 0.65]],
+};
+// | = poartă, _ = raft; pe raft (la 4 blocuri de pământ) ajunge doar Gugu
+const DUO_W = 15, DUO_GATE = 9, DUO_SHELF = 4, DUO_OPEN = 36, DUO_GRACE = 14, DUO_HOLD = 30;
+let duo = [];
+// pune camerele în hartă; întoarce harta cea nouă (rânduri de text, ca în LEVELS)
+function duoRooms(i, map) {
+  duo = [];
+  if (!twoP || !DUO[i]) return map;
+  const at = (x, y) => map[y][x] || '.', w = map[0].length, fx = map[8].indexOf('F'), px = map[8].indexOf('P');
+  if (fx < 0) return map;
+  // locul bun: pământ neted de o parte și de alta, fără țepi sau blocuri lângă perete
+  const fits = x => {
+    for (let k = x - 2; k <= x + 1; k++) {
+      if (!'#C'.includes(at(k, 9)) || !'#C'.includes(at(k, 10))) return false;
+      for (let y = 0; y < 9; y++) if (SOLID.includes(at(k, y)) || at(k, y) === '^') return false;
+    }
+    return true;
+  };
+  const cuts = [];
+  for (const [kind, f] of DUO[i]) {
+    const want = Math.round(px + (fx - px) * f); let best = -1;
+    for (let x = px + 6; x < fx - 5; x++) if (fits(x) && !cuts.some(c => Math.abs(c.x - x) < 8) && (best < 0 || Math.abs(x - want) < Math.abs(best - want))) best = x;
+    if (best >= 0) cuts.push({ x: best, kind });
+  }
+  cuts.sort((a, b) => a.x - b.x);
+  cuts.forEach((c, n) => {
+    const x = c.x + n * DUO_W, gx = x + DUO_GATE;
+    map = map.map((row, y) => {
+      let mid = '.'.repeat(DUO_W); const put = (k, ch) => { mid = mid.slice(0, k) + ch + mid.slice(k + ch.length); };
+      if (y >= 9) mid = row[x - 1].repeat(DUO_W);
+      else { put(DUO_GATE, '|'); if (y === 5) put(DUO_SHELF - 1, '___'); if (y === 7) put(DUO_GATE + 2, 'ccc'); if (y === 8) { put(1, 'f'); put(DUO_W - 1, 'f'); } }
+      return row.slice(0, x) + mid + row.slice(x);
+    });
+    const plate = (tx, ty) => ({ x: tx * T, y: ty * T + 12, w: 16, h: 4, on: false });
+    const r = { kind: c.kind, x0: x, gx, solved: false, open: 0, want: false, keep: 0, hold: 0, wake: 0, t: 0, plates: [], lever: null, gem: null };
+    const sx = x + DUO_SHELF;
+    if (c.kind === 'parghie' || c.kind === 'cristal') r.lever = { x: sx * T, y: 4 * T, w: 16, h: 16, on: 0 };
+    if (c.kind === 'cristal') r.gem = { x: gx * T - 14, y: 6 * T, w: 13, h: 15, on: 0 };
+    if (c.kind === 'placi') r.plates = [plate(sx, 4), plate(gx - 2, 8)];
+    if (c.kind === 'schimb') r.plates = [plate(sx, 4), plate(gx + 3, 8)];
+    duo.push(r);
+  });
+  return map;
+}
+const duoAt = tx => duo.some(r => tx >= r.x0 && tx < r.x0 + DUO_W);
+function duoWall(r, on) { for (let y = 0; y < 9; y++) if (tiles[y][r.gx] === (on ? '.' : '|')) tiles[y][r.gx] = on ? '|' : '.'; }
+// e cineva chiar sub poartă? atunci nu coboară
+const duoUnder = r => [...players, ...enemies.filter(e => e.alive)].some(o => o.x < (r.gx + 1) * T + 1 && o.x + o.w > r.gx * T - 1);
+function duoSolve(r, alone = false) {
+  r.solved = true; r.want = true; SFX.yay();
+  if (alone) return;
+  SFX.heart(); score += 300; floatText('300', r.gx * T + 8, 5 * T);
+  puff(r.gx * T + 8, 6 * T, 22, SPARK, 2.4, 1.4);
+}
+function updateDuo() {
+  for (const r of duo) {
+    r.t++;
+    if (r.solved) { /* rămâne deschisă */ }
+    else if (players.length < 2) duoSolve(r, true);
+    else {
+      for (const pl of r.plates) {
+        const on = players.some(p => p.onGround && p.x + p.w > pl.x + 1 && p.x < pl.x + pl.w - 1 && Math.abs(p.y + p.h - (pl.y + pl.h)) < 2);
+        if (on && !pl.on) SFX.bump(); pl.on = on;
+      }
+      if (r.gem && !r.gem.on && duoMagic(r.gem)) { r.gem.on = 1; SFX.magic(); SFX.charged(); puff(r.gem.x + 6, r.gem.y + 7, 16, SPARK, 2); puff(r.lever.x + 8, r.lever.y + 6, 16, STORM, 1.8); }
+      if (r.lever && (!r.gem || r.gem.on) && players.some(p => overlap(p, r.lever))) { r.lever.on = 1; SFX.stomp(); duoSolve(r); }
+      if (r.kind === 'placi') {
+        if (r.plates.every(p => p.on)) { if (++r.hold % 10 === 0) SFX.zap(); if (r.hold >= DUO_HOLD) duoSolve(r); } else r.hold = 0;
+      }
+      if (r.kind === 'schimb') {
+        r.keep = r.plates.some(p => p.on) ? DUO_GRACE : Math.max(0, r.keep - 1);
+        r.want = r.keep > 0;
+        if (players.every(p => p.x > (r.gx + 1) * T)) duoSolve(r);
+      }
+    }
+    if (r.want && r.open < DUO_OPEN) {
+      if (r.open % 8 === 0) tone(150 + r.open * 3, 0.05, 'square', 0.03, 30);
+      if (++r.open === DUO_OPEN >> 1) duoWall(r, false);
+    } else if (!r.want && r.open > 0 && (r.open > DUO_OPEN >> 1 || !duoUnder(r) || tiles[8][r.gx] === '|')) {
+      if (--r.open === (DUO_OPEN >> 1) - 1) { duoWall(r, true); SFX.stomp(); }
+    }
+  }
+}
+// cristalul se aprinde de la steaua, laserul sau petalele lui Mițu (ori de la limba broscoiului); penele lui Gugu nu ajung
+function duoMagic(g) {
+  for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; if (!b.feather && overlap(g, { x: b.x - 4, y: b.y - 4, w: 8, h: 8 })) { bolts.splice(i, 1); return true; } }
+  if (petals.some(q => overlap(g, { x: q.x - 2, y: q.y - 2, w: 4, h: 4 }))) return true;
+  return players.some(p => (p.laser > 0 && overlap(g, laserBeam(p))) || (p.tongue > 0 && overlap(g, { x: p.face > 0 ? p.x + p.w : p.x - 32, y: p.y, w: 32, h: 10 })));
+}
+// ce trebuie făcut acum, scris sus pe ecran cât timp sunteți lângă poartă
+function duoHint() {
+  for (const r of duo) {
+    if (r.solved || !players.some(p => p.x > r.x0 * T - 16 && p.x < (r.x0 + DUO_W) * T)) continue;
+    if (r.kind === 'parghie') return 'GUGU, ZBOARĂ PE RAFT LA PÂRGHIE!';
+    if (r.kind === 'cristal') return r.gem.on ? 'GUGU, PÂRGHIA E LIBERĂ! ZBOARĂ LA EA!' : p1Kind === 'frog' ? 'BROSCOI, SARI ȘI ATINGE CRISTALUL CU LIMBA!' : 'MIȚU, SARI ȘI LOVEȘTE CRISTALUL CU MAGIA!';
+    if (r.kind === 'placi') return 'STAȚI AMÂNDOI PE PLĂCI, UNUL SUS ȘI UNUL JOS!';
+    const past = players.filter(p => p.x > (r.gx + 1) * T);
+    return past.length ? 'ACUM ȚINE-I POARTA PRIETENULUI: STAI PE PLACĂ!' : 'GUGU, STAI PE PLACA DE SUS CÂT TRECE PRIETENUL!';
+  }
+  return '';
+}
+function drawDuo(cx) {
+  const K = '#2b1d2e', box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  for (const r of duo) {
+    const ox = r.x0 * T - cx; if (ox > W + 8 || ox < -DUO_W * T - 16) continue;
+    // raftul: scândură pe două console aurii
+    const sx = ox + (DUO_SHELF - 1) * T, sy = 5 * T;
+    box(sx - 1, sy, 3 * T + 2, 9, K); box(sx, sy + 1, 3 * T, 7, '#b07a4a'); box(sx, sy + 1, 3 * T, 2, '#e0b07a'); box(sx, sy + 6, 3 * T, 2, '#8a5a3a');
+    for (let k = 1; k < 3; k++) box(sx + k * T, sy + 1, 1, 7, '#5e3a22');
+    for (const bx of [sx + 4, sx + 3 * T - 10]) { box(bx, sy + 9, 6, 3, K); box(bx + 1, sy + 9, 4, 2, '#ffd93d'); box(bx + 2, sy + 12, 2, 2, K); }
+    // poarta: două turnulețe cu un grilaj care urcă; deasupra, o perdea de lumină până la cer
+    const gx = r.gx * T - cx, k = Math.min(1, r.open / DUO_OPEN), top = 3 * T;
+    if (k < 1) {
+      ctx.globalAlpha = (1 - k) * (0.4 + 0.12 * Math.sin(frame * 0.08));
+      box(gx + 2, 0, 12, top - 2, '#b388ff'); box(gx + 6, 0, 4, top - 2, '#fff6b0');
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) box(gx + 3 + (i * 5) % 10, top - 4 - ((frame >> 1) + i * 13) % (top - 4), 1, 2, i % 2 ? '#ffffff' : '#ffd93d');
+      const bot = 9 * T - Math.round(k * (6 * T - 16)), y0 = top + 12;
+      for (const bx of [2, 7, 12]) { box(gx + bx - 1, y0, 4, bot - y0, K); box(gx + bx, y0, 2, bot - y0 - 2, '#9aa3b8'); box(gx + bx, y0, 1, bot - y0 - 2, '#d6dbe6'); }
+      for (let y = bot - 12; y > y0; y -= 18) { box(gx, y - 1, 16, 4, K); box(gx + 1, y, 14, 2, '#c08a2a'); }
+    }
+    box(gx - 3, top - 2, 22, 15, K); box(gx - 2, top - 1, 20, 13, '#8f86aa'); box(gx - 2, top - 1, 20, 3, '#c4bcd6'); box(gx - 2, top + 9, 20, 3, '#5e5478');
+    box(gx + 5, top + 2, 6, 6, K); box(gx + 6, top + 3, 4, 4, r.solved ? '#9af08a' : r.want ? '#ffd93d' : '#ff6b6b');
+    // plăcile
+    r.plates.forEach((p, i) => {
+      const x = p.x - cx, h = p.on || r.solved ? 2 : 4, lit = p.on || r.solved, y = p.y + 4 - h;
+      box(x, y - 1, 16, h + 1, K); box(x + 1, y, 14, h, lit ? '#5ccf5c' : '#ffd93d'); box(x + 1, y, 14, 1, lit ? '#c8ffb8' : '#fff6b0');
+      if (!lit) duoMark(x + 8, p.y - 12, i === 0);
+    });
+    if (r.kind === 'placi' && r.hold > 0 && !r.solved) { box(gx - 3, top + 15, 22, 5, K); box(gx - 2, top + 16, Math.round(20 * r.hold / DUO_HOLD), 3, '#9af08a'); }
+    // cristalul prins de poartă
+    if (r.gem) {
+      const g = r.gem, x = g.x - cx, y = g.y, a = g.on ? ['#fff6b0', '#ffd93d', '#e8a317'] : ['#d8c4ff', '#8a6ad0', '#4b2a9a'];
+      if (!r.solved || k < 1) {
+        if (g.on) { ctx.globalAlpha = 0.35; pDisc(x + 6, y + 7, 11 + Math.round(Math.sin(frame * 0.15)), '#ffd93d'); ctx.globalAlpha = 1; }
+        for (let i = 0; i < 14; i++) { const h = i < 5 ? i + 2 : i < 9 ? 6 : 14 - i; box(x + 6 - h, y + i, h * 2, 1, K); if (h > 1 && i < 13) { box(x + 7 - h, y + i, h - 1, 1, a[0]); box(x + 6, y + i, h - 1, 1, i % 5 === 4 ? a[2] : a[1]); } }
+        if (!g.on) { if (frame % 40 < 20) drawStar(x + 2, y - 5, false); }
+      }
+    }
+    // pârghia, eventual închisă într-un balon de lumină
+    if (r.lever) {
+      const l = r.lever, x = l.x - cx, y = l.y, locked = r.gem && !r.gem.on && !r.solved, d = l.on ? 1 : -1;
+      for (let i = 0; i < 9; i++) box(x + 6 + Math.round(d * i * 0.6), y + 11 - i, 4, 2, K);
+      for (let i = 0; i < 9; i++) box(x + 7 + Math.round(d * i * 0.6), y + 11 - i, 2, 1, '#d6dbe6');
+      pDisc(x + 8 + d * 5, y + 2, 3, K); pDisc(x + 8 + d * 5, y + 2, 2, l.on ? '#5ccf5c' : '#ff4d6d'); box(x + 7 + d * 5, y + 1, 1, 1, '#ffffff');
+      box(x + 1, y + 11, 14, 5, K); box(x + 2, y + 12, 12, 3, '#8f86aa'); box(x + 2, y + 12, 12, 1, '#c4bcd6');
+      if (locked) { ctx.globalAlpha = 0.45; pDisc(x + 8, y + 6, 11, '#8fd3ff'); ctx.globalAlpha = 1; for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + frame * 0.03; box(x + 7 + Math.round(Math.cos(an) * 11), y + 6 + Math.round(Math.sin(an) * 11), 2, 2, '#ffffff'); } }
+      else if (!l.on && !r.solved) duoMark(x + 8, y - 12, true);
+    }
+  }
+}
+// semnul de deasupra: săgeată = aici trebuie să ajungă cineva; cu pană = e treaba lui Gugu
+function duoMark(x, y, wing) {
+  y += Math.round(Math.sin(frame * 0.1) * 2);
+  if (wing) ctx.drawImage(FEATHER, x - 4, y - 7);
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 5 + i, y + i, 11 - i * 2, 2); }
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = '#ffd93d'; ctx.fillRect(x - 3 + i, y + i, 7 - i * 2, 1); }
+}
+Object.assign(TR.en, { 'GUGU, ZBOARĂ PE RAFT LA PÂRGHIE!': 'GUGU, FLY UP TO THE LEVER ON THE SHELF!', 'GUGU, PÂRGHIA E LIBERĂ! ZBOARĂ LA EA!': 'GUGU, THE LEVER IS FREE! FLY TO IT!', 'BROSCOI, SARI ȘI ATINGE CRISTALUL CU LIMBA!': 'FROGGY, JUMP AND LICK THE CRYSTAL!', 'MIȚU, SARI ȘI LOVEȘTE CRISTALUL CU MAGIA!': 'MIȚU, JUMP AND HIT THE CRYSTAL WITH MAGIC!', 'STAȚI AMÂNDOI PE PLĂCI, UNUL SUS ȘI UNUL JOS!': 'STAND ON BOTH PLATES, ONE UP AND ONE DOWN!', 'ACUM ȚINE-I POARTA PRIETENULUI: STAI PE PLACĂ!': 'NOW HOLD THE GATE FOR YOUR FRIEND: STAND ON THE PLATE!', 'GUGU, STAI PE PLACA DE SUS CÂT TRECE PRIETENUL!': 'GUGU, STAY ON THE UPPER PLATE WHILE YOUR FRIEND GOES!' });
+Object.assign(TR.it, { 'GUGU, ZBOARĂ PE RAFT LA PÂRGHIE!': 'GUGU, VOLA ALLA LEVA SULLA MENSOLA!', 'GUGU, PÂRGHIA E LIBERĂ! ZBOARĂ LA EA!': 'GUGU, LA LEVA È LIBERA! VOLA LÌ!', 'BROSCOI, SARI ȘI ATINGE CRISTALUL CU LIMBA!': 'RANOCCHIO, SALTA E TOCCA IL CRISTALLO CON LA LINGUA!', 'MIȚU, SARI ȘI LOVEȘTE CRISTALUL CU MAGIA!': 'MIȚU, SALTA E COLPISCI IL CRISTALLO CON LA MAGIA!', 'STAȚI AMÂNDOI PE PLĂCI, UNUL SUS ȘI UNUL JOS!': 'STATE SULLE DUE PIASTRE, UNO SU E UNO GIÙ!', 'ACUM ȚINE-I POARTA PRIETENULUI: STAI PE PLACĂ!': 'ORA TIENI APERTO PER L\'AMICO: STAI SULLA PIASTRA!', 'GUGU, STAI PE PLACA DE SUS CÂT TRECE PRIETENUL!': 'GUGU, RESTA SULLA PIASTRA IN ALTO MENTRE L\'AMICO PASSA!' });
 
 // ================== FIZICĂ ==================
 function moveX(o) {
@@ -1488,6 +1673,7 @@ function updatePlay() {
   if (race) { raceTick(); if (state !== 'play') return; }
   for (const p of [...players]) { updatePlayer(p); if (state !== 'play') return; }
 
+  updateDuo();
   updateBolts();
   for (const p of players) { updateLaser(p); updateTongue(p); }
   updateStrikes();
@@ -2044,7 +2230,7 @@ function raceStage(first) {
   }
 }
 function startRace(two) {
-  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false;
+  twoP = two; score = 0; lives = [dif().lives, dif().lives]; coinCount = 0; lvlHit = false; duo = [];
   race = { stage: 0, off: 0, m: 0, v: raceSpeed(0), best: raceBest, passed: false, isNew: false };
   enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
   dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
@@ -4762,6 +4948,7 @@ function drawWorld() {
     else if (t === 'L') { drawWater(x, y, sx, sy); if (theme.gondola) drawGondola(x, y, sx, sy); else if (theme.nile) drawNileRide(x, y, sx, sy); else drawLily(x, sx, sy); }
     else if (t === 'l' && theme.torch) drawFlame(sx + 8, sy + T - 32, x);
   }
+  drawDuo(cx);
   if (flag) {
     const fx = flag.x - cx;
     if (fx > -30 && fx < W + 10) {
@@ -5189,6 +5376,7 @@ function drawHUD() {
   }
   players.forEach((p, k) => { if (p.candy) { const hx = twoP ? 104 : 34 + k * 10, hy = twoP ? 5 + p.slot * 10 : 15; drawLolly(hx, hy, 1, p.candyGold);
     if (p.gold > 0) { ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 10, hy + 3, 22, 4); ctx.fillStyle = '#ffd93d'; ctx.fillRect(hx + 11, hy + 4, Math.ceil(20 * p.gold / GOLD_T), 2); } } });
+  if (duo.length && banner <= 0 && state === 'play') { const s = t(duoHint()); if (s) { ctx.fillStyle = 'rgba(43,29,46,.72)'; ctx.fillRect(Math.floor(W / 2 - s.length * 2) - 5, 30, s.length * 4 + 9, 13); text(s, W / 2, 34, 1, '#fff6b0', 'center'); } }
   if (race) drawRaceHUD();
   else text(t('NIVEL ') + (levelIdx + 1), W / 2, 6, 1, '#fff', 'center');
   text(t('SCOR ') + String(score).padStart(6, '0'), W - 6, 6, 1, '#fff', 'right');
