@@ -19,6 +19,27 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 
 Pe telefon apar butoane pe ecran.
 
+## Controller 🎮
+
+Conectează un controller (USB sau Bluetooth) și apasă orice buton: jocul îl recunoaște singur. Merg cele cu mapare standard (Xbox, PlayStation, Switch Pro), iar indicațiile de pe ecran arată butoanele controllerului folosit.
+
+| Xbox | PlayStation | Switch Pro | Acțiune |
+|---|---|---|---|
+| stick stânga sau cruce | la fel | la fel | mers, alegere în meniuri |
+| A | ✕ | B | săritură / zbor, OK în meniuri |
+| X sau B | □ sau ○ | Y sau A | magie / pene (ține apăsat = atacul super); B / ○ / A e și „înapoi” în meniuri |
+| LB, RB, LT, RT | L1, R1, L2, R2 | L, R, ZL, ZR | fugă |
+| Start | Options | + | pauză |
+| View | Create / Share | − | în doi: schimbă personajele între jucători |
+
+- **Un jucător**: controllerul și tastatura merg amândouă, oricând.
+- **Doi jucători, două controllere**: primul pe care apeși e Mițu, al doilea e Gugu.
+- **Doi jucători, un controller**: controllerul e Mițu, iar Gugu rămâne pe tastatură (← → ↑ ↓). Cu **View / Share / −** faceți schimb: controllerul trece la Gugu, iar Mițu la A D W X.
+- Din **pauză**: butonul de sus (Y / △ / X) deschide setările, cel din stânga (X / □ / Y) harta lumii.
+- Pe **harta lumii**: butonul de sus (Y / △ / X) deschide albumul cu cărți poștale.
+- La **accesorii**: stick-ul le schimbă pe ale tale, iar LB / RB pe ale celuilalt.
+- Dacă un controller se deconectează în timpul jocului, jocul intră singur pe pauză.
+
 ## Laserul lui Mițu ✨
 
 Ține apăsată tasta de magie (X, sau butonul ✦ pe telefon). Mițu închide ochii fericit și se leagănă, iar scânteile se adună în jurul lui. Când e gata, se aude un „ding”, îi strălucește pălăria și tremură de nerăbdare. Dă drumul tastei și jocul se oprește o clipă: în mijlocul ecranului apare un banner mov pe toată lățimea, „SUPER MIȚU! FURTUNA DE PETALE”, cu Mițu mare, o floare care crește și petale care zboară. Apoi Mițu trage o rază laser curcubeu și din bagheta lui suflă o furtună de petale de flori care lovesc doar inamicii (300 de puncte pe broască, sparg și focul dragonului). Mițu trage cu ochii strânși și gura deschisă. Raza laser:
@@ -51,6 +72,19 @@ Pe ecranul de start alege **2 JUCĂTORI** (cu ↑ ↓ și Enter, sau apasă dire
 - Nivelul se termină când unul dintre voi atinge steagul.
 
 Pentru testare: `index.html?nivel=4&jucatori=2`.
+
+## Puzzle-uri în doi 🚪
+
+Când jucați în doi, în nivelurile fără boss apar camere cu câte o **poartă care se deschide doar împreună** (una pe nivel în prima lume, două pe nivel în celelalte). Raftul e prea sus pentru săritura lui Mițu, dar Gugu ajunge la el dând din aripi. Un mesaj de sus vă spune ce aveți de făcut:
+
+- **Pârghia:** Gugu zboară pe raft și trage pârghia.
+- **Plăcile:** unul stă pe placa de jos și celălalt pe cea de pe raft, în același timp.
+- **Cristalul:** Mițu sare și lovește cristalul cu magia, apoi Gugu poate trage pârghia care era închisă în balonul de lumină.
+- **Schimbul:** Gugu ține poarta deschisă pentru Mițu, apoi Mițu i-o ține deschisă lui Gugu.
+
+Fiecare poartă rezolvată aduce **300 de puncte** și câteva monede. Cu un singur jucător camerele nu apar deloc, iar dacă unul dintre voi rămâne fără vieți, porțile se deschid singure.
+
+Camerele se adaugă din tabelul `DUO` din `index.html`, fără să schimbi hărțile: numărul nivelului, felul camerei și cam pe unde vine în nivel (0 = început, 1 = steag).
 
 ## Dragonul de pe cer 🐉
 
@@ -116,7 +150,16 @@ Din meniul de start alegi **Cursa nesfârșită** (tasta **6**, sau butonul **�
 - **Recordul cursei** se măsoară în metri și e separat de recordul jocului. Pe drum, un steag galben arată locul recordului. Scorul din cursă se adaugă la punctele strânse, deci ajută la accesorii.
 - Dificultatea din setări schimbă viețile și viteza.
 
-Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`.
+### Cursa zilei 📅
+
+În meniul cursei alegi sus **La întâmplare** sau **Cursa zilei** (← → sau atingi butonul). La cursa zilei, drumul e același pentru toți până la miezul nopții, ca să puteți compara metrii. A doua zi e alt drum.
+
+- Se joacă mereu pe dificultatea NORMAL, orice ai alege în setări, ca să fie corect.
+- **Recordul de azi** e separat pentru unu și doi jucători și o ia de la zero în fiecare zi. Metrii contează și la recordul cursei.
+- La final scriu data, numărul de jucători și metrii, deci poți trimite o captură prietenilor.
+- Pentru cine schimbă codul: tot ce ține de drum folosește `rnd` sau `roadRnd`, nu `Math.random`.
+
+Pentru testare: `index.html?cursa=1`, în doi `index.html?cursa=1&jucatori=2`. Cursa zilei: `index.html?cursa=zilei`, sau pentru altă zi `index.html?cursa=zilei&zi=2026-12-29`.
 
 ## Premiile de la final 🏆
 
@@ -150,7 +193,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 - **Comenzi sub joc**: ascunde textul cu taste de sub ecran
 - **Ecran complet**: jocul pe tot ecranul (unele browsere sau ferestre nu permit asta)
 - **Valori inițiale**: pune setările înapoi cum erau
-- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, accesoriile deblocate, misiunile și harta (broscoiul cumpărat rămâne)
+- **Șterge progresul**: după confirmare, șterge punctele, recordul, recordul cursei, recordul de azi, accesoriile deblocate, misiunile, harta, stelele și cărțile poștale (broscoiul cumpărat rămâne)
 
 ↑ ↓ alegi, ← → schimbi, Esc înapoi. Setările rămân salvate în browser.
 
@@ -167,9 +210,33 @@ Jocul ține minte ultimul nivel terminat. După ce termini primul nivel, **1 juc
 - Lumea e gri până ajungi în ea: culorile revin pe măsură ce termini niveluri.
 - După GAME OVER ajungi pe hartă, la nivelul la care ai pierdut. Începi cu vieți noi și cu scorul de la 0.
 - Din **pauză**, tasta **5** (sau butonul **HARTA LUMII**) te scoate din nivel. Punctele strânse până atunci rămân.
-- „Șterge progresul” din setări golește și harta.
+- „Șterge progresul” din setări golește și harta, cu tot cu stele, și albumul cu cărți poștale.
 
 Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WORLDS` (cu numărul primului ei nivel, de la 0) și, dacă vrei, un desen mic pentru fiecare nivel în `MAP_ART`.
+
+## Trei stele la fiecare nivel ⭐
+
+Fiecare nivel are trei stele:
+
+1. **Terminat**: ai ajuns la steag sau ai învins șeful.
+2. **Toate monedele**: ai luat toate monedele din nivel. La unele niveluri ai nevoie de bomboană (dubla săritură) ca să ajungi la cele de sus.
+3. **Fără lovituri**: nu ai fost lovit și nu ai căzut în apă sau în groapă. În doi, niciunul dintre voi.
+
+Nu trebuie să le iei pe toate dintr-o dată: jocul le adună din mai multe încercări. În timpul nivelului, sus în dreapta, vezi câte monede ai luat și dacă mai ai steaua „fără lovituri”. Pe hartă, stelele apar sub fiecare nivel terminat, iar sus vezi câte ai în total.
+
+Se salvează în browser, separat de restul progresului (`mitu_stele`). Nivelurile terminate înainte de apariția stelelor au deja prima stea. Cursa nesfârșită nu dă stele.
+
+## Camere secrete și cărți poștale 💌
+
+În fiecare nivel e ascunsă **o ușă magică**. Nu se vede, dar din când în când scapă câteva scântei. Unele uși sunt pe rafturi înalte, altele chiar în spatele locului de unde pornești.
+
+- **Lovește scânteile cu magia** (stele, pene, laser, petale, fulgere, limba broscoiului) și ușa apare. Intri mergând în ea; în doi intrați amândoi.
+- În cameră nu sunt dușmani, iar nivelul te așteaptă exact cum l-ai lăsat. Urcă la **cartea poștală**, apoi ieși pe unde ai intrat.
+- O carte nouă aduce 1000 de puncte și rămâne în album. Dacă o ai deja, primești 100.
+- **Albumul** se deschide de pe harta lumii, cu tasta **C** sau cu butonul **ALBUM**. Enter (sau încă o atingere) mărește cartea. Pe hartă, nivelurile cu cartea găsită au o carte mică lângă număr.
+- Fiecare din cele 16 cărți are ilustrația ei și un rând despre loc, în română, engleză și italiană.
+
+În cursa nesfârșită nu sunt camere secrete. Cărțile sunt salvate în browser (`mitu_carti`). Pentru un nivel nou pui un `?` în hartă, pe un loc unde se poate ajunge, și adaugi un rând în `CARDS`. Camerele sunt în `ROOMS`, câte una pentru fiecare lume.
 
 ## Niveluri
 
@@ -195,6 +262,20 @@ Harta se face singură din `LEVELS`. Pentru o lume nouă adaugi un rând în `WO
 **Povestea de la început și de la final:** jocul are două povești animate de câte aproximativ 3 minute, cu muzică și text în română, engleză și italiană. Prima (10 scene) apare la primul joc: Steaua Curcubeu din sat se sparge într-o furtună în patru cioburi, luate de dragon, trol, leu și Sfinx, iar lumea își pierde culorile, așa că eroii pleacă la drum. A doua (9 scene) vine după Sfinx, înainte de ecranul de victorie: cioburile se lipesc la loc, dragonul îi duce acasă în zbor, culorile se întorc și se face o petrecere cu toți foștii dușmani. În doi, Gugu merge la drum; singur, Gugu păzește satul. Spațiu, → sau o atingere trec la scena următoare; Enter sau Esc (pe telefon butonul SĂRI PESTE) sar peste toată povestea. Ambele se pot revedea din Setări (POVESTEA DE LA ÎNCEPUT / DE LA FINAL); finalul se deblochează după ce salvezi lumea o dată. Pentru teste: `?poveste=intro` sau `?poveste=final`.
 
 **Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului, leului și Sfinxului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
+
+## Dușmanii fiecărei lumi 🦇
+
+Broaștele rele sunt peste tot, dar fiecare lume are și dușmanul ei, care cere altă mișcare:
+
+| Dușman | Unde | Ce face | Cum îl învingi |
+|---|---|---|---|
+| Liliacul | nivelurile 2 și 3 | doarme sub o piatră, tremură când te apropii, apoi coboară și urcă în valuri | treci pe sub el când e sus, sari pe el sau folosește magia |
+| Porumbelul hoț | Paris și Veneția | se repede la tine și fură până la 5 monede, dar nu ia vieți | lovește-l cât fuge cu săculețul și primești monedele înapoi |
+| Bulgărele de zăpadă | Alpi | se trezește și se rostogolește spre tine, tot mai repede | sari peste el; dacă sari pe el, te aruncă în sus; se sparge de ziduri sau cu magie |
+| Maimuța | nivelurile 9–11 | aruncă bețe de bambus în arc, spre locul unde ești | nu sta pe loc, apoi sari pe ea; bețele se pot sparge cu magie |
+| Scorpionul | nivelurile 13–15 | tremură, apoi înțeapă în față | cât are acul sus nu sări pe el; după ce înțeapă rămâne cu coada înfiptă, cu steluțe deasupra: atunci sari |
+
+Toți apar și în cursa nesfârșită, în lumea lor, iar viteza lor ține de dificultate. Codul e în `FOE`, iar literele de pe hartă în `FOES`.
 
 ## Trolul 🧌
 
@@ -249,12 +330,18 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `c` | monedă |
 | `h` | inimă |
 | `g` | broască rea |
+| `u` | liliac (pune-l sub un bloc sau o piatră) |
+| `p` | porumbel hoț (pune-l în aer) |
+| `z` | bulgăre de zăpadă |
+| `M` | maimuță |
+| `s` | scorpion |
 | `D` | dragon |
 | `X` | trolul (boss) |
 | `Y` | leul chinezesc (boss) |
 | `S` | Sfinxul (boss final) |
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
+| `?` | ușa ascunsă spre camera secretă (una pe nivel) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
