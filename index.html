@@ -120,6 +120,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 // dușmanii fiecărei lumi: u liliac (se pune sub o piatră)  p porumbel hoț (în aer)  z bulgăre de zăpadă  M maimuță  s scorpion
 // decor: t copac  f floare  b tufiș  K castel
 // Europa: E Turnul Eiffel  l felinar  A cabană alpină  R piatră cu rune  X trolul (boss)
+// V aici pornește avalanșa (doar în Alpi)  v aici se oprește, la gardul de lângă cabană
 // ? ușa magică ascunsă spre camera secretă (câte una pe nivel)
 // O cutie de lemn: se pune singură, la întâmplare, câte una pe nivel, și ascunde bomboana
 // Asia: Q poartă torii  N panda  Z pagodă / turn de pază  Y leul chinezesc (boss)
@@ -207,17 +208,17 @@ const LEVELS = [
     "##############wwwwwww#############wwwwwww###########wwwwwwwwww############wwwwwww#######wwwwwwwwwww#############",
   ]},
   { name: "ALPII ÎNZĂPEZIȚI", map: [
-    "..............................................................................................................",
-    "..............................................................................................................",
-    "..................................................h.......................?...................................",
-    ".................................................BBB.....................BB...................................",
-    "............................................cccc..............................................................",
-    "............c.........cccc..................BBBB....................cccc......................................",
-    "...........c.c........BBBB............ccc..................ccc......BBBB.......ccc......#.....................",
-    ".......................................................................................##.....................",
-    "..P...A......t.g.........t...z...t.^^.......g.......t..z........g.t...z..t..^^.......g###...z.tF...A..........",
-    "##################...#################...##################...#################...############################",
-    "##################...#################...##################...#################...############################",
+    "..............................................................................................................................................................................................................................................................",
+    "..............................................................................................................................................................................................................................................................",
+    "..........................................................................................................................................................................................................................?...................................",
+    ".........................................................................................................................................................................................................................BB...................................",
+    "......................................................................ccc....cc..................cc...........................................................................................................................................................",
+    "............c.........cccc..................................V..................................................cc........................cccc.............................cc............................h...........cccc......................................",
+    "...........c.c........BBBB............ccc...............###########...................C..................................................BBBB.........cc...................................................ccc......BBBB.......ccc......#.....................",
+    ".....................................................#######################....###########......^^................................C..................................................ccc..............................................##.....................",
+    "..P...A......t.g.........t...z...t.^^......t......##########################....#######################.......................z...CC...............................^^.............C..........v....A.............g.t...z..t..^^.......g###...z.tF...A..........",
+    "##################...#################...###################################....##############################....################################...CCCC...#############....##############################...#################...############################",
+    "##################...#################...###################################....##############################....################################...CCCC...#############....##############################...#################...############################",
   ]},
   { name: "FIORDUL TROLULUI", map: [
     "....................................",
@@ -1016,6 +1017,7 @@ const SONGS = {
   sad: { bpm: 88, mel: [69,0,0,72, 71,0,69,0, 67,0,0,64, 65,0,0,0, 64,0,65,0, 67,0,69,0, 71,0,68,0, 69,0,0,0], bass: [45,45,41,41,43,43,40,40] },
   party: { bpm: 168, mel: [76,79,84,79, 76,79,84,0, 77,81,84,81, 77,0,74,0, 76,79,84,79, 88,86,84,81, 79,81,83,79, 84,0,0,0], bass: [48,48,53,53,55,55,48,48] },
   riddle: { bpm: 104, mel: [64,0,65,68, 0,69,68,65, 64,0,0,0, 60,62,64,0, 64,0,65,68, 71,0,69,68, 65,68,65,64, 64,0,0,0], bass: [40,40,41,40,40,43,41,40] },
+  goana: { bpm: 200, mel: [76,76,0,76, 79,0,76,0, 74,74,0,74, 77,0,74,0, 72,72,0,72, 76,0,79,0, 81,80,79,78, 77,76,75,74], bass: [45,45,43,43,41,41,40,40] },
   boss: { bpm: 170, mel: [69,0,72,76, 75,0,72,0, 69,72,71,69, 68,0,64,0, 69,0,72,76, 77,76,74,72, 71,72,74,71, 69,0,64,0], bass: [45,45,41,40,45,45,41,40] },
 };
 let musStep = 0, musNext = 0;
@@ -1110,7 +1112,7 @@ const CHARGE_FULL = 55; // cadre de ținut apăsat pentru laser (~1 secundă)
 const LASER_T = 34;     // cât ține raza laser // cât de departe pot fi cei doi jucători unul de altul
 
 function loadLevel(i) {
-  const lv = LEVELS[i]; lvlHit = false; race = null; resetSecret();
+  const lv = LEVELS[i]; lvlHit = false; race = null; aval = null; resetSecret();
   tiles = duoRooms(i, lv.map).map(r => r.split(''));
   LW = tiles[0].length; theme = THEMES[i % THEMES.length];
   enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; dragon = null; statue = null; flag = null; floats.length = 0;
@@ -1127,6 +1129,8 @@ function loadLevel(i) {
     else if (c === 'g' || FOES[c]) enemies.push(newEnemy(c, x, y));
     else if (c === 'h') hearts.push({ x: x * T + 4, y: y * T + 5 });
     else if (c === '?') { door = newDoor(x, y); tiles[y][x] = '.'; }
+    else if (c === 'V') { aval = newAval(x, y); tiles[y][x] = '.'; }
+    else if (c === 'v') { if (aval) aval.end = x * T; tiles[y][x] = '.'; }
     else if (c === 'F') flag = { x: x * T + 7, y: y * T };
     else if (c === 'D') dragon = { x: x * T, y: y * T, baseY: y * T, w: 64, h: 46, hp: 24, max: 24, t: 0, flash: 0, cd: 150, dir: -1, face: -1, active: false, dead: false, deathT: 0 };
     else if (c === 'X') dragon = { kind: 'troll', x: x * T - 24, y: (y + 1) * T - TROLL_H, baseY: (y + 1) * T - TROLL_H, w: 64, h: TROLL_H, hp: 32, max: 32, shield: 14, shieldMax: 14, t: 0, flash: 0, cd: 120, dir: -1, face: -1, active: false, dead: false, deathT: 0, mode: 'walk', vx: 0, vy: 0, walk: 0, act: 0, throwT: 0, stone: 0 };
@@ -1147,7 +1151,7 @@ function placeCrate() {
   for (let y = 1; y < tiles.length - 1; y++) for (let x = 3; x < LW - 3; x++) {
     if (tiles[y][x] !== '.' || tiles[y - 1][x] !== '.') continue;
     if (!'#C'.includes(tiles[y + 1][x]) || !'#C'.includes(tiles[y + 1][x - 1]) || !'#C'.includes(tiles[y + 1][x + 1])) continue;
-    if (duoAt(x) || Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
+    if (duoAt(x) || inAval(x) || Math.abs(x - px) < 5 || x > fx - 4 || '^O'.includes(tiles[y][x - 1]) || '^O'.includes(tiles[y][x + 1])) continue;
     if (y < 5 && tiles[y + 2][x] === '.') continue; // platformă prea înaltă: fără bomboană nu ajungi la ea
     if (door && y === door.ty && Math.abs(x - door.tx) < 2) continue; // nu acoperă ușa secretă
     ok.push([x, y]);
@@ -1226,7 +1230,9 @@ function duoRooms(i, map) {
   const at = (x, y) => map[y][x] || '.', w = map[0].length, fx = map[8].indexOf('F'), px = map[8].indexOf('P');
   if (fx < 0) return map;
   // locul bun: pământ neted de o parte și de alta, fără țepi sau blocuri lângă perete
+  const a0 = map.map(r => r.indexOf('V')).find(x => x >= 0), a1 = map[8].indexOf('v'); // nicio poartă în calea avalanșei
   const fits = x => {
+    if (a0 !== undefined && x > a0 - 12 && x < a1 + 4) return false;
     for (let k = x - 2; k <= x + 1; k++) {
       if (!'#C'.includes(at(k, 9)) || !'#C'.includes(at(k, 10))) return false;
       for (let y = 0; y < 9; y++) if (SOLID.includes(at(k, y)) || at(k, y) === '^') return false;
@@ -1440,6 +1446,7 @@ function fallReset(p, water) {
   lives[p.slot]--; lvlHit = true; shake = 8; if (!water) SFX.hurt();
   if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
   p.x = p.safeX; p.y = p.safeY - 2; p.vx = p.vy = 0; p.inv = dif().inv; p.jumpBuf = 0;
+  if (avalOn()) avalBack(p.x);
   // în doi: dacă locul sigur e prea departe, reapare lângă prieten
   const o = other(p);
   if (o && Math.abs(p.x - o.x) > MAXSPAN - 10) { p.x = o.safeX; p.y = o.safeY - 2; puff(p.x + 5, p.y + 6, 10, SPARK, 1.4); return; }
@@ -1621,7 +1628,8 @@ function updateStrikes() {
 function updatePlayer(p) {
   const c = p.ctl, pig = p.kind === 'pigeon';
   if (race && p.hover > 0) { raceHover(p); return; }
-  const run = c.RUN() && p.laser <= 0, top = run ? SPEED * 1.85 : SPEED;
+  if (p.snow > 0) { snowRoll(p); return; }
+  const run = (c.RUN() || avalOn()) && p.laser <= 0, top = run ? SPEED * 1.85 : SPEED;
   p.running = run && p.onGround && Math.abs(p.vx) > SPEED + 0.2;
   const acc = (p.onGround ? 0.3 : 0.2) * (run ? 1.4 : 1), was = Math.abs(p.vx);
   if (race) raceRun(p, c);
@@ -1719,6 +1727,7 @@ function updatePlay() {
   if (race) { raceTick(); if (state !== 'play') return; }
   for (const p of [...players]) { updatePlayer(p); if (state !== 'play') return; }
 
+  updateAval(); if (state !== 'play') return;
   updateDuo();
   updateBolts();
   for (const p of players) { updateLaser(p); updateTongue(p); }
@@ -1834,6 +1843,168 @@ function updateFrogs() {
     }
   }
 }
+// ================== AVALANȘA DIN ALPI ==================
+// Pe vârf, la semnul V, muntele se trezește: avalanșa vine din urmă până la gardul de lângă cabană (semnul v).
+// Cât ține goana, toți aleargă singuri repede, fără Shift. Cine e prins pierde o viață și devine bulgăre:
+// se rostogolește în față până dă de pământ bun, ca să aibă iar avans.
+// După ce se oprește, drumul rămâne liber: te poți întoarce după monedele uitate.
+// pe UȘOR, NORMAL, GREU: sp = viteza (în fugă, Mițu are 3.5), gap = de la ce distanță se grăbește, ca să se vadă mereu
+const AVAL = [{ sp: 2.2, gap: 135 }, { sp: 2.7, gap: 120 }, { sp: 3, gap: 105 }];
+const SNOW_T = 45, SNOW_COL = ['#ffffff', '#dcebfa', '#bcd4ec'];
+let aval = null; // null = nivelul nu are avalanșă; mode: wait, run, done
+const newAval = (tx, ty) => ({ at: tx * T, y: ty * T, end: LW * T, mode: 'wait', x: 0, t: 0, hold: 0, frogs: 0, caught: 0 });
+const avalOn = () => !!aval && aval.mode === 'run';
+const inAval = tx => !!aval && tx * T > aval.at - 12 * T && tx * T < aval.end + 2 * T;
+function avalBack(x) { aval.x = Math.min(aval.x, x - 130); aval.hold = 25; }
+function updateAval() {
+  const a = aval; if (!a || secret) return;
+  a.t++;
+  if (a.mode === 'wait') {
+    if (!players.some(p => p.x > a.at)) return;
+    a.mode = 'run'; a.t = 0; a.hold = 20; a.x = Math.min(...players.map(p => p.x)) - 105;
+    shake = 40; musStep = 0; SFX.boom(); SFX.roar();
+    return;
+  }
+  if (a.mode === 'done') return;
+  if (a.t % 14 === 0) { tone(55 + Math.random() * 25, 0.25, 'triangle', 0.1, -15); if (a.t % 28 === 0) shake = Math.max(shake, 3); }
+  const free = players.filter(p => !(p.snow > 0)), rear = Math.min(...(free.length ? free : players).map(p => p.x));
+  const lv = AVAL[SET.dificultate] || AVAL[1]; let v = lv.sp;
+  if (a.hold > 0) { a.hold--; v = 0.4; }
+  else if (free.length < players.length) v = 1.2; // cât se rostogolește cineva, avalanșa mai răsuflă
+  else if (rear - a.x > lv.gap) v = 4; // nu rămâne niciodată prea în urmă
+  // laserul lui Mițu o topește puțin
+  for (const p of players) if (p.laser > 0 && p.face < 0 && laserBeam(p).x <= a.x) { v = -1.6; if (frame % 2) puff(a.x, p.y + 6, 2, ['#8fd3ff', '#ffffff'], 1.8); }
+  a.x += v;
+  for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].x < a.x - 4) { puff(bolts[i].x, bolts[i].y, 8, SNOW_COL, 1.6); bolts.splice(i, 1); SFX.poof(); }
+  for (const e of enemies) if (e.alive && e.x + 6 < a.x && e.x > a.x - 60) { e.alive = false; e.squish = 0; if (!e.kind) a.frogs++; SFX.poof(); puff(e.x + 6, e.y + 4, 12, SNOW_COL, 2); }
+  if (frame % 2 === 0) particles.push({ x: a.x + Math.random() * 14, y: 40 + Math.random() * 110, vx: 1 + Math.random() * 2.5, vy: -Math.random() * 1.5, life: 18 + Math.random() * 14, c: SNOW_COL[frame % 3] });
+  for (const p of [...players]) if (!(p.snow > 0) && p.x + 3 < a.x) { snowCatch(p); if (state !== 'play') return; }
+  if (a.x >= a.end - 6 && !players.some(p => p.snow > 0)) {
+    a.mode = 'done'; a.t = 0; a.x = a.end - 6; shake = 18; SFX.boom(); SFX.yay(); musStep = 0;
+    score += 1000; const q = players[0]; floatText(t(twoP ? 'AȚI SCĂPAT!' : 'AI SCĂPAT!') + ' +1000', q.x + 5, q.y - 12);
+    puff(a.x, 100, 40, SNOW_COL, 3.4, 1.4);
+  }
+  a.x = Math.min(a.x, a.end - 6);
+}
+function snowCatch(p) {
+  aval.caught++; SFX.splash(); puff(p.x + 5, p.y + 6, 18, SNOW_COL, 2.4);
+  if (p.inv <= 0 && !(p.gold > 0)) {
+    lives[p.slot]--; lvlHit = true; shake = 10; SFX.hurt();
+    if (lives[p.slot] <= 0) { knockOut(p); return; }
+  }
+  Object.assign(p, { snow: SNOW_T, roll: 0, laser: 0, storm: 0, charge: 0, tongue: 0, quake: 0, jumpBuf: 0, running: false, face: 1 });
+  p.rollY = p.y + p.h;
+}
+// rândul de sus al pământului dintr-o coloană (null = groapă); blocurile din aer nu se pun
+function groundRow(tx) { let y = null; for (let ty = tiles.length - 1; ty >= 0 && SOLID.includes(tileAt(tx, ty)); ty--) y = ty; return y; }
+function snowRoll(p) {
+  const o = other(p); let v = 3.7;
+  if (o && p.x + v - o.x > MAXSPAN) v = Math.max(0, o.x + MAXSPAN - p.x);
+  p.snow = Math.max(1, p.snow - 1); p.x += v; p.vx = v; p.roll += v; p.vy = 0; p.onGround = false;
+  const tx = Math.floor((p.x + 5) / T), g = groundRow(tx);
+  p.rollY += ((g === null ? 8 * T : g * T) - p.rollY) * 0.3;
+  p.y = p.rollY - p.h - Math.abs(Math.sin(p.roll * 0.05)) * 12;
+  if (frame % 3 === 0) puff(p.x + 2, p.y + p.h, 2, SNOW_COL, 1);
+  if (p.snow > 1) return;
+  // iese din bulgăre numai pe pământ neted, fără țepi și fără groapă chiar în față
+  if (g === null) return;
+  for (let k = -1; k <= 3; k++) if (groundRow(tx + k) !== g || tileAt(tx + k, g - 1) === '^') return;
+  p.snow = 0; p.y = g * T - p.h; p.safeX = p.x; p.safeY = p.y; p.vx = SPEED; p.vy = -3; p.inv = dif().inv;
+  SFX.jump(); puff(p.x + 5, p.y + 6, 22, SNOW_COL, 2.6);
+  if (aval.x > p.x - 100) avalBack(p.x + 20);
+}
+
+// --- desen
+const pineBit = sprite(["....g....", "...ggg...", "..ggggg..", "...ggg...", "..ggggg..", ".ggggggg.", "..ggggg..", ".ggggggg.", "ggggggggg", "....b....", "....b...."], { g: '#2f7a5a', b: '#5e3a22' });
+const skiBit = sprite(["r........", "rr.......", ".rrrrrrrr", ".........", "b........", "bb.......", ".bbbbbbbb"], { r: '#d94141', b: '#3f7ad9' });
+// o rotire în sferturi, ca pixelii să rămână pixeli
+function drawTurned(img, x, y, q) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate((((q % 4) + 4) % 4) * Math.PI / 2); ctx.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2)); ctx.restore(); }
+function drawSnowRoll(p, cx) {
+  const x = Math.round(p.x - cx + 5), y = Math.round(p.y + p.h - 9), q = Math.floor(p.roll / 14);
+  pDisc(x, y, 10, '#6f8fc0'); pDisc(x, y, 9, '#dcebfa'); pDisc(x - 1, y - 2, 6, '#ffffff');
+  drawTurned(SPR[p.kind].jump, x, y, q); // urechile și lăbuțele ies din zăpadă
+  ctx.fillStyle = '#ffffff';
+  for (let k = 0; k < 5; k++) { const a = p.roll * 0.11 + k * 1.26; ctx.fillRect(Math.round(x + Math.cos(a) * 6) - 2, Math.round(y + Math.sin(a) * 6) - 1, 4, 3); }
+}
+const AVAL_DX = [4, 10, 12, 8, 0, -12, -28, -48], AVAL_R = [18, 20, 20, 19, 20, 21, 23, 25];
+function avalMass(front, k, grow, col, dx, dy) {
+  const top = [];
+  for (let i = 0; i < 8; i++) {
+    const r = AVAL_R[i] + grow, x = Math.round(front - 20 + AVAL_DX[i] + dx + Math.sin(frame * 0.22 + i * 1.7) * 3), y = Math.round(H - 4 - i * 19 * k + dy + Math.cos(frame * 0.19 + i) * 2);
+    pDisc(x, y, r, col); top.push([x, y]);
+  }
+  ctx.fillStyle = col;
+  for (const [x, y] of top) if (x > 0) ctx.fillRect(0, y, x, H - y);
+  // creasta merge spre stânga în valuri
+  const [lx, ly] = top[7];
+  for (let x = lx - 26, n = 0; x > -30; x -= 26, n++) pDisc(x, ly + 4 + Math.round(Math.sin(frame * 0.15 + n * 2) * 3), 19 + grow, col);
+}
+function drawAval(cx) {
+  const a = aval; if (!a || secret || a.mode === 'wait') return;
+  const k = a.mode === 'done' ? 1 - a.t / 40 : Math.min(1, 0.35 + a.t / 60); if (k <= 0) return;
+  const f = Math.round(a.x - cx); if (f < -20) { if (a.mode === 'run') { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, 6 + frame % 5, H); } return; }
+  const base = H * (1 - k) * 0.9;
+  avalMass(f, k, 2, '#6f8fc0', 0, base * 0.2);
+  avalMass(f, k, 0, '#bcd4ec', 0, base * 0.2);
+  avalMass(f - 6, k, -4, '#dcebfa', 0, base * 0.2);
+  // ce a luat cu ea: brazi, schiuri și broaștele prinse
+  const bits = [pineBit, skiBit, ...Array(Math.min(3, a.frogs)).fill(FROG), pineBit];
+  if (k > 0.6) bits.forEach((b, i) => { const an = frame * 0.05 + i * Math.PI * 2 / bits.length; drawTurned(b, f - 46 + Math.cos(an) * 38, 100 + Math.sin(an) * 56, Math.floor(frame / 9) + i); });
+  avalMass(f - 24, k, -7, '#ffffff', 0, base * 0.2 + 6);
+  // fața: sprâncene supărate, gură care cască tot mai tare când te ajunge
+  if (k < 0.6) return;
+  const near = Math.max(0, Math.min(1, 1 - (Math.min(...players.map(p => p.x)) - a.x - 20) / 110)), x = f - 28, y = 84 + Math.round(Math.sin(frame * 0.2) * 3), R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + dx, y + dy, w, h); };
+  if (a.mode === 'done') { // surprinsă de gard
+    for (const e of [0, 18]) { pDisc(x + e, y, 6, '#2b1d2e'); pDisc(x + e, y, 5, '#ffffff'); R(e, -1, 2, 2, '#2b1d2e'); }
+    pDisc(x + 9, y + 19, 5, '#2b1d2e'); return;
+  }
+  for (const e of [0, 18]) { pDisc(x + e, y, 6, '#2b1d2e'); pDisc(x + e, y, 5, '#ffffff'); R(e + 1, 0, 4, 4, '#2b1d2e'); R(e + 2, 0, 1, 1, '#ffffff'); }
+  for (let i = 0; i < 9; i++) { R(-7 + i, -10 + Math.floor(i / 2), 1, 4, '#3a4f86'); R(25 - i, -10 + Math.floor(i / 2), 1, 4, '#3a4f86'); }
+  const mh = 6 + Math.round(near * 16);
+  R(-5, 13, 29, mh, '#2b1d2e'); R(-7, 15, 33, Math.max(2, mh - 4), '#2b1d2e');
+  if (mh > 12) { R(2, 13 + mh - 6, 15, 5, '#ff7aa2'); }
+  for (let i = 0; i < 4; i++) { R(-3 + i * 7, 13, 4, 3, '#ffffff'); if (mh > 9) R(0 + i * 7, 13 + mh - 2, 3, 2, '#ffffff'); }
+}
+// în spatele personajelor: panoul de avertizare, gardul, iar la sfârșit grămada și omul de zăpadă
+function drawAvalBack(cx) {
+  const a = aval; if (!a || secret) return;
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x - cx), y, w, h); };
+  const sx = a.at - 36, sy = a.y + T;
+  if (sx > cx - 30 && sx < cx + W + 30) {
+    R(sx - 1, sy - 16, 3, 16, '#5e3a22');
+    for (let i = 0; i < 15; i++) { const w = i + 2; R(sx - w / 2 - 1, sy - 32 + i, w + 3, 1, '#2b1d2e'); if (i > 1 && i < 14) R(sx - w / 2 + 1, sy - 32 + i, w - 1, 1, '#ffd93d'); }
+    R(sx, sy - 27, 2, 5, '#2b1d2e'); R(sx, sy - 21, 2, 2, '#2b1d2e'); R(sx - 1, sy - 33, 4, 2, '#ffffff');
+  }
+  const fx = a.end, g = 9 * T; if (fx < cx - 120 || fx > cx + W + 120) return;
+  for (let i = 0; i < 3; i++) { R(fx + i * 9, g - 40, 5, 40, '#5e3a22'); R(fx + i * 9 + 1, g - 39, 2, 39, '#a0623a'); R(fx + i * 9 - 1, g - 42, 7, 3, '#ffffff'); }
+  for (const h of [32, 20, 8]) { R(fx - 3, g - h, 29, 4, '#5e3a22'); R(fx - 3, g - h, 29, 2, '#b07a4a'); }
+  if (a.mode !== 'done' || a.t < 26) return;
+  const D = (x, y, r, c) => pDisc(Math.round(x - cx), y, r, c), up = Math.min(1, (a.t - 26) / 18);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, g); ctx.clip();
+  for (const [dx, r] of [[-70, 9], [-52, 13], [-30, 16], [-8, 17]]) { D(fx + dx, g + 2, r + 1, '#9dbbe0'); D(fx + dx, g + 2, r, '#dcebfa'); D(fx + dx - 2, g - 1, r - 4, '#ffffff'); }
+  const y = g - 14 + Math.round((1 - up) * 40), x = fx - 30, nod = Math.floor(frame / 24) % 2;
+  D(x, y - 5, 10, '#6f8fc0'); D(x, y - 5, 9, '#ffffff'); D(x, y - 20 - nod, 8, '#6f8fc0'); D(x, y - 20 - nod, 7, '#ffffff');
+  R(x - 3, y - 23 - nod, 2, 2, '#2b1d2e'); R(x + 3, y - 23 - nod, 2, 2, '#2b1d2e'); R(x + 1, y - 20 - nod, 7, 2, '#ff8c1a'); R(x - 1, y - 16 - nod, 4, 1, '#2b1d2e');
+  R(x - 6, y - 14, 13, 3, '#d94141'); R(x + 3, y - 12, 3, 7, '#d94141'); R(x, y - 7, 2, 2, '#2b1d2e'); R(x, y - 2, 2, 2, '#2b1d2e');
+  if (a.frogs) ctx.drawImage(FROG, Math.round(x - 6 - cx), y - 37 - nod);
+  ctx.restore();
+}
+function drawAvalHUD() {
+  const a = aval; if (!a || secret || a.mode !== 'run' || state !== 'play' || superT > 0) return;
+  if (a.t < 100) {
+    if (a.t % 16 < 11) text('AVALANȘĂ!', W / 2, 34, 3, '#ffd93d', 'center', '#a3283a');
+    text(twoP ? 'FUGIȚI SPRE CABANĂ!' : 'FUGI SPRE CABANĂ!', W / 2, 56, 1, '#ffd93d', 'center');
+  }
+  // cât mai e până la cabană
+  const x0 = W / 2 - 50, y = H - 9, at = v => x0 + Math.round(Math.max(0, Math.min(1, (v - a.at) / (a.end - a.at))) * 100);
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x0 - 2, y - 1, 105, 5); ctx.fillStyle = '#5e5478'; ctx.fillRect(x0, y, 101, 3);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x0, y, at(a.x) - x0 + 1, 3);
+  for (const p of players) { ctx.fillStyle = p.slot ? '#8fe0c8' : '#ffd93d'; ctx.fillRect(at(p.x) - 1, y - 2, 3, 7); }
+  ctx.fillStyle = '#d94141'; ctx.fillRect(x0 + 100, y - 3, 7, 3); ctx.fillStyle = '#a0623a'; ctx.fillRect(x0 + 101, y, 5, 4);
+}
+Object.assign(TR.en, { 'AVALANȘĂ!': 'AVALANCHE!', 'FUGI SPRE CABANĂ!': 'RUN FOR THE CABIN!', 'FUGIȚI SPRE CABANĂ!': 'RUN FOR THE CABIN!', 'AI SCĂPAT!': 'YOU MADE IT!', 'AȚI SCĂPAT!': 'YOU MADE IT!' });
+Object.assign(TR.it, { 'AVALANȘĂ!': 'VALANGA!', 'FUGI SPRE CABANĂ!': 'CORRI ALLA BAITA!', 'FUGIȚI SPRE CABANĂ!': 'CORRETE ALLA BAITA!', 'AI SCĂPAT!': 'SALVO!', 'AȚI SCĂPAT!': 'SALVI!' });
+
 // ================== DUȘMANII FIECĂREI LUMI ==================
 // liliacul (castel) coboară și urcă în valuri: treci pe sub el când e sus
 // porumbelul hoț (Paris, Veneția) nu ia vieți, ci monede: lovește-l cât fuge și le primești înapoi
@@ -2377,6 +2548,7 @@ function updateCommon() {
   let focus;
   if (players.length > 1) focus = players.reduce((s, p) => s + p.x + p.w / 2, 0) / players.length;
   else focus = players[0].x + players[0].w / 2 + players[0].face * 20;
+  if (avalOn()) focus = players.reduce((s, p) => s + p.x + 5, 0) / players.length + (players.length > 1 ? 10 : 12); // se vede și ce vine din spate, și ce urmează
   const target = dragon && dragon.riddle ? dragon.riddle.cam : Math.max(0, Math.min(LW * T - W, focus - W / 2));
   camX += (target - camX) * 0.12;
 }
@@ -2500,7 +2672,7 @@ function startRace(two, daily = raceDaily) {
   score = 0; lives = [dif().lives, dif().lives]; coinCount = coinPeak = 0; lvlHit = false; duo = [];
   resetSecret();
   enemies = []; coins = []; hearts = []; particles = []; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; floats.length = 0;
-  dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
+  dragon = null; statue = null; flag = null; aval = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; musStep = 0;
   sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 200 };
   players = [newPlayer(two ? 112 : 96, 8 * T + (p1Kind === 'frog' ? 6 : 2), p1Kind, two ? CTL_P1 : CTL_SOLO, 0)];
   if (two) players.push(newPlayer(66, 8 * T + 4, 'pigeon', CTL_P2, 1));
@@ -2727,7 +2899,7 @@ function update() {
   else if (state === 'over' && race) updateRaceOver();
   else if (state === 'over') { if (pressed.Escape) state = 'title'; else if (OK()) openMap(twoP, levelIdx); }
   else if (state === 'win') { if (OK()) state = 'title'; }
-  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : secret ? SONGS.calm : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
+  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : secret ? SONGS.calm : avalOn() ? SONGS.goana : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
   else if (state === 'map') music(SONGS.main);
   else if (state === 'card' || state === 'album') music(SONGS.calm);
   else if (state === 'story') music(storySong());
@@ -5235,6 +5407,7 @@ function drawWorld() {
     else if (t === 'l' && theme.torch) drawFlame(sx + 8, sy + T - 32, x);
   }
   drawDuo(cx);
+  drawAvalBack(cx);
   if (flag) {
     const fx = flag.x - cx;
     if (fx > -30 && fx < W + 10) {
@@ -5306,6 +5479,7 @@ function drawWorld() {
     ctx.fillStyle = '#ffd93d'; ctx.fillRect(x - 1, y - 1, 2, 2);
   }
   for (const p of players) {
+    if (p.snow > 0) { drawSnowRoll(p, cx); continue; }
     if (p.inv > 0 && Math.floor(p.inv / 4) % 2) continue;
     const pig = p.kind === 'pigeon', isCat = p.kind === 'cat', frg = p.kind === 'frog', S = SPR[p.kind];
     let img = !p.onGround ? S.jump : (Math.abs(p.vx) > 0.3 && Math.floor(p.anim / 6) % 2) ? S.walk : S.idle;
@@ -5735,7 +5909,7 @@ function draw() {
   if (state === 'card') { drawCard(); drawMsnToast(); return; }
   if (state === 'path') { drawPath(); drawMsnToast(); return; }
   if (state === 'story') { drawStory(); return; }
-  drawWorld(); if (race) drawRaceFx(); drawHUD();
+  drawWorld(); if (race) drawRaceFx(); drawAval(Math.round(camX)); drawHUD(); drawAvalHUD();
   if (flashT > 0 && SET.tremur) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
   if (superT > 0 && state !== 'title') drawSuper();
   if (race && state === 'play' && banner > 0) text(race.stage || banner < 40 ? LEVELS[levelIdx].name : race.day ? 'CURSA ZILEI' : 'CURSA NESFÂRȘITĂ', W / 2, 34, race.stage ? 1 : 2, '#fff', 'center');

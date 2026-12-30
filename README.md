@@ -247,7 +247,7 @@ Se salvează în browser, separat de restul progresului (`mitu_stele`). Niveluri
 4. Turnul dragonului (boss)
 5. Parisul de poveste: acoperișuri pariziene, felinare și Turnul Eiffel la final
 6. Veneția pe apă: canale cu gondole pe care sari, poduri și case colorate
-7. Alpii înzăpeziți: munți cu zăpadă, brazi, cabane de lemn și ninsoare
+7. Alpii înzăpeziți: munți cu zăpadă, brazi, cabane de lemn, ninsoare și o avalanșă de care fugi
 8. Fiordul trolului (boss): noapte cu aurora boreală
 9. Grădina cireșilor: Muntele Fuji, cireși înfloriți, porți torii, petale care cad și un iaz cu nuferi
 10. Pădurea de bambus: bambus cât vezi cu ochii și urși panda care ronțăie
@@ -263,6 +263,16 @@ Se salvează în browser, separat de restul progresului (`mitu_stele`). Niveluri
 **Povestea de la început și de la final:** jocul are două povești animate de câte aproximativ 3 minute, cu muzică și text în română, engleză și italiană. Prima (10 scene) apare la primul joc: Steaua Curcubeu din sat se sparge într-o furtună în patru cioburi, luate de dragon, trol, leu și Sfinx, iar lumea își pierde culorile, așa că eroii pleacă la drum. A doua (9 scene) vine după Sfinx, înainte de ecranul de victorie: cioburile se lipesc la loc, dragonul îi duce acasă în zbor, culorile se întorc și se face o petrecere cu toți foștii dușmani. În doi, Gugu merge la drum; singur, Gugu păzește satul. Spațiu, → sau o atingere trec la scena următoare; Enter sau Esc (pe telefon butonul SĂRI PESTE) sar peste toată povestea. Ambele se pot revedea din Setări (POVESTEA DE LA ÎNCEPUT / DE LA FINAL); finalul se deblochează după ce salvezi lumea o dată. Pentru teste: `?poveste=intro` sau `?poveste=final`.
 
 **Stil desene animate:** poveștile au prim-planuri mari desenate ca în serialele anime de la televizor: Mițu, Gugu și broscoiul cu contur gros, umbre în două tonuri și ochi mari strălucitori, cu expresii (vesel, hotărât, speriat, trist). Mai sunt panouri înclinate care intră din lateral, linii de viteză, prim-planuri pe ochii dragonului, trolului, leului și Sfinxului, un cadru de impact alb-negru când fulgerul lovește steaua, benzi negre de cinema și cartoane de titlu („Episodul 1: Steaua Curcubeu”, „Ultimul episod: Culorile se întorc”) și de final.
+
+## Avalanșa din Alpi 🏔️
+
+La mijlocul nivelului 7, după panoul galben cu „!”, muntele se trezește și o avalanșă supărată vine din urmă.
+
+- Fugi până la gardul de lângă cabană. Cât ține goana, personajele aleargă repede singure, fără Shift: tu ții săgeata și sari.
+- Dacă te prinde, pierzi o viață și te rostogolești ca un bulgăre de zăpadă până ajungi iar în fața ei. În doi, la fel pentru fiecare.
+- Avalanșa îi ia cu ea și pe dușmanii din cale. Laserul lui Mițu, tras spre ea, o împinge puțin înapoi.
+- Bara de jos arată cât mai e până la cabană. Dacă scapi, primești 1000 de puncte și un om de zăpadă, iar drumul rămâne liber ca să te întorci după monede.
+- Viteza ei ține de dificultate (tabelul `AVAL`).
 
 ## Dușmanii fiecărei lumi 🦇
 
@@ -343,6 +353,7 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
 | `?` | ușa ascunsă spre camera secretă (una pe nivel) |
+| `V` `v` | aici pornește și aici se oprește avalanșa (pune-le pe amândouă, `v` pe rândul de lângă pământ) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
