@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Mițu Magicianul</title>
-<meta name="claude:search" content="A pixel-art platformer game in the browser where a magician cat and a pigeon run, jump and cast magic across fairytale levels with boss fights. Players collect coins and candies, unlock accessories and complete missions from a mission catalog. Between worlds, a short cutscene shows the heroes walking a path to the next land. Retro chiptune arcade style, playable solo or two players.">
+<meta name="claude:search" content="A pixel-art platformer game in the browser where a magician cat and a pigeon run, jump and cast magic across fairytale levels with boss fights. Players collect coins and candies, unlock accessories and complete missions from a mission catalog. Two players can also face each other in one-minute versus rounds: coins, a crumbling platform and a golden fish. Between worlds, a short cutscene shows the heroes walking a path to the next land. Retro chiptune arcade style, playable solo or two players.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -22,7 +22,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 @media (pointer:coarse){#pad{display:flex}.hint{display:none}}
 /* meniul principal pe telefon: butoane mari sub joc, în locul manetei */
 #tmenu{display:none;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;padding:0 12px;box-sizing:border-box}
-#tmenu.on{display:grid}#pad.off{display:none!important}
+#tmenu.on{display:grid}#tmenu .wide{grid-column:span 2}#pad.off{display:none!important}
 /* doi jucători pe un singur telefon: Mițu în stânga, Gugu în dreapta, câte 4 butoane */
 #pad2{display:none;justify-content:space-between;align-items:center;gap:10px;width:100%;max-width:760px;padding:0 6px;box-sizing:border-box}
 #pad2.on{display:flex}
@@ -34,7 +34,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 #pad2 .mid{display:flex;flex-direction:column;gap:8px}
 @media (pointer:coarse) and (orientation:landscape){#pad2 .pl{grid-template-columns:44px 44px;gap:5px;padding:4px}#pad2 .btn{width:44px;height:44px;font-size:16px}#pad2 .sbtn{width:42px;height:42px}}
 #tmenu button{min-height:54px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px}
-@media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(6,1fr);max-width:860px;gap:8px}#tmenu button{min-height:46px;font-size:14px}}
+@media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(7,1fr);max-width:860px;gap:6px}#tmenu .wide{grid-column:auto}#tmenu button{min-height:46px;font-size:13px;padding:2px}}
 #tmenu button.go{background:#ffd93d;color:#4b2a9a}#tmenu button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
 /* butoane mici pe telefon: pauză și setări */
 #pad .mid{flex-direction:column;gap:10px}
@@ -100,7 +100,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 </div>
 <div id="tmenu">
   <button class="go" data-m="1" data-i="m1">▶ 1 JUCĂTOR</button><button class="go" data-m="2" data-i="m2">▶ 2 JUCĂTORI</button>
-  <button data-m="6" data-i="m6">🏁 CURSĂ</button><button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="5" data-i="m5">📜 MISIUNI</button><button data-m="4" data-i="m4">⚙ SETĂRI</button>
+  <button data-m="7" data-i="m7">⚔️ MIȚU VS GUGU</button><button data-m="6" data-i="m6">🏁 CURSĂ</button><button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="5" data-i="m5">📜 MISIUNI</button><button class="wide" data-m="4" data-i="m4">⚙ SETĂRI</button>
 </div>
 <div id="pad2">
   <div class="pl"><span class="who">🐱 MIȚU</span><button class="btn m" data-k="magic" aria-label="Magie Mițu">✦</button><button class="btn a" data-k="jump" aria-label="Sari Mițu">A</button><button class="btn" data-k="left" aria-label="Stânga Mițu">◀</button><button class="btn" data-k="right" aria-label="Dreapta Mițu">▶</button></div>
@@ -1088,8 +1088,8 @@ const CTL_P2 = {
 };
 const TWO_KEY = () => pressed.Digit2 || pressed.Numpad2;
 const ONE_KEY = () => pressed.Digit1 || pressed.Numpad1;
-// ordinea rândurilor din meniul de start: 0, 1 = jucători, 5 = cursa, 2 = accesorii, 3 = misiuni, 4 = rotița (setări)
-const MENU = [0, 1, 5, 2, 3, 4], menuGo = d => { menuSel = MENU[(MENU.indexOf(menuSel) + d + MENU.length) % MENU.length]; };
+// ordinea rândurilor din meniul de start: 0, 1 = jucători, 6 = duelul, 5 = cursa, 2 = accesorii, 3 = misiuni, 4 = rotița (setări)
+const MENU = [0, 1, 6, 5, 2, 3, 4], menuGo = d => { menuSel = MENU[(MENU.indexOf(menuSel) + d + MENU.length) % MENU.length]; };
 
 // ================== STARE JOC ==================
 let state = 'title', frame = 0, levelIdx = 0, tiles, LW, levelCanvas, theme;
@@ -1442,6 +1442,7 @@ function knockOut(p) {
 }
 function fallReset(p, water) {
   if (race) { raceLose(p, water); return; }
+  if (duel) { duelFall(p, water); return; }
   if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); }
   lives[p.slot]--; lvlHit = true; shake = 8; if (!water) SFX.hurt();
   if (lives[p.slot] <= 0) { if (players.length <= 1) { p.y = tiles.length * T + 40; die(); } else knockOut(p); return; }
@@ -1641,7 +1642,7 @@ function updatePlayer(p) {
   // viteza maximă: accelerezi doar până la top; dacă erai deja mai repede (ai dat drumul la Shift), frânezi ușor până acolo
   if (!race && Math.abs(p.vx) > top) p.vx = Math.sign(p.vx) * Math.max(top, Math.min(was, Math.abs(p.vx)) - 0.15);
   // în doi, nu vă puteți îndepărta mai mult decât încape pe ecran
-  const o = race ? null : other(p);
+  const o = race || duel ? null : other(p);
   if (o) {
     const dx = p.x + p.vx - o.x;
     if (dx > MAXSPAN && p.vx > 0) p.vx = Math.max(0, o.x + MAXSPAN - p.x);
@@ -1652,7 +1653,7 @@ function updatePlayer(p) {
   p.coyote = p.onGround ? 6 : p.coyote - 1;
   if (p.onGround) { p.flaps = p.candy ? 3 : 2; p.airJumps = 1; }
   if (p.jumpBuf > 0 && p.coyote > 0) {
-    p.vy = pig ? -5.7 : p.kind === 'frog' ? -7.3 : JUMP; p.jumpBuf = 0; p.coyote = 0; pig ? SFX.flap() : SFX.jump();
+    p.vy = pig ? (p.wings ? -6.3 : -5.7) : p.kind === 'frog' ? -7.3 : JUMP; p.jumpBuf = 0; p.coyote = 0; pig ? SFX.flap() : SFX.jump();
     puff(p.x + 5, p.y + p.h, 4, ['#fff4e0', '#e8d8c8'], 0.8, 0.5);
   } else if (!pig && p.candy && jp && !p.onGround && p.coyote <= 0 && p.airJumps > 0 && p.quake !== 2) {
     // DUBLĂ SĂRITURĂ datorită bomboanei
@@ -1661,7 +1662,7 @@ function updatePlayer(p) {
     puff(p.x + 5, p.y + p.h, 8, ['#5ccf5c', '#ffffff', '#9af08a'], 1.2, 0.2);
   } else if (pig && jp && !p.onGround && p.coyote <= 0 && p.flaps > 0) {
     // porumbelul mai bate din aripi de 2 ori în aer
-    p.vy = -4.3; p.flaps--; p.jumpBuf = 0; SFX.flap();
+    p.vy = p.wings ? -5 : -4.3; p.flaps--; p.jumpBuf = 0; SFX.flap();
     puff(p.x + 5, p.y + p.h - 2, 5, FEATHERS, 0.9, 0.3);
   }
   if (p.castCd > 0) p.castCd--;
@@ -1686,7 +1687,7 @@ function updatePlayer(p) {
   } else
   p.vy += GRAV + (!c.JH() && p.vy < 0 ? GRAV * 1.3 : 0);
   // ține săritura apăsată ca să plutească încet
-  const maxFall = pig && c.JH() ? 1.1 : MAXFALL;
+  const maxFall = pig && c.JH() ? (duel ? 2.4 : 1.1) : MAXFALL; // la duel planează mai puțin, ca să fie cinstit
   if (p.vy > maxFall) p.vy = Math.max(maxFall, p.vy - 0.6);
   const wasGround = p.onGround, fallV = p.vy;
   const vx0 = p.vx;
@@ -3139,11 +3140,12 @@ function update() {
     if (pressed.Gear || pressed.Digit4 || pressed.Numpad4 || ((pressed.Enter || pressed.Space) && menuSel === 4)) openSettings('title');
     else if (pressed.Digit5 || pressed.Numpad5 || ((pressed.Enter || pressed.Space) && menuSel === 3)) openMissions();
     else if (pressed.Digit6 || pressed.Numpad6 || ((pressed.Enter || pressed.Space) && menuSel === 5)) openRace();
+    else if (pressed.Digit7 || pressed.Numpad7 || ((pressed.Enter || pressed.Space) && menuSel === 6)) openDuel();
     else if (TWO_KEY()) chooseGame(true);
     else if (ONE_KEY()) chooseGame(false);
     else if (pressed.Digit3 || pressed.Numpad3 || ((pressed.Enter || pressed.Space) && menuSel === 2)) { state = 'wardrobe'; accView = { ...acc }; }
     else if (pressed.Enter || pressed.Space) chooseGame(menuSel === 1);
-    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) chooseGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); else if (i === 5) openRace(); }
+    else if (pressed.Tap && ptr) { const i = titleHit(ptr); if (i === 0 || i === 1) chooseGame(i === 1); else if (i === 2) { state = 'wardrobe'; accView = { ...acc }; } else if (i === 3) openMissions(); else if (i === 5) openRace(); else if (i === 6) openDuel(); }
     else if (pressed.Touch) chooseGame(menuSel === 1);
   }
   else if (state === 'wardrobe') {
@@ -3172,6 +3174,9 @@ function update() {
   else if (state === 'settings') { if (!panelOn) updateSettings(); }
   else if (state === 'missions') updateMissions();
   else if (state === 'raceMenu') updateRaceMenu();
+  else if (state === 'duelMenu') updateDuelMenu();
+  else if (state === 'duelEnd') updateDuelEnd();
+  else if (state === 'duelWin') updateDuelWin();
   else if (state === 'map') updateMap();
   else if (state === 'album') updateAlbum();
   else if (state === 'card') updateCard();
@@ -3182,6 +3187,7 @@ function update() {
       for (let i = particles.length - 1; i >= 0; i--) { const q = particles[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.1; if (--q.life <= 0) particles.splice(i, 1); }
       if (superT === 0) { if (superP.kind === 'pigeon') startStorm(superP); else if (superP.kind === 'frog') startQuake(superP); else { fireLaser(superP); startPetals(superP); } }
     }
+    else if (duel) { updateDuel(); updateCommon(); }
     else { updatePlay(); updateCommon(); if (state === 'play' && !race) updateSecret(); }
   }
   else if (state === 'pause') {
@@ -3218,7 +3224,8 @@ function update() {
   else if (state === 'over' && race) updateRaceOver();
   else if (state === 'over') { if (pressed.Escape) state = 'title'; else if (OK()) openMap(twoP, levelIdx); }
   else if (state === 'win') { if (OK()) state = 'title'; }
-  if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : secret ? SONGS.calm : avalOn() ? SONGS.goana : rideOn() ? SONGS[ride.kind] : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
+  if (duel && ['play', 'duelEnd', 'duelWin'].includes(state)) music(duelSong());
+  else if (state === 'play' || state === 'clear' || state === 'path') music(race ? raceSong() : secret ? SONGS.calm : avalOn() ? SONGS.goana : rideOn() ? SONGS[ride.kind] : dragon ? (dragon.riddle ? SONGS.riddle : SONGS.boss) : SONGS.main);
   else if (state === 'map') music(SONGS.main);
   else if (state === 'card' || state === 'album') music(SONGS.calm);
   else if (state === 'story') music(storySong());
@@ -5714,6 +5721,7 @@ function drawWorld() {
   const sxShake = shake && SET.tremur ? Math.round((Math.random() - 0.5) * 4) : 0;
   const cx = Math.round(camX) + sxShake;
   if (secret) drawRoomBG(); else drawBG(cx, theme);
+  if (duel) drawDuelBack();
   if (!secret && !dragon && levelIdx < 3 && sky.wait <= 0) drawSkyDragon();
   ctx.drawImage(levelCanvas, cx, 0, W, H, 0, 0, W, H);
   const t0 = Math.max(0, Math.floor(cx / T)), t1 = Math.min(LW - 1, t0 + 21);
@@ -5929,7 +5937,7 @@ const bar = v => '+'.repeat(v) + '-'.repeat(10 - v);
 const SET_Y0 = 29, SET_DY = 9, SET_VX = 236;
 function gearBox() { return state === 'pause' ? { x: W / 2 - 30, y: 99, w: 18, h: 18 } : { x: W - 22, y: 4, w: 18, h: 18 }; }
 // pe ecranul de start: ce rând din meniu ai atins (numărul din MENU) sau -1
-function titleHit(q) { for (let i = 0; i < 5; i++) if (q.y >= 68 + i * 8 && q.y < 76 + i * 8 && Math.abs(q.x - W / 2) < 100) return MENU[i]; return -1; }
+function titleHit(q) { for (let i = 0; i < 6; i++) if (q.y >= 63 + i * 8 && q.y < 71 + i * 8 && Math.abs(q.x - W / 2) < 100) return MENU[i]; return -1; }
 function inGear(q) { const b = gearBox(); return q.x >= b.x - 3 && q.x <= b.x + b.w + 3 && q.y >= b.y - 3 && q.y <= b.y + b.h + 3; }
 function changeSet(row, d) {
   if (row.k === 'inapoi') { leaveSettings(); return; }
@@ -6048,7 +6056,7 @@ function resetProgress() {
   acc = { cat: 0, pigeon: 0, frog: 0 }; accView = { ...acc };
   try { localStorage.removeItem('mitu_record'); localStorage.removeItem('mitu_cursa'); localStorage.removeItem('mitu_cursa_zi'); } catch (e) {}
   msn = { c: { ...MSN_ZERO }, gata: {}, primit: {} }; saveMsn(); stele = {}; saveStars();
-  cards = []; saveCards();
+  cards = []; saveCards(); duelWins = [0, 0]; saveDuel();
   saveAcc(); SFX.boom(); floatMsg = 120;
 }
 let floatMsg = 0;
@@ -6192,17 +6200,17 @@ function draw() {
     drawBG(frame * 0.8, THEMES[3]);
     ctx.fillStyle = '#3a2f6a'; ctx.fillRect(0, 150, W, 26);
     ctx.fillStyle = '#5ccf5c'; ctx.fillRect(0, 150, W, 3); ctx.fillStyle = '#9af08a'; ctx.fillRect(0, 150, W, 1);
-    text('MIȚU', W / 2, 14, 6, '#ffd93d', 'center', '#4b2a9a');
-    text('MAGICIANUL', W / 2, 56, 2, '#ffffff', 'center', '#4b2a9a');
+    text('MIȚU', W / 2, 8, 6, '#ffd93d', 'center', '#4b2a9a');
+    text('MAGICIANUL', W / 2, 50, 2, '#ffffff', 'center', '#4b2a9a');
     const by = Math.round(Math.abs(Math.sin(frame * 0.07)) * -8);
     if (p1Kind === 'frog') { const fi = blink() ? FROGP.idle : FROGP.jump; ctx.drawImage(fi, W / 2 - 12, 150 - fi.height * 2 + by, 24, fi.height * 2); drawAcc(ctx, 'frog', acc.frog, W / 2 - 12, 150 - fi.height * 2 + by, 2); }
     else { ctx.drawImage(blink() ? CAT.idle : CAT.walk, W / 2 - 12, 116 + by, 24, 34); drawAcc(ctx, 'cat', acc.cat, W / 2 - 12, 116 + by, 2); }
     if (frame % 50 < 25) drawStar(W / 2 + 17, 130 + by, true);
     for (let i = 0; i < 4; i++) { const a = frame * 0.05 + i * 1.57; ctx.fillStyle = SPARK[i]; ctx.fillRect(W / 2 + Math.round(Math.cos(a) * 30), 132 + by + Math.round(Math.sin(a) * 12), 2, 2); }
     ctx.drawImage(FROG, 46, 134, 24, 20);
-    const nRdy = msnClaimable(), opts = ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU', 'CURSA NESFÂRȘITĂ', 'PERSONAJE ȘI ACCESORII', t('CATALOG DE MISIUNI') + (nRdy ? ' (' + nRdy + ')' : '')];
+    const nRdy = msnClaimable(), opts = ['1 JUCĂTOR', t('2 JUCĂTORI: ') + NAMES[p1Kind] + ' + GUGU', NAMES[p1Kind] + ' ' + t('CONTRA') + ' GUGU', 'CURSA NESFÂRȘITĂ', 'PERSONAJE ȘI ACCESORII', t('CATALOG DE MISIUNI') + (nRdy ? ' (' + nRdy + ')' : '')];
     opts.forEach((o, k) => {
-      const i = MENU[k], sel = i === menuSel, y = 70 + k * 8; o = t(o);
+      const i = MENU[k], sel = i === menuSel, y = 65 + k * 8; o = t(o);
       text(o, W / 2, y, 1, sel ? '#ffd93d' : i === 3 && nRdy && blink() ? '#9af08a' : '#c9b8e8', 'center');
       if (sel && blink()) { const w = o.length * 4; text('>', W / 2 - w / 2 - 8, y, 1, '#ffd93d'); text('<', W / 2 + w / 2 + 4, y, 1, '#ffd93d'); }
     });
@@ -6216,19 +6224,23 @@ function draw() {
       if (sel) text('SETĂRI', g.x + g.w / 2 - 4, g.y + g.h + 4, 1, '#ffd93d', 'center'); }
     if (IS_TOUCH) text('ALEGE DE MAI JOS SAU ATINGE O OPȚIUNE', W / 2, H - 8, 1, '#fff4e0', 'center', null);
     else text('ENTER START  1/2 JUCĂTORI  3 PERSONAJE  4 SETĂRI  5 MISIUNI', 4, H - 8, 1, '#fff4e0', 'left', null);
-    if (!IS_TOUCH) text('6 CURSĂ', W - 4, H - 8, 1, '#fff4e0', 'right', null);
+    if (!IS_TOUCH) text('6 CURSĂ  7 DUEL', W - 4, H - 8, 1, '#fff4e0', 'right', null);
     return;
   }
   if (state === 'wardrobe') { drawWardrobe(); return; }
   if (state === 'settings') { drawSettings(); return; }
   if (state === 'missions') { drawMissions(); return; }
   if (state === 'raceMenu') { drawRaceMenu(); return; }
+  if (state === 'duelMenu') { drawDuelMenu(); return; }
+  if (state === 'duelWin') { drawDuelWin(); return; }
   if (state === 'map') { drawMap(); return; }
   if (state === 'album') { drawAlbum(); return; }
   if (state === 'card') { drawCard(); drawMsnToast(); return; }
   if (state === 'path') { drawPath(); drawMsnToast(); return; }
   if (state === 'story') { drawStory(); return; }
-  drawWorld(); if (race) drawRaceFx(); drawAval(Math.round(camX)); drawRideFront(Math.round(camX)); drawHUD(); drawAvalHUD(); drawRideHUD();
+  drawWorld();
+  if (duel) { drawDuelFx(); drawDuelHUD(); }
+  else { if (race) drawRaceFx(); drawAval(Math.round(camX)); drawRideFront(Math.round(camX)); drawHUD(); drawAvalHUD(); drawRideHUD(); }
   if (flashT > 0 && SET.tremur) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, W, H); }
   if (superT > 0 && state !== 'title') drawSuper();
   if (race && state === 'play' && banner > 0) text(race.stage || banner < 40 ? LEVELS[levelIdx].name : race.day ? 'CURSA ZILEI' : 'CURSA NESFÂRȘITĂ', W / 2, 34, race.stage ? 1 : 2, '#fff', 'center');
@@ -6242,7 +6254,7 @@ function draw() {
     const g = gearBox(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(g.x - 1, g.y - 1, g.w + 2, g.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(g.x, g.y, g.w, g.h);
     drawGear(g.x + g.w / 2, g.y + g.h / 2, '#ffd93d', '#2b1d2e'); text(IS_TOUCH ? 'SETĂRI' : '4 SETĂRI', g.x + g.w + 6, g.y + 7, 1, '#c9b8e8');
     const mb = mapBtn(); ctx.fillStyle = '#2b1d2e'; ctx.fillRect(mb.x - 1, mb.y - 1, mb.w + 2, mb.h + 2); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(mb.x, mb.y, mb.w, mb.h);
-    text(race ? (IS_TOUCH ? 'TERMINĂ CURSA' : '5 TERMINĂ CURSA') : IS_TOUCH ? 'HARTA LUMII' : '5 HARTA LUMII', W / 2, mb.y + 6, 1, '#ffd93d', 'center');
+    text(duel ? (IS_TOUCH ? 'TERMINĂ DUELUL' : '5 TERMINĂ DUELUL') : race ? (IS_TOUCH ? 'TERMINĂ CURSA' : '5 TERMINĂ CURSA') : IS_TOUCH ? 'HARTA LUMII' : '5 HARTA LUMII', W / 2, mb.y + 6, 1, '#ffd93d', 'center');
   }
   if (state === 'clear') {
     panel(36, 63);
@@ -6251,6 +6263,7 @@ function draw() {
     text(boss ? 'VICTORIE!' : 'BRAVO!', W / 2, 41, 3, '#ffd93d', 'center');
     text(msg, W / 2, 61, 1, '#fff', 'center'); drawStarsClear();
   }
+  if (state === 'duelEnd') drawDuelEnd();
   if (state === 'over' && race) drawRaceOver();
   else if (state === 'over') {
     panel(46, 76);
@@ -6672,7 +6685,7 @@ function openMap(two, sel = mapDone()) {
 // din meniu: la primul joc pornești direct, apoi alegi nivelul pe hartă
 function chooseGame(two) { if (mapDone() > 0) openMap(two); else startGame(two); }
 // din pauză: ieși pe hartă, iar punctele strânse până acum rămân
-function leaveToMap() { saveBest(); bankScore(); saveMsn(); if (race) { race = null; superT = 0; openRace(); return; } openMap(twoP, levelIdx); }
+function leaveToMap() { if (duel) { openDuel(); return; } saveBest(); bankScore(); saveMsn(); if (race) { race = null; superT = 0; openRace(); return; } openMap(twoP, levelIdx); }
 const mapBtn = () => ({ x: W / 2 - 46, y: 122, w: 92, h: 16 });
 const inMapBtn = q => { const b = mapBtn(); return q.x >= b.x && q.x <= b.x + b.w && q.y >= b.y && q.y <= b.y + b.h; };
 const mapCam = () => Math.round(Math.max(0, Math.min(mapWorlds() * MAP_WW - W, mapXY(mapPos).x - W / 2)));
@@ -6817,6 +6830,415 @@ function drawStarNames(i, y) {
 }
 Object.assign(TR.en, { 'TERMINAT': 'FINISHED', 'TOATE MONEDELE': 'ALL COINS', 'FĂRĂ LOVITURI': 'NO HITS' });
 Object.assign(TR.it, { 'TERMINAT': 'FINITO', 'TOATE MONEDELE': 'TUTTE LE MONETE', 'FĂRĂ LOVITURI': 'SENZA COLPI' });
+
+// ================== MIȚU CONTRA GUGU (runde de un minut, în doi) ==================
+// Trei jocuri scurte pe o arenă cât ecranul: monede, ultimul pe platformă, peștele de aur.
+// Aici nu sunt vieți și nici dușmani: magia, limba și săriturile în cap îl amețesc pe celălalt.
+// Rundele câștigate se adună în localStorage 'mitu_dueluri': [jucătorul 1, Gugu]
+let duel = null, duelSel = 0, duelWins = [0, 0]; // duel = null în afara duelului
+try { const v = JSON.parse(localStorage.getItem('mitu_dueluri')); if (Array.isArray(v)) duelWins = [+v[0] || 0, +v[1] || 0]; } catch (e) {}
+function saveDuel() { try { localStorage.setItem('mitu_dueluri', JSON.stringify(duelWins)); } catch (e) {} }
+const DUEL_T = 60 * 60, DUEL_EXTRA = 30 * 60, DUEL_COL = ['#ffd93d', '#8fe0c8']; // o rundă ține un minut, iar prelungirea cel mult 30 de secunde
+const DUEL_HEARTS = 3, FISH_G = 0.12;
+const duelName = i => i ? 'GUGU' : NAMES[p1Kind];
+// arenele au exact un ecran (20 x 11) și sunt simetrice, ca nimeni să nu aibă avantaj; semnele sunt cele din LEVELS
+const DUELS = [
+  { id: 'monede', n: 'VÂNĂTOAREA DE MONEDE', rule: 'CINE STRÂNGE MAI MULTE MONEDE?', tip: 'LOVEȘTE-L PE CELĂLALT ȘI ÎI SAR 3 MONEDE DIN BUZUNAR!', worlds: [0, 4, 8, 13], map: [
+    "....................", "....................", "....................", "........CCCC........", "....................",
+    "...CCCC......CCCC...", "........CCCC........", "....................", ".b.f....f..f....f.b.", "####################", "####################"] },
+  { id: 'platforma', n: 'ULTIMUL PE PLATFORMĂ', rule: 'CINE RĂMÂNE ULTIMUL SUS?', tip: 'BLOCURILE CARE TREMURĂ CAD. ÎMPINGE-L CU MAGIA!', worlds: [3, 11, 7, 15], map: [
+    "....................", "....................", "....................", "....................", "....................",
+    "....CCC......CCC....", "....................", "....................", "..################..", "....................", "...................."] },
+  { id: 'peste', n: 'PRINDE PEȘTELE', rule: 'PRINDE PEȘTELE ȘI DU-L ÎN GĂLEATA TA!', tip: 'CINE E LOVIT SCAPĂ PEȘTELE DIN BRAȚE.', worlds: [5, 13, 1, 9], map: [
+    "....................", "....................", "....................", "....................", "....CC........CC....",
+    "....................", "........CCCC........", "....................", "...f............f...", "######wwwwwwww######", "######wwwwwwww######"] },
+];
+const FISH_PAL = { k: '#2b1d2e', o: '#ff8c1a', y: '#ffd93d', c: '#fff6b0', w: '#ffffff' };
+const FISH = [
+  ["k....kkkk...", "ok..kycccyk.", "oykkyyyyyywk", "oyyyyyyyyykk", "oykkoyyyyyok", "ok..koooook.", "k....kkkk..."],
+  ["kk...kkkk...", ".ok.kycccyk.", "..kkyyyyyywk", ".oyyyyyyyykk", "..kkoyyyyyok", ".ok.koooook.", "kk...kkkk..."],
+].map(r => sprite(r, FISH_PAL));
+const CTL_OFF = { L: () => false, R: () => false, JH: () => false, JP: () => false, RUN: () => false, MH: () => false, MP: () => false };
+
+function openDuel() { duel = null; superT = 0; twoP = true; state = 'duelMenu'; SFX.magic(); }
+// only = -1: toate cele trei runde; altfel doar jocul ales
+function startDuel(only = -1) {
+  race = null; twoP = true; duelSel = only + 1;
+  duel = { list: only < 0 ? [0, 1, 2] : [only], i: 0, won: [0, 0] };
+  duelRound();
+}
+function duelRound() {
+  const k = duel.list[duel.i], g = DUELS[k];
+  Object.assign(duel, { k, g, t: DUEL_T, extra: false, wait: 0, ready: [false, false], pts: k === 1 ? [DUEL_HEARTS, DUEL_HEARTS] : [0, 0], res: null, fallen: [], out: {}, next: 60, fish: null, spawn: 0 });
+  levelIdx = g.worlds[Math.floor(Math.random() * g.worlds.length)]; theme = THEMES[levelIdx];
+  tiles = g.map.map(r => r.split('')); LW = 20;
+  resetSecret(); duo = []; aval = null; ride = null;
+  enemies = []; coins = []; hearts = []; particles = []; bumps = {}; bolts = []; fireballs = []; lollies = []; petals = []; ghosts = []; strikes = []; floats.length = 0;
+  dragon = null; statue = null; flag = null; petalGen = 0; petalP = null; superT = 0; superP = null; flashT = 0; shake = 0; camX = 0; banner = 0; musStep = 0; score = 0; coinCount = coinPeak = 0;
+  sky = { x: W + 40, y: 26, dir: -1, t: 0, wait: 1e9 };
+  prerender();
+  duel.art = levelCanvas;
+  if (k === 1) { levelCanvas = document.createElement('canvas'); levelCanvas.width = W; levelCanvas.height = H; levelCanvas.getContext('2d').drawImage(duel.art, 0, 0); }
+  const y = (k === 1 ? 8 : 9) * T;
+  players = [newPlayer(56, 0, p1Kind, CTL_P1, 0), newPlayer(W - 66, 0, 'pigeon', CTL_P2, 1)];
+  for (const p of players) { p.y = y - p.h; p.face = p.slot ? -1 : 1; p.stun = 0; p.bub = 0; p.candy = !p.slot; p.wings = p.slot && k !== 1; }
+  // ca să fie cinstit: Mițu are dublă săritură, iar Gugu bate mai tare din aripi (pe platformă nu, acolo îl ajută planatul)
+  if (k === 0) for (let i = 0; i < 8; i++) duelCoin();
+  state = 'play'; SFX.start();
+}
+
+// pe rând, câte un cadru fiecare e primul la socoteală: nici la mustață nu câștigă mereu același
+const duelTurn = () => frame % 2 ? players : [players[1], players[0]];
+// ---------- lovituri ----------
+function duelBubble(p, x) { p.bub = 50; p.x = x; p.y = 22; p.vx = p.vy = 0; p.stun = 0; p.inv = 110; p.jumpBuf = 0; p.tongue = 0; p.onGround = false; p.running = false; }
+function duelHit(q, dir) {
+  if (q.inv > 0 || q.bub > 0 || duel.res) return false;
+  q.stun = 32; q.inv = 85; q.vx = dir * (duel.k === 1 ? 4.6 : 3.4); q.vy = -3; q.onGround = false; q.tongue = 0;
+  SFX.hurt(); shake = Math.max(shake, 5); puff(q.x + 5, q.y + 4, 8, q.slot ? FEATHERS : SPARK, 1.6);
+  if (duel.k === 0) {
+    const n = Math.min(3, duel.pts[q.slot]); duel.pts[q.slot] -= n;
+    for (let i = 0; i < n; i++) coins.push({ x: q.x + 1, y: q.y - 4, ph: i * 2, vx: dir * -0.6 + (i - 1) * 1.3, vy: -4.2 - Math.random(), life: 420, lock: 26 });
+    if (n) floatText('-' + n, q.x + 5, q.y - 8);
+  }
+  const f = duel.fish;
+  if (f && f.by === q) { f.by = null; f.mode = 'loose'; f.x = q.x + 5; f.y = q.y - 4; f.vx = dir * 1.6; f.vy = -4; f.lock = 22; f.t = 0; floatText('HOPA!', q.x + 5, q.y - 12); }
+  return true;
+}
+function duelHits() {
+  for (let i = bolts.length - 1; i >= 0; i--) {
+    const b = bolts[i], q = other(b.owner);
+    if (q && !(q.bub > 0) && overlap({ x: b.x - 4, y: b.y - 4, w: 8, h: 8 }, q)) { if (duelHit(q, Math.sign(b.vx))) puff(b.x, b.y, 8, b.feather ? FEATHERS : SPARK, 1.4); bolts.splice(i, 1); }
+  }
+  const [a, b] = players;
+  if (a.tongue > 0 && !a.tongueHit && overlap({ x: a.face > 0 ? a.x + a.w : a.x - a.tongueReach, y: a.y + 3, w: a.tongueReach || 0, h: 5 }, b)) a.tongueHit = duelHit(b, a.face);
+  // săritura în cap: cel de sus ricoșează, cel de jos vede stele
+  for (const p of duelTurn()) {
+    const q = other(p);
+    if (p.bub > 0 || p.stun > 0 || q.inv > 0 || p.vy <= q.vy || p.vy <= 0.5 || !overlap(p, q) || p.y + p.h - q.y > 7 + p.vy) continue;
+    if (duelHit(q, q.x > p.x ? 1 : -1)) { q.vy = 0; p.vy = p.ctl.JH() ? -6 : -4.5; if (p.slot) p.flaps = 2; else p.airJumps = 1; SFX.stomp(); }
+    break;
+  }
+}
+// căderea în gol sau în apă (chemată din fallReset)
+function duelFall(p, water) {
+  if (p.bub > 0) return;
+  if (water) { SFX.splash(); puff(p.x + 5, p.y + p.h, 14, WATER, 1.6, 1.6); } else SFX.hurt();
+  shake = 8;
+  if (duel.res) { p.vy = 0; p.y = H + 30; return; }
+  if (duel.k === 1) {
+    duel.pts[p.slot]--; duel.fallen.push(p.slot);
+    duelBubble(p, p.slot ? 200 : 110);
+    if (!duel.extra) floatText('-1', p.x + 5, 40);
+  } else {
+    const f = duel.fish; if (f && f.by === p) duelFishBack();
+    duelBubble(p, p.slot ? W - 66 : 56);
+  }
+}
+
+// ---------- runda 1: monede ----------
+function duelCoin(rain = false) {
+  if (rain) { coins.push({ x: 8 + Math.random() * (W - 24), y: 18, ph: Math.random() * 6, vx: 0, vy: 0.5, life: 360, lock: 0 }); return; }
+  for (let k = 0; k < 40; k++) {
+    const x = Math.floor(Math.random() * 20), y = 2 + Math.floor(Math.random() * 7);
+    if (tiles[y][x] !== '.' || ![1, 2, 3].some(d => solid(x, y + d))) continue;
+    const c = { x: x * T + 4, y: y * T + 4, ph: x * 0.7 };
+    if (coins.some(q => Math.abs(q.x - c.x) < 14 && Math.abs(q.y - c.y) < 14) || players.some(p => Math.hypot(p.x - c.x, p.y - c.y) < 40)) continue;
+    coins.push(c); return;
+  }
+}
+function duelCoins() {
+  const end = !duel.extra && duel.t < 600; // în ultimele 10 secunde plouă cu monede
+  if (!duel.extra && --duel.spawn <= 0) { duel.spawn = end ? 14 : 34; if (end) duelCoin(true); else if (coins.length < 10) duelCoin(); }
+  if (end && duel.t === 599) { floatText('PLOAIE DE MONEDE!', W / 2, 50); SFX.yay(); }
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const c = coins[i];
+    if (c.vy !== undefined) {
+      if (c.lock > 0) c.lock--;
+      if (--c.life <= 0) { coins.splice(i, 1); continue; }
+      const o = { x: c.x, y: c.y, w: 8, h: 8, vx: c.vx, vy: Math.min(c.vy + 0.2, 3.2), onGround: false }, v = o.vy;
+      if (moveX(o)) o.vx = -c.vx * 0.6;
+      moveY(o); if (o.onGround) { o.vy = v > 1.2 ? -v * 0.5 : 0; o.vx *= 0.7; }
+      c.x = o.x; c.y = o.y; c.vx = o.vx; c.vy = o.vy;
+    }
+    if (c.lock > 0) continue;
+    const box = { x: c.x, y: c.y, w: 8, h: 8 }, who = duelTurn().filter(p => !(p.bub > 0) && !(p.stun > 0) && overlap(p, box));
+    if (!who.length) continue;
+    // dacă ajung amândoi deodată, o ia cel mai apropiat
+    const p = who.sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0];
+    coins.splice(i, 1); duel.pts[p.slot]++; SFX.coin(); puff(c.x + 4, c.y + 4, 6, ['#ffd93d', '#fff', '#ffe98a'], 1.2);
+  }
+}
+
+// ---------- runda 2: ultimul pe platformă ----------
+function duelTile(x, y, on) {
+  const c = levelCanvas.getContext('2d'); tiles[y][x] = on ? DUELS[1].map[y][x] : '.';
+  c.clearRect(x * T, y * T, T, T); if (on) c.drawImage(duel.art, x * T, y * T, T, T, x * T, y * T, T, T);
+}
+function duelPlatform() {
+  const out = duel.out, e = duel.extra ? 1 : 1 - duel.t / DUEL_T; // e = 0 la început, 1 la sfârșit
+  const cells = [];
+  for (let y = 0; y < 11; y++) for (let x = 0; x < 20; x++) if (solid(x, y) && !out[x + ',' + y]) cells.push([x, y]);
+  if (--duel.next <= 0 && cells.length) {
+    duel.next = duel.extra ? 9 : Math.round(62 - 40 * e);
+    // aproape jumătate dintre blocuri tremură chiar sub picioarele cuiva: nu poți sta pe loc
+    const p = players[Math.floor(Math.random() * 2)], fy = Math.floor((p.y + p.h + 2) / T), fx = Math.floor((p.x + 5) / T);
+    const under = Math.random() < 0.45 && !(p.inv > 60) && cells.find(c => c[0] === fx && c[1] === fy);
+    const [x, y] = under || cells[Math.floor(Math.random() * cells.length)];
+    out[x + ',' + y] = { x, y, t: 0, warn: Math.round(56 - 20 * e) };
+  }
+  for (const k in out) {
+    const o = out[k]; o.t++;
+    if (o.t === o.warn) { duelTile(o.x, o.y, false); o.py = 0; o.v = 0; tone(150, 0.12, 'triangle', 0.1, -60); puff(o.x * T + 8, o.y * T + 14, 5, ['#a89ec0', '#8f86aa'], 1); }
+    if (o.t > o.warn) { o.v += 0.3; o.py += o.v; }
+    if (!duel.extra && o.t > o.warn + 260 + 160 * e && !players.some(p => overlap(p, { x: o.x * T - 2, y: o.y * T, w: T + 4, h: T }))) { duelTile(o.x, o.y, true); delete out[k]; puff(o.x * T + 8, o.y * T + 8, 6, SPARK, 1); }
+  }
+  // cine coboară din balon are mereu pământ sub el
+  if (!duel.extra) for (const p of players) if (p.bub > 0) { const c = Math.floor((p.x + 5) / T); for (let x = c - 1; x <= c + 1; x++) if (out[x + ',8']) { duelTile(x, 8, true); delete out[x + ',8']; } }
+  if (duel.fallen.length) {
+    const [a, b] = duel.pts;
+    if (duel.extra) duelEnd(duel.fallen.length > 1 ? -1 : 1 - duel.fallen[0]);
+    else if (a <= 0 || b <= 0) duelEnd(a <= 0 && b <= 0 ? -1 : a <= 0 ? 1 : 0);
+    duel.fallen = [];
+  }
+}
+
+// ---------- runda 3: peștele de aur ----------
+const POND = [6 * T, 14 * T];
+function duelFishBack() { const f = duel.fish; f.by = null; f.mode = 'swim'; f.t = 0; f.x = POND[0] + 16 + Math.random() * (POND[1] - POND[0] - 32); f.y = 9 * T + 10; SFX.splash(); puff(f.x, 9 * T + 6, 8, WATER, 1.3, 1.4); }
+const duelHome = p => p.slot ? { x: W - 30, y: 7 * T, w: 30, h: 2 * T } : { x: 0, y: 7 * T, w: 30, h: 2 * T };
+function duelFish() {
+  if (!duel.fish) { duel.fish = { mode: 'swim', t: -20, x: W / 2, y: 9 * T + 10, vx: 0, vy: 0, by: null, lock: 0 }; }
+  const f = duel.fish; f.t++; if (f.lock > 0) f.lock--;
+  if (f.by) {
+    const p = f.by; f.x = p.x + 5; f.y = p.y - 5; f.vx = p.face;
+    if (overlap(p, duelHome(p)) && !(p.stun > 0)) {
+      duel.pts[p.slot]++; SFX.heart(); SFX.yay(); floatText('+1', p.x + 5, p.y - 14); puff(p.slot ? W - 14 : 14, 8 * T, 16, [...SPARK, ...WATER], 2, 1.5);
+      p.vy = -3; f.by = null; f.mode = 'swim'; f.t = -40; f.x = POND[0] + 20 + Math.random() * 88; f.y = 9 * T + 10;
+    }
+    return;
+  }
+  if (f.mode === 'swim') {
+    // bulele arată de unde o să sară
+    if (f.t > 10 && f.t % 7 === 0) puff(f.x + (Math.random() - 0.5) * 8, 9 * T + 7, 1, WATER, 0.6, 1.4);
+    if (f.t > 48) { f.mode = 'leap'; f.vy = -(4.3 + Math.random() * 0.9); const to = POND[0] + 14 + Math.random() * (POND[1] - POND[0] - 28); f.vx = (to - f.x) / (-2 * f.vy / FISH_G); SFX.splash(); puff(f.x, 9 * T + 6, 10, WATER, 1.5, 1.8); }
+    return;
+  }
+  if (f.mode === 'leap') { f.vy += FISH_G; f.x += f.vx; f.y += f.vy; if (f.vy > 0 && f.y > 9 * T + 8) { duelFishBack(); return; } }
+  else {
+    // scăpat pe jos: se zbate și sare singur înapoi spre apă
+    const o = { x: f.x - 5, y: f.y - 3, w: 10, h: 7, vx: f.vx, vy: Math.min(f.vy + 0.25, 4), onGround: false };
+    if (moveX(o)) o.vx = -f.vx * 0.5;
+    moveY(o);
+    if (o.onGround) { o.vx *= 0.6; if (f.t % 24 === 0) { o.vy = -2; if (f.t > 200) o.vx = Math.sign(W / 2 - f.x) * 1.8; tone(420, 0.04, 'triangle', 0.05, 200); } }
+    f.x = o.x + 5; f.y = o.y + 3; f.vx = o.vx; f.vy = o.vy;
+    if (inWater(o)) { duelFishBack(); return; }
+  }
+  if (f.lock > 0) return;
+  const box = { x: f.x - 8, y: f.y - 6, w: 16, h: 12 }, who = duelTurn().filter(p => !(p.bub > 0) && !(p.stun > 0) && overlap(p, box));
+  if (who.length) { const p = who.sort((a, b) => Math.abs(a.x + 5 - f.x) - Math.abs(b.x + 5 - f.x))[0]; f.by = p; SFX.coin(); puff(f.x, f.y, 8, WATER, 1.4); }
+}
+
+// ---------- mersul rundei ----------
+function updateDuel() {
+  if (flashT > 0) flashT--;
+  if (duel.ready[0] && duel.ready[1]) { if (duel.wait > 0) { duel.wait--; if (duel.wait % 45 === 0) duel.wait ? tone(660, 0.12, 'square', 0.06) : (SFX.start(), SFX.coo()); } }
+  const live = duel.ready[0] && duel.ready[1] && duel.wait <= 0;
+  for (const p of duelTurn()) {
+    const real = p.ctl, f = duel.fish, carry = f && f.by === p;
+    if (!live && !duel.ready[p.slot] && real.JP()) { duel.ready[p.slot] = true; p.vy = -4; p.onGround = false; p.slot ? SFX.coo() : SFX.yay(); if (duel.ready[1 - p.slot]) duel.wait = 135; }
+    if (p.bub > 0) {
+      p.bub--; p.y = 22 + Math.sin(frame * 0.1) * 2; p.inv = Math.max(p.inv, 60); p.onGround = false;
+      p.x += (real.L() ? -1.2 : 0) + (real.R() ? 1.2 : 0); p.x = Math.max(2, Math.min(W - 12, p.x));
+      if (duel.k !== 1) p.x = p.slot ? Math.max(W - 90, p.x) : Math.min(80, p.x);
+      if (p.bub === 0) { p.vy = 0; p.flaps = 2; SFX.poof(); puff(p.x + 5, p.y + 6, 12, ['#8fd3ff', '#ffffff', '#cfeeff'], 1.6); }
+      continue;
+    }
+    // amețit = nu asculți de nicio tastă; cu peștele în brațe nu fugi și nu arunci magie
+    if (!live || p.stun > 0) p.ctl = CTL_OFF; else if (carry) p.ctl = { ...real, RUN: CTL_OFF.RUN, MP: CTL_OFF.MP, MH: CTL_OFF.MH };
+    if (carry) p.vx = Math.max(-1.35, Math.min(1.35, p.vx));
+    updatePlayer(p);
+    p.ctl = real; p.charge = 0; // fără atacuri super la duel
+    if (p.stun > 0) p.stun--;
+    if (p.y < 0) { p.y = 0; p.vy = Math.max(0, p.vy); }
+  }
+  if (!live) return;
+  updateBolts(); updateTongue(players[0]); duelHits();
+  duel.t--;
+  if (duel.k === 0) duelCoins(); else if (duel.k === 1) duelPlatform(); else duelFish();
+  if (duel.res) return;
+  const [a, b] = duel.pts;
+  if (duel.extra) {
+    if (duel.k !== 1 && a !== b) duelEnd(a > b ? 0 : 1);
+    else if (duel.t <= 0) duelEnd(-1);
+    return;
+  }
+  if (duel.t > 0 && duel.t <= 600 && duel.t % 60 === 0) tone(duel.t <= 180 ? 990 : 660, 0.08, 'square', 0.05);
+  if (duel.t > 0) return;
+  if (a !== b) { duelEnd(a > b ? 0 : 1); return; }
+  // egalitate: prelungire, iar următorul punct câștigă
+  duel.extra = true; duel.t = DUEL_EXTRA; flashT = 4; SFX.charged(); floatText(duel.k === 1 ? 'CADE TOT!' : 'URMĂTORUL PUNCT CÂȘTIGĂ!', W / 2, 60);
+  if (duel.k === 0) { coins = [{ x: W / 2 - 4, y: 30, ph: 0 }]; }
+  if (duel.k === 1) duel.pts = [1, 1];
+}
+function duelEnd(w) {
+  duel.res = { w, t: 0 }; state = 'duelEnd'; bolts = [];
+  if (w >= 0) { duel.won[w]++; duelWins[w]++; saveDuel(); }
+  SFX.clear(); if (w === 1) SFX.coo();
+  if (duel.k === 1) for (const k in duel.out) { duelTile(duel.out[k].x, duel.out[k].y, true); delete duel.out[k]; }
+  for (const p of players) { p.vx = 0; p.stun = 0; p.inv = 0; p.tongue = 0; p.bub = 0; const fl = (duel.k === 1 ? 8 : 9) * T - p.h; if (p.y > fl || p.y < 30) { p.x = p.slot ? W - 66 : 56; p.y = fl; } }
+}
+const duelLast = () => duel.i === duel.list.length - 1;
+function updateDuelEnd() {
+  const r = duel.res; r.t++;
+  for (const p of players) {
+    if (r.w !== 1 - p.slot && p.onGround && (r.t + p.slot * 20) % 40 === 0) p.vy = -3.5;
+    p.vy = Math.min(p.vy + GRAV, MAXFALL); moveY(p);
+    if (r.w === p.slot && r.t % 12 === 0) puff(p.x + 5, p.y - 4, 3, p.slot ? FEATHERS : SPARK, 1.2);
+    if (r.w === 1 - p.slot && r.t % 24 === 0) puff(p.x + 5, p.y + 3, 2, WATER, 0.8);
+  }
+  updateCommon();
+  if (r.t < 70) return; // cât încă apeși săritura, nu trece mai departe din greșeală
+  const single = duel.list.length === 1, go = OK() || pressed.TouchGJump;
+  if (pressed.Escape || (single && pressed.Tap && ptr && ptr.x < W / 2)) openDuel();
+  else if (go && single) startDuel(duel.k);
+  else if (go && !duelLast()) { duel.i++; duelRound(); }
+  else if (go) { state = 'duelWin'; duel.t = 0; SFX.clear(); SFX.superMitu(); }
+}
+function updateDuelWin() {
+  if (++duel.t < 70) return;
+  if (pressed.Escape || (pressed.Tap && ptr && ptr.x < W / 2)) openDuel();
+  else if (OK() || pressed.TouchGJump) startDuel(-1);
+}
+const duelSong = () => ({ ...SONGS.party, bpm: state === 'play' && duel.t < 600 || duel.extra ? 205 : 168 });
+
+// ---------- meniul ----------
+const DUEL_Y = [52, 70, 88, 106], DUEL_ROWS = ['TOATE TREI RUNDELE', ...DUELS.map(d => d.n)];
+function updateDuelMenu() {
+  const n = DUEL_ROWS.length;
+  if (pressed.ArrowDown || pressed.KeyS) { duelSel = (duelSel + 1) % n; SFX.step(); }
+  if (pressed.ArrowUp || pressed.KeyW) { duelSel = (duelSel + n - 1) % n; SFX.step(); }
+  const back = () => { state = 'title'; menuSel = 6; SFX.poof(); };
+  if (pressed.Escape || pressed.Backspace) back();
+  else if (pressed.Tap && ptr) {
+    if (ptr.y >= H - 22) back();
+    else { const i = DUEL_Y.findIndex(y => ptr.y >= y - 6 && ptr.y < y + 12); if (i >= 0) startDuel(i - 1); }
+  }
+  else if (OK()) startDuel(duelSel - 1);
+}
+function duelFace(slot, x, by, sc, img, flip) {
+  const kind = slot ? 'pigeon' : p1Kind; img = img || SPR[kind].idle;
+  ctx.save(); ctx.translate(x, by - img.height * sc); if (flip) { ctx.translate(12 * sc, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(img, 0, 0, img.width * sc, img.height * sc); drawAcc(ctx, kind, acc[kind], 0, 0, sc); ctx.restore();
+}
+function drawDuelMenu() {
+  theme = THEMES[8]; drawBG(frame * 0.4, theme);
+  ctx.fillStyle = '#3fa34d'; ctx.fillRect(0, 150, W, 26); ctx.fillStyle = '#5ccf5c'; ctx.fillRect(0, 150, W, 4); ctx.fillStyle = '#9af08a'; ctx.fillRect(0, 150, W, 1);
+  panel(8, 134);
+  text(NAMES[p1Kind] + ' ' + t('CONTRA') + ' GUGU', W / 2, 14, 3, '#ffd93d', 'center', '#4b2a9a');
+  text(t('RUNDE CÂȘTIGATE') + ': ' + NAMES[p1Kind] + ' ' + duelWins[0] + ' - ' + duelWins[1] + ' GUGU', W / 2, 35, 1, '#9af08a', 'center');
+  DUEL_ROWS.forEach((o, i) => {
+    const sel = i === duelSel, y = DUEL_Y[i]; ctx.fillStyle = sel ? '#ffd93d' : '#2b1d2e'; ctx.fillRect(W / 2 - 81, y - 5, 162, 15); ctx.fillStyle = '#4b2a9a'; ctx.fillRect(W / 2 - 80, y - 4, 160, 13);
+    text(o, W / 2, y, 1, sel ? '#ffd93d' : '#fff', 'center');
+  });
+  const hop = Math.round(Math.abs(Math.sin(frame * 0.09)) * -8), hop2 = Math.round(Math.abs(Math.sin(frame * 0.09 + 1.5)) * -8);
+  duelFace(0, 24, 150 + hop, 2); duelFace(1, W - 48, 150 + hop2, 2, null, true);
+  text(duelSel ? DUELS[duelSel - 1].rule : 'UN MINUT DE FIECARE. CINE CÂȘTIGĂ MAI MULTE RUNDE?', W / 2, 133, 1, '#fff', 'center');
+  text(IS_TOUCH ? 'ATINGE AICI: ÎNAPOI' : 'SĂGEȚI ALEGI   ENTER START   ESC ÎNAPOI', W / 2, H - 10, 1, '#fff4e0', 'center');
+}
+
+// ---------- desenul ----------
+function drawFish(f) {
+  const img = FISH[Math.floor(frame / 6) % 2], x = Math.round(f.x), y = Math.round(f.y);
+  ctx.save(); ctx.translate(x, y);
+  if (f.mode === 'leap' && !f.by && Math.abs(f.vy) > 1.6) ctx.rotate(f.vy < 0 ? -Math.PI / 2 : Math.PI / 2); else if (f.vx < 0) ctx.scale(-1, 1);
+  ctx.drawImage(img, -6, -4); ctx.restore();
+  if (frame % 24 < 12) drawStar(x + 8, y - 6, false);
+}
+function drawBucket(slot) {
+  const x = slot ? W - 25 : 5, y = 9 * T - 15, c = DUEL_COL[slot];
+  ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 1, y - 1, 22, 5); ctx.fillRect(x, y + 3, 20, 7); ctx.fillRect(x + 1, y + 9, 18, 6);
+  ctx.fillStyle = '#8fd3ff'; ctx.fillRect(x, y, 20, 3); ctx.fillStyle = '#cfeeff'; ctx.fillRect(x + 2 + (frame >> 4) % 8, y, 6, 1);
+  ctx.fillStyle = '#a86a3a'; ctx.fillRect(x + 1, y + 3, 18, 7); ctx.fillRect(x + 2, y + 9, 16, 5); ctx.fillStyle = '#c98a55'; ctx.fillRect(x + 2, y + 3, 3, 11);
+  ctx.fillStyle = c; ctx.fillRect(x + 1, y + 6, 18, 3);
+  if (duel.pts[slot]) { ctx.save(); ctx.beginPath(); ctx.rect(x, y - 12, 20, 13); ctx.clip(); ctx.translate(x + 10, y - 1 + Math.round(Math.sin(frame * 0.1 + slot) * 1.5)); ctx.rotate(Math.PI / 2); ctx.drawImage(FISH[Math.floor(frame / 10) % 2], -6, -4); ctx.restore(); }
+  if (duel.fish && duel.fish.by && duel.fish.by.slot === slot && blink()) text('V', x + 10, y - 20, 2, c, 'center');
+}
+// nori sub platformă (în spatele tuturor)
+function drawDuelBack() { if (duel.k === 1) for (let i = 0; i < 6; i++) cloud(Math.round(((i * 67 - frame * 0.15) % 400 + 400) % 400 - 50), 158 + (i % 2) * 6, 2); }
+function drawDuelFx() {
+  if (duel.k === 1) for (const k in duel.out) {
+    // blocul care tremură, apoi cade
+    const o = duel.out[k], sx = o.x * T, sy = o.y * T;
+    if (o.t < o.warn) { const d = frame % 4 < 2 ? 1 : -1; ctx.drawImage(duel.art, sx, sy, T, T, sx + d, sy + 1, T, T); ctx.fillStyle = 'rgba(255,60,60,' + (0.15 + 0.4 * o.t / o.warn).toFixed(2) + ')'; ctx.fillRect(sx + d, sy + 1, T, T); }
+    else if (sy + o.py < H) ctx.drawImage(duel.art, sx, sy, T, T, sx, Math.round(sy + o.py), T, T);
+  }
+  if (duel.k === 2) { drawBucket(0); drawBucket(1); const f = duel.fish; if (f && (f.by || f.mode !== 'swim')) drawFish(f); }
+  if (duel.extra && duel.k === 0 && state === 'play') for (const c of coins) for (let i = 0; i < 8; i++) { const a = frame * 0.06 + i * 0.785; ctx.fillStyle = i % 2 ? '#ffd93d' : '#fff6b0'; ctx.fillRect(Math.round(c.x + 4 + Math.cos(a) * 11) - 1, Math.round(c.y + 4 + Math.sin(a) * 11) - 1, 2, 2); }
+  for (const p of players) {
+    if (p.bub > 0) for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; ctx.fillStyle = i > 24 && i < 34 ? '#ffffff' : '#8fd3ff'; ctx.fillRect(Math.round(p.x + 5 + Math.cos(a) * 13), Math.round(p.y + p.h / 2 + Math.sin(a) * 13), 1, 1); }
+    if (p.stun > 0) for (let i = 0; i < 3; i++) { const a = frame * 0.2 + i * 2.1; drawStar(Math.round(p.x + 5 + Math.cos(a) * 9), Math.round(p.y - 4 + Math.sin(a) * 3), false); }
+  }
+}
+function drawDuelHUD() {
+  for (let i = 0; i < 2; i++) {
+    const c = DUEL_COL[i], al = i ? 'right' : 'left', x = i ? W - 6 : 6;
+    ctx.fillStyle = 'rgba(30,21,48,.62)'; ctx.fillRect(i ? W - 62 : 0, 0, 62, 25);
+    text(duelName(i), x, 5, 1, c, al);
+    if (duel.k === 1 && !duel.extra) for (let k = 0; k < DUEL_HEARTS; k++) ctx.drawImage(k < duel.pts[i] ? HEART : HEART_E, i ? W - 13 - k * 9 : 6 + k * 9, 13);
+    else if (duel.k !== 1) text(duel.pts[i], x, 13, 2, '#fff', al);
+    if (duel.list.length > 1) for (let k = 0; k < duel.won[i]; k++) ctx.drawImage(STEA, i ? W - 6 - (duelName(i).length * 4 + 10) - k * 9 : 10 + duelName(i).length * 4 + k * 9, 4);
+  }
+  const s = Math.max(0, Math.ceil(duel.t / 60)), hot = s <= 10 && !duel.extra;
+  ctx.fillStyle = 'rgba(30,21,48,.62)'; ctx.fillRect(W / 2 - (duel.extra ? 56 : 22), 0, duel.extra ? 112 : 44, 17);
+  if (duel.extra) text(duel.k === 1 ? 'CADE TOT!' : 'URMĂTORUL PUNCT CÂȘTIGĂ!', W / 2, 6, 1, blink() ? '#ff7aa2' : '#ffd93d', 'center');
+  else text(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), W / 2, 5, 2, hot ? (frame % 30 < 15 ? '#ff6b6b' : '#ffd93d') : '#fff', 'center');
+  if (muted) text('SUNET OPRIT', W / 2, 19, 1, '#ffd93d', 'center');
+  if (state !== 'play') return;
+  if (!(duel.ready[0] && duel.ready[1])) {
+    panel(30, 66);
+    text(duel.list.length > 1 ? t('RUNDA ') + (duel.i + 1) + ' / ' + duel.list.length : 'O SINGURĂ RUNDĂ', W / 2, 35, 1, '#8fe0c8', 'center');
+    text(duel.g.n, W / 2, 44, 2, '#ffd93d', 'center', '#4b2a9a');
+    text(duel.g.rule, W / 2, 60, 1, '#fff', 'center'); text(duel.g.tip, W / 2, 69, 1, '#c9b8e8', 'center');
+    text('SĂRIȚI AMÂNDOI CA SĂ ÎNCEPEM!', W / 2, 83, 1, blink() ? '#ffffff' : '#ffd93d', 'center');
+    for (const p of players) {
+      const ok = duel.ready[p.slot], x = p.x + 5;
+      text(ok ? 'GATA!' : '?', x, 109, ok ? 1 : 2, ok ? '#9af08a' : DUEL_COL[p.slot], 'center');
+      // tastele, doar când se joacă de la tastatură
+      if (!ok && !IS_TOUCH && !seats[p.slot]) text(p.slot ? 'SĂGEATA SUS' : 'TASTA W', x, 101, 1, '#fff', 'center');
+    }
+  }
+  else if (duel.wait > 0) text(Math.ceil(duel.wait / 45), W / 2, 52, 6, '#ffd93d', 'center', '#4b2a9a');
+}
+const duelTap = (y, single) => { if (IS_TOUCH && single) { text('< MENIU', W / 4, y, 1, '#c9b8e8', 'center'); text('DIN NOU >', W * 3 / 4, y, 1, '#ffd93d', 'center'); } else text(single ? 'ENTER: DIN NOU   ESC: MENIU' : IS_TOUCH ? (duelLast() ? 'PREMIUL >' : 'RUNDA URMĂTOARE >') : duelLast() ? 'ENTER: PREMIUL' : 'ENTER: RUNDA URMĂTOARE', W / 2, y, 1, blink() ? '#ffffff' : '#c9b8e8', 'center'); };
+function drawDuelEnd() {
+  const { w, t: tt } = duel.res;
+  panel(34, 62);
+  text(duel.g.n, W / 2, 39, 1, '#8fe0c8', 'center');
+  text(w < 0 ? t('EGALITATE!') : duelName(w) + ' ' + t('CÂȘTIGĂ!'), W / 2, 49, 3, w < 0 ? '#fff' : DUEL_COL[w], 'center', '#4b2a9a');
+  if (duel.k !== 1) text(duelName(0) + ' ' + duel.pts[0] + ' - ' + duel.pts[1] + ' GUGU', W / 2, 70, 1, '#fff', 'center');
+  else text(w < 0 ? 'AȚI CĂZUT AMÂNDOI ODATĂ!' : 'A RĂMAS ULTIMUL SUS!', W / 2, 70, 1, '#fff', 'center');
+  if (tt >= 70) duelTap(84, duel.list.length === 1);
+}
+function drawDuelWin() {
+  const [a, b] = duel.won, w = a === b ? -1 : a > b ? 0 : 1, y0 = 142;
+  theme = THEMES[11]; drawBG(0, theme); ctx.fillStyle = 'rgba(30,21,48,.45)'; ctx.fillRect(0, 0, W, H);
+  text(w < 0 ? 'EGALITATE!' : duelName(w) + ' ' + t('E CAMPION!'), W / 2, 12, 3, w < 0 ? '#fff' : DUEL_COL[w], 'center', '#4b2a9a');
+  text(t('RUNDE') + ': ' + duelName(0) + ' ' + a + ' - ' + b + ' GUGU', W / 2, 33, 1, '#fff', 'center');
+  // podiumul: câștigătorul sus, lângă premiul lui; la egalitate stau la aceeași înălțime
+  for (const i of [0, 1]) {
+    const win = w === i || w < 0, h = win ? 34 : 16, x = i ? W / 2 + 4 : W / 2 - 84, hop = win ? Math.round(Math.abs(Math.sin(frame * 0.09 + i)) * -8) : 0, top = y0 - h;
+    ctx.fillStyle = '#2b1d2e'; ctx.fillRect(x - 1, top - 1, 82, h + 2); ctx.fillStyle = win ? '#e8a317' : '#8f86aa'; ctx.fillRect(x, top, 80, h); ctx.fillStyle = win ? '#ffd93d' : '#c4bcd6'; ctx.fillRect(x, top, 80, 4);
+    text(win ? '1' : '2', x + 40, top + (win ? 12 : 6), win ? 3 : 1, '#4b2a9a', 'center', null);
+    duelFace(i, x + (win ? 8 : 28), top + hop, 2, i ? PIG.idle : win && p1Kind === 'cat' ? CAT.charge : null, i === 1);
+    if (win) (i ? drawCupPrize : p1Kind === 'frog' ? drawFlyPrize : drawYarnPrize)(x + 56, top);
+  }
+  sConfetti(duel.t, 40);
+  if (w < 0) text('PRIETENI LA FEL DE BUNI!', W / 2, 42, 1, '#ff7aa2', 'center');
+  if (duel.t >= 70) duelTap(H - 14, true);
+}
+Object.assign(TR.en, { 'CONTRA': 'VS', 'RUNDE CÂȘTIGATE': 'ROUNDS WON', 'TOATE TREI RUNDELE': 'ALL THREE ROUNDS', 'VÂNĂTOAREA DE MONEDE': 'COIN HUNT', 'ULTIMUL PE PLATFORMĂ': 'LAST ONE STANDING', 'PRINDE PEȘTELE': 'CATCH THE FISH', 'CINE STRÂNGE MAI MULTE MONEDE?': 'WHO GRABS THE MOST COINS?', 'LOVEȘTE-L PE CELĂLALT ȘI ÎI SAR 3 MONEDE DIN BUZUNAR!': 'HIT THE OTHER ONE AND 3 COINS POP OUT!', 'CINE RĂMÂNE ULTIMUL SUS?': 'WHO STAYS UP THE LONGEST?', 'BLOCURILE CARE TREMURĂ CAD. ÎMPINGE-L CU MAGIA!': 'SHAKING BLOCKS FALL. PUSH THE OTHER ONE WITH MAGIC!', 'PRINDE PEȘTELE ȘI DU-L ÎN GĂLEATA TA!': 'CATCH THE FISH AND TAKE IT TO YOUR BUCKET!', 'CINE E LOVIT SCAPĂ PEȘTELE DIN BRAȚE.': 'GET HIT AND YOU DROP THE FISH.', 'HOPA!': 'OOPS!', 'PLOAIE DE MONEDE!': 'COIN RAIN!', 'CADE TOT!': 'EVERYTHING FALLS!', 'URMĂTORUL PUNCT CÂȘTIGĂ!': 'NEXT POINT WINS!', 'UN MINUT DE FIECARE. CINE CÂȘTIGĂ MAI MULTE RUNDE?': 'ONE MINUTE EACH. WHO WINS MORE ROUNDS?', 'RUNDA': 'ROUND', 'RUNDE': 'ROUNDS', 'O SINGURĂ RUNDĂ': 'ONE ROUND', 'SĂRIȚI AMÂNDOI CA SĂ ÎNCEPEM!': 'BOTH JUMP TO START!', 'GATA!': 'READY!', 'SĂGEATA SUS': 'UP ARROW', 'TASTA W': 'W KEY', 'EGALITATE!': 'IT IS A TIE!', 'CÂȘTIGĂ!': 'WINS!', 'E CAMPION!': 'IS CHAMPION!', 'AȚI CĂZUT AMÂNDOI ODATĂ!': 'YOU BOTH FELL TOGETHER!', 'A RĂMAS ULTIMUL SUS!': 'STAYED UP THE LONGEST!', 'ENTER: PREMIUL': 'ENTER: THE PRIZE', 'ENTER: RUNDA URMĂTOARE': 'ENTER: NEXT ROUND', 'PRIETENI LA FEL DE BUNI!': 'EQUALLY GOOD FRIENDS!', 'TERMINĂ DUELUL': 'END THE DUEL', '5 TERMINĂ DUELUL': '5 END THE DUEL', '6 CURSĂ  7 DUEL': '6 RUN  7 DUEL', 'RUNDA URMĂTOARE >': 'NEXT ROUND >', 'PREMIUL >': 'THE PRIZE >' });
+Object.assign(TR.it, { 'CONTRA': 'CONTRO', 'RUNDE CÂȘTIGATE': 'ROUND VINTI', 'TOATE TREI RUNDELE': 'TUTTI E TRE I ROUND', 'VÂNĂTOAREA DE MONEDE': 'CACCIA ALLE MONETE', 'ULTIMUL PE PLATFORMĂ': "L'ULTIMO IN PIEDI", 'PRINDE PEȘTELE': 'PRENDI IL PESCE', 'CINE STRÂNGE MAI MULTE MONEDE?': 'CHI PRENDE PIÙ MONETE?', 'LOVEȘTE-L PE CELĂLALT ȘI ÎI SAR 3 MONEDE DIN BUZUNAR!': "COLPISCI L'ALTRO E GLI SALTANO FUORI 3 MONETE!", 'CINE RĂMÂNE ULTIMUL SUS?': 'CHI RESTA SU PIÙ A LUNGO?', 'BLOCURILE CARE TREMURĂ CAD. ÎMPINGE-L CU MAGIA!': "I BLOCCHI CHE TREMANO CADONO. SPINGI L'ALTRO CON LA MAGIA!", 'PRINDE PEȘTELE ȘI DU-L ÎN GĂLEATA TA!': 'PRENDI IL PESCE E PORTALO NEL TUO SECCHIO!', 'CINE E LOVIT SCAPĂ PEȘTELE DIN BRAȚE.': 'CHI VIENE COLPITO PERDE IL PESCE.', 'HOPA!': 'OPS!', 'PLOAIE DE MONEDE!': 'PIOGGIA DI MONETE!', 'CADE TOT!': 'CADE TUTTO!', 'URMĂTORUL PUNCT CÂȘTIGĂ!': 'IL PROSSIMO PUNTO VINCE!', 'UN MINUT DE FIECARE. CINE CÂȘTIGĂ MAI MULTE RUNDE?': 'UN MINUTO CIASCUNO. CHI VINCE PIÙ ROUND?', 'RUNDA': 'ROUND', 'RUNDE': 'ROUND', 'O SINGURĂ RUNDĂ': 'UN SOLO ROUND', 'SĂRIȚI AMÂNDOI CA SĂ ÎNCEPEM!': 'SALTATE TUTTI E DUE PER INIZIARE!', 'GATA!': 'PRONTO!', 'SĂGEATA SUS': 'FRECCIA SU', 'TASTA W': 'TASTO W', 'EGALITATE!': 'PAREGGIO!', 'CÂȘTIGĂ!': 'VINCE!', 'E CAMPION!': 'È CAMPIONE!', 'AȚI CĂZUT AMÂNDOI ODATĂ!': 'SIETE CADUTI INSIEME!', 'A RĂMAS ULTIMUL SUS!': 'È RIMASTO SU PIÙ A LUNGO!', 'ENTER: PREMIUL': 'ENTER: IL PREMIO', 'ENTER: RUNDA URMĂTOARE': 'ENTER: PROSSIMO ROUND', 'PRIETENI LA FEL DE BUNI!': 'AMICI BRAVI UGUALI!', 'TERMINĂ DUELUL': 'FINE DUELLO', '5 TERMINĂ DUELUL': '5 FINE DUELLO', '6 CURSĂ  7 DUEL': '6 CORSA 7 SFIDA', 'RUNDA URMĂTOARE >': 'PROSSIMO ROUND >', 'PREMIUL >': 'IL PREMIO >' });
+DOMTR.ro.m7 = '⚔️ MIȚU VS GUGU'; DOMTR.en.m7 = '⚔️ MIȚU VS GUGU'; DOMTR.it.m7 = '⚔️ MIȚU VS GUGU';
 
 // ================== CONTROLLER (GAMEPAD) ==================
 // Orice controller cu mapare standard (Xbox, PlayStation, Switch Pro). Nu trebuie pornit de nicăieri: apeși un buton și intră în joc.
@@ -6969,7 +7391,7 @@ let last = performance.now(), accum = 0;
 // la doi jucători, maneta se împarte: Mițu în stânga, Gugu în dreapta
 const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'), PAD2 = document.getElementById('pad2'); let tmMode = '';
 function syncTouchUI() {
-  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' && state !== 'raceMenu' ? 'two' : 'one';
+  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' && state !== 'raceMenu' && state !== 'duelMenu' ? 'two' : 'one';
   if (mode === tmMode) return;
   tmMode = mode; TM.classList.toggle('on', mode === 'menu'); PAD2.classList.toggle('on', mode === 'two'); PADEL.classList.toggle('off', mode === 'menu' || mode === 'two');
   for (const k in touch) touch[k] = false;
@@ -6983,6 +7405,7 @@ TM.querySelectorAll('button').forEach(b => {
     if (m === '1' || m === '2') { menuSel = m === '2' ? 1 : 0; chooseGame(m === '2'); }
     else if (m === '3') { menuSel = 2; state = 'wardrobe'; accView = { ...acc }; }
     else if (m === '6') { menuSel = 5; openRace(); }
+    else if (m === '7') { menuSel = 6; openDuel(); }
     else if (m === '5') { menuSel = 3; openMissions(); }
     else { menuSel = 4; openSettings('title'); }
   });
@@ -7009,6 +7432,7 @@ const storyParam = new URLSearchParams(location.search).get('poveste');
 if (lvParam >= 1 && lvParam <= LEVELS.length) { startGame(twoParam); story = null; state = 'play'; levelIdx = lvParam - 1; loadLevel(levelIdx); }
 else if (storyParam === 'intro' || storyParam === 'final') { twoP = twoParam; startStory(storyParam === 'final' ? 'outro' : 'intro', () => { state = 'title'; }); story.t = +(new URLSearchParams(location.search).get('t') || 0); }
 else if (new URLSearchParams(location.search).has('cursa')) startRace(twoParam, new URLSearchParams(location.search).get('cursa') === 'zilei'); // ?cursa=1 sau ?cursa=zilei
+else if (new URLSearchParams(location.search).has('duel')) startDuel(Math.max(0, Math.min(3, +new URLSearchParams(location.search).get('duel') || 0)) - 1); // ?duel=0 toate, 1 monede, 2 platforma, 3 peștele
 else if (twoParam) menuSel = 1;
 requestAnimationFrame(loop);
 }
