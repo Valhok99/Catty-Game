@@ -2119,7 +2119,7 @@ function boatHurt() {
   for (const q of players) if (q !== p) q.inv = Math.max(RIDE_INV, dif().inv);
   rideHurt(p);
 }
-function rideBreak(o, pts = 100) { o.dead = 1; score += pts; floatText(String(pts), o.x + o.w / 2, o.y - 6); SFX.stomp(); puff(o.x + o.w / 2, o.y + o.h / 2, 12, o.k === 'b' ? ['#b07a4a', '#8a5a3a', '#e0b07a'] : o.k === 'B' ? FEATHERS : ['#5a9a3c', '#c9e07a', '#ffffff'], 2); }
+function rideBreak(o, pts = 100) { o.dead = 1; score += pts; if (pts) floatText(String(pts), o.x + o.w / 2, o.y - 6); SFX.stomp(); puff(o.x + o.w / 2, o.y + o.h / 2, 12, o.k === 'b' ? ['#b07a4a', '#8a5a3a', '#e0b07a'] : o.k === 'B' ? FEATHERS : ['#5a9a3c', '#c9e07a', '#ffffff'], 2); }
 function updateRide() {
   const r = ride; if (!r || secret) return; r.t++;
   if (r.mode === 'wait') { if (players.some(p => p.x > r.at)) rideStart(); return; }
