@@ -274,6 +274,22 @@ La mijlocul nivelului 7, după panoul galben cu „!”, muntele se trezește ș
 - Bara de jos arată cât mai e până la cabană. Dacă scapi, primești 1000 de puncte și un om de zăpadă, iar drumul rămâne liber ca să te întorci după monede.
 - Viteza ei ține de dificultate (tabelul `AVAL`).
 
+## Gondola, struțul și zmeul 🛶
+
+Alte trei lumi au câte o bucată de drum pe care n-o faci pe jos. Merge singură înainte cam 20 de secunde, iar ← → te mută puțin pe ecran.
+
+| Unde | Cu ce mergi | Cum joci |
+|---|---|---|
+| Veneția (nivelul 6) | gondolă, cu o broască gondolier care cântă | sari peste butoaie și peste gondolele care vin din față, nu sări sub poduri, iar valurile te aruncă în sus |
+| Marele Zid (nivelul 11) | zmeu | ții săritura și urci, îi dai drumul și cobori; ferește-te de turnuri, lampioane, cocori, rachete și nori de furtună; cercurile de vânt dau 200 de puncte |
+| Savana (nivelul 13) | struț | sari peste tufe, stânci și gropi, ții apăsat ca să plutești; broaștele și scorpionii zboară din drum, iar elefantul e trambulină |
+
+- În doi, gondola e una singură pentru amândoi (sare oricare, iar la lovitură plătește cel cu mai multe vieți). Struțul și zmeul sunt câte unul de fiecare.
+- Magia sparge butoaiele, tufele și cocorii.
+- Monedele din călătorie sunt în plus, nu se numără la steaua „toate monedele”. La sosire primești 1000 de puncte.
+- Ai uitat ceva în prima parte a nivelului? Ține ← o secundă lângă vehicul și te întorci la plecare.
+- Hărțile și semnele lor sunt în tabelul `RIDES`; în `LEVELS` se pun numai `V` și `v`, unul lângă altul.
+
 ## Dușmanii fiecărei lumi 🦇
 
 Broaștele rele sunt peste tot, dar fiecare lume are și dușmanul ei, care cere altă mișcare:
@@ -353,7 +369,7 @@ Sunt 13 ghicitori, în română, engleză și italiană (`RIDDLES` în `index.ht
 | `P` | start Mițu |
 | `F` | steag (final de nivel) |
 | `?` | ușa ascunsă spre camera secretă (una pe nivel) |
-| `V` `v` | aici pornește și aici se oprește avalanșa (pune-le pe amândouă, `v` pe rândul de lângă pământ) |
+| `V` `v` | începutul și sfârșitul surprizei din lume: avalanșa (cu drumul ei între ele) sau o călătorie din `RIDES` (lipite) |
 | `O` | cutie de lemn cu bomboană (de obicei se pune singură, la întâmplare) |
 | `t` `f` `b` `K` | decor: copac, floare, tufiș, castel |
 | `E` `l` `A` `R` | decor: Turnul Eiffel, felinar, cabană alpină, piatră cu rune |
