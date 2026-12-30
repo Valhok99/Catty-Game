@@ -74,6 +74,20 @@ Pe ecranul de start alege **2 JUCĂTORI** (cu ↑ ↓ și Enter, sau apasă dire
 
 Pentru testare: `index.html?nivel=4&jucatori=2`.
 
+## Mițu contra Gugu ⚔️
+
+Din meniul de start alegi **Mițu contra Gugu** (tasta **7**, sau butonul **⚔️ Mițu vs Gugu** pe telefon). Sunt trei jocuri de câte un minut, pe o arenă cât ecranul. Le joci pe toate trei, cu podium și premiu la final, sau doar pe cel care îți place:
+
+- **Vânătoarea de monede:** cine strânge mai multe. Cine e lovit scapă 3 monede, iar în ultimele 10 secunde plouă cu monede.
+- **Ultimul pe platformă:** blocurile tremură și cad, tot mai repede. Fiecare are 3 inimi; o cădere înseamnă o inimă mai puțin.
+- **Prinde peștele:** peștele de aur sare din apă. Îl prinzi și îl duci în găleata ta. Cu el în brațe mergi mai încet și nu poți arunca magie.
+
+Tastele sunt cele de la jocul în doi. Runda începe după ce săriți amândoi. Magia, limba broscoiului și săritura în cap îl amețesc o clipă pe celălalt; atacurile super nu merg aici. La egalitate se joacă o prelungire de cel mult 30 de secunde: următorul punct câștigă, iar la platformă cade tot.
+
+Ca să fie cinstit, Mițu are dublă săritură, iar Gugu planează mai puțin și (în afară de platformă) bate mai tare din aripi. Rundele câștigate se păstrează în browser (`mitu_dueluri`) și se șterg cu „Șterge progresul”.
+
+Pentru testare: `index.html?duel=0` (toate), `?duel=1` monede, `?duel=2` platforma, `?duel=3` peștele. Arenele sunt în tabelul `DUELS` din `index.html`.
+
 ## Puzzle-uri în doi 🚪
 
 Când jucați în doi, în nivelurile fără boss apar camere cu câte o **poartă care se deschide doar împreună** (una pe nivel în prima lume, două pe nivel în celelalte). Raftul e prea sus pentru săritura lui Mițu, dar Gugu ajunge la el dând din aripi. Un mesaj de sus vă spune ce aveți de făcut:
