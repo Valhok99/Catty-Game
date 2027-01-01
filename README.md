@@ -18,7 +18,14 @@ Deschide `index.html` în orice browser (dublu-click) sau joacă online pe GitHu
 | P / Esc | pauză |
 | M | sunet pornit/oprit |
 
-Pe telefon apar butoane pe ecran.
+Pe telefon apar butoane pe ecran:
+
+- **Telefonul culcat**: jocul ocupă tot ecranul, iar butoanele stau transparente peste el, jos în colțuri. Pauza (**II**) e în dreapta sus; din ea ajungi la setări și la hartă.
+- **Telefonul în picioare**: jocul e sus, cât toată lățimea, iar butoanele mari sunt dedesubt, la îndemâna degetelor.
+- Degetul poate aluneca între ◀ și ▶ fără să-l ridici, iar o atingere puțin pe lângă buton se pune.
+- În hartă, album, misiuni, cursă, duel, accesorii, pauză și poveste apar butoane proprii (înapoi, săgeți, joacă).
+- Dacă ieși din browser în timpul jocului, jocul intră singur în pauză.
+- **iPhone, fără barele Safari**: deschide jocul în Safari, apasă Partajare, apoi „Adaugă pe ecranul principal”, și pornește-l de acolo.
 
 ## Controller 🎮
 
@@ -214,7 +221,7 @@ Pe ecranul de start, în colțul din dreapta sus, e o rotiță. Apasă pe ea (sa
 
 **Doi jucători pe același telefon**: când alegi 2 jucători, butoanele de jos se împart în două. În stânga (portocaliu) sunt ale lui Mițu, în dreapta (turcoaz) ale lui Gugu, fiecare cu ◀ ▶, A (săritură / zbor) și ✦ (magie / pene; ține apăsat pentru atacul super). Telefonul ținut pe orizontală e cel mai comod.
 
-**Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii**, **Misiuni** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Între butoanele de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări), care merg și în timpul jocului.
+**Pe telefon**, pe ecranul de start apar sub joc butoane mari: **1 jucător**, **2 jucători**, **Accesorii**, **Misiuni** și **Setări** (poți și să atingi direct rândul din meniu). La accesorii atingi săgețile < > de lângă personaj, numele lui ca să schimbi personajul, iar jos „gata” ca să ieși. La setări se deschide un panou mare, cu glisoare și butoane + / − ușor de atins. Cu telefonul în picioare, deasupra butoanelor de joc sunt două butoane mici: **II** (pauză) și **⚙** (setări).
 
 ## Harta lumii 🗺️
 

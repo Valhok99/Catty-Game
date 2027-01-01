@@ -2,7 +2,12 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mițu">
+<meta name="theme-color" content="#1e1530">
 <title>Mițu Magicianul</title>
 <meta name="claude:search" content="A pixel-art platformer game in the browser where a magician cat and a pigeon run, jump and cast magic across fairytale levels with boss fights. Players collect coins and candies, unlock accessories and complete missions from a mission catalog. Two players can also face each other in one-minute versus rounds: coins, a crumbling platform and a golden fish. Between worlds, a short cutscene shows the heroes walking a path to the next land. Retro chiptune arcade style, playable solo or two players.">
 <style>
@@ -32,7 +37,6 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 #pad2 .gugu .who{background:#3fb59a;left:auto;right:8px}
 #pad2 .btn{width:50px;height:50px;font-size:18px}
 #pad2 .mid{display:flex;flex-direction:column;gap:8px}
-@media (pointer:coarse) and (orientation:landscape){#pad2 .pl{grid-template-columns:44px 44px;gap:5px;padding:4px}#pad2 .btn{width:44px;height:44px;font-size:16px}#pad2 .sbtn{width:42px;height:42px}}
 #tmenu button{min-height:54px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px}
 @media (pointer:coarse) and (orientation:landscape){#tmenu{grid-template-columns:repeat(7,1fr);max-width:860px;gap:6px}#tmenu .wide{grid-column:auto}#tmenu button{min-height:46px;font-size:13px;padding:2px}}
 #tmenu button.go{background:#ffd93d;color:#4b2a9a}#tmenu button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
@@ -63,6 +67,47 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 #setp .ask{display:none;gap:8px;margin-top:8px}
 #setp .ask.on{display:flex}
 #setp .note{font-size:13px;color:#8fe0c8;min-height:18px;margin-top:6px}
+/* ---------- telefon și tabletă ----------
+   .tel = ecran tactil; .lat = ținut culcat; .joc = se joacă (culcat, jocul ocupă tot ecranul și butoanele stau transparente peste el) */
+.tel,.tel *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tel{position:fixed;inset:0;height:auto;gap:12px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tel button{-webkit-user-select:none;user-select:none}
+.tel #wrap{flex:none;box-shadow:0 0 0 3px #7b4bd6,0 0 0 6px #160f24}
+.tel:not(.lat){justify-content:flex-start}
+.tel:not(.lat) #wrap{margin-top:max(8px,5vh)}
+.tel:not(.lat) #tmenu,.tel:not(.lat) #pad,.tel:not(.lat) #pad2,.tel:not(.lat) #nav{margin:auto 0}
+.tel:not(.lat) #pad,.tel:not(.lat) #pad2{width:100%;max-width:620px;flex-wrap:wrap;gap:16px 0;padding:0 8px}
+.tel:not(.lat) #pad .mid,.tel:not(.lat) #pad2 .mid{order:-1;width:100%;flex-direction:row;justify-content:center;gap:16px}
+.tel:not(.lat) #pad div{gap:clamp(6px,2.4vw,16px)}
+.tel:not(.lat) #pad .btn{width:clamp(62px,20.5vw,104px);height:clamp(62px,20.5vw,104px);font-size:26px}
+.tel:not(.lat) #pad2 .pl{grid-template-columns:auto auto}
+.tel:not(.lat) #pad2 .btn{width:clamp(50px,18vw,92px);height:clamp(50px,18vw,92px);font-size:22px}
+.tel.lat #tmenu{grid-template-columns:repeat(7,1fr);max-width:900px;gap:6px}
+.tel.lat #tmenu .wide{grid-column:auto}
+.tel.lat #tmenu button{min-height:46px;font-size:clamp(10px,1.55vw,13px);padding:2px}
+.tel.lat.joc{padding:0;gap:0}
+.tel.lat.joc #wrap{box-shadow:none}
+.tel.lat.joc #pad,.tel.lat.joc #pad2{position:fixed;inset:0;width:auto!important;max-width:none;align-items:flex-end;pointer-events:none;padding:0 max(10px,env(safe-area-inset-right)) max(9px,calc(env(safe-area-inset-bottom) - 8px)) max(10px,env(safe-area-inset-left))}
+.tel.lat.joc .btn{pointer-events:auto;opacity:.5;box-shadow:none;border-color:rgba(255,255,255,.75)}
+.tel.lat.joc .btn.on{opacity:.9;transform:scale(.94);box-shadow:none}
+.tel.lat.joc #pad .btn{width:clamp(50px,17vh,88px);height:clamp(50px,17vh,88px)}
+.tel.lat.joc #pad2 .pl{display:flex;gap:6px;padding:0;border:0;background:none}
+.tel.lat.joc #pad2 .btn{width:clamp(40px,min(15vh,8.2vw),76px);height:clamp(40px,min(15vh,8.2vw),76px)}
+.tel.lat.joc #pad2 .gugu{flex-direction:row-reverse}
+.tel.lat.joc #pad2 .gugu [data-k=g_left]{order:1}
+.tel.lat.joc #pad2 .pl:not(.gugu) .a,.tel.lat.joc #pad2 .pl:not(.gugu) .m{order:1}
+.tel.lat.joc #pad2 .who{display:none}
+.tel.lat.joc #pad2 .btn{border-color:#ffa94d}.tel.lat.joc #pad2 .gugu .btn{border-color:#5fe0c0}
+.tel.lat.joc .mid{position:absolute;top:18%;right:max(10px,env(safe-area-inset-right));display:block!important}
+.tel.lat.joc .mid .sbtn{pointer-events:auto;opacity:.5;width:44px;height:44px;box-shadow:none;border-color:rgba(255,255,255,.6)}
+.tel.lat.joc #b_set,.tel.lat.joc #b_set2{display:none}
+/* butoanele din meniurile de pe telefon (hartă, album, misiuni, cursă, duel, accesorii, pauză, poveste) */
+#nav{display:none;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:560px;padding:0 10px}
+#nav.on{display:flex}
+#nav button{flex:1 1 27%;min-width:54px;min-height:58px;border-radius:12px;border:3px solid #160f24;background:#4b2a9a;color:#fff;font:700 16px ui-monospace,monospace;box-shadow:0 4px 0 #160f24;touch-action:manipulation;padding:4px 6px}
+#nav button.go{background:#ffd93d;color:#4b2a9a}#nav button.back{background:#2b1d4e}#nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #160f24}
+.tel.lat #nav{flex-wrap:nowrap;max-width:800px;gap:8px}
+.tel.lat #nav button{flex:1 1 0;min-width:0;min-height:44px;font-size:13px;padding:2px 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -102,6 +147,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
   <button class="go" data-m="1" data-i="m1">▶ 1 JUCĂTOR</button><button class="go" data-m="2" data-i="m2">▶ 2 JUCĂTORI</button>
   <button data-m="7" data-i="m7">⚔️ MIȚU VS GUGU</button><button data-m="6" data-i="m6">🏁 CURSĂ</button><button data-m="3" data-i="m3">🎩 ACCESORII</button><button data-m="5" data-i="m5">📜 MISIUNI</button><button class="wide" data-m="4" data-i="m4">⚙ SETĂRI</button>
 </div>
+<div id="nav"></div>
 <div id="pad2">
   <div class="pl"><span class="who">🐱 MIȚU</span><button class="btn m" data-k="magic" aria-label="Magie Mițu">✦</button><button class="btn a" data-k="jump" aria-label="Sari Mițu">A</button><button class="btn" data-k="left" aria-label="Stânga Mițu">◀</button><button class="btn" data-k="right" aria-label="Dreapta Mițu">▶</button></div>
   <div class="mid"><button class="sbtn" id="b_pause2" aria-label="Pauză">II</button><button class="sbtn" id="b_set2" aria-label="Setări">⚙</button></div>
@@ -965,7 +1011,7 @@ function applySettings() {
 function audioInit() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
   if (AC && !BUS) { BUS = { mus: AC.createGain(), sfx: AC.createGain() }; BUS.mus.connect(AC.destination); BUS.sfx.connect(AC.destination); applySettings(); }
-  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  if (AC && AC.state !== 'running') AC.resume().catch(() => {});
 }
 function tone(f, d, type = 'square', vol = 0.06, slide = 0, delay = 0, bus = 'sfx') {
   if (!AC || muted || !BUS || (bus === 'mus' ? SET.muzica : SET.efecte) <= 0) return;
@@ -1043,13 +1089,31 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-document.querySelectorAll('#pad .btn, #pad2 .btn').forEach(b => {
-  const k = b.dataset.k;
-  const on = e => { e.preventDefault(); audioInit(); if (!touch[k] && k === 'jump') pressed.Touch = true; if (!touch[k] && k === 'magic') pressed.TouchMagic = true; if (!touch[k] && k === 'g_jump') pressed.TouchGJump = true; if (!touch[k] && k === 'g_magic') pressed.TouchGMagic = true; if (!touch[k]) pressed['tap_' + k] = true; touch[k] = true; b.classList.add('on'); };
-  const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
-  b.addEventListener('pointerdown', on);
-  ['pointerup','pointerleave','pointercancel'].forEach(t => b.addEventListener(t, off));
+// Butoanele de pe ecran: fiecare deget ține un buton. Degetul poate aluneca între ◀ și ▶ fără să se ridice,
+// iar o atingere puțin pe lângă buton se pune la cel mai apropiat.
+const fingers = new Map(), touchBtns = [...document.querySelectorAll('#pad .btn, #pad2 .btn')];
+const PRESS_AS = { jump: 'Touch', magic: 'TouchMagic', g_jump: 'TouchGJump', g_magic: 'TouchGMagic' };
+function pressBtn(b) { const k = b.dataset.k; if (!touch[k]) { if (PRESS_AS[k]) pressed[PRESS_AS[k]] = true; pressed['tap_' + k] = true; } touch[k] = true; b.classList.add('on'); }
+function freeBtn(b) { if ([...fingers.values()].includes(b)) return; touch[b.dataset.k] = false; b.classList.remove('on'); }
+function freeAllBtns() { fingers.clear(); touchBtns.forEach(freeBtn); }
+function nearBtn(x, y, list, reach) {
+  let hit = null, best = reach;
+  for (const b of list) { const r = b.getBoundingClientRect(); if (!r.width) continue; const d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) / r.width; if (d < best) { best = d; hit = b; } }
+  return hit;
+}
+addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('button:not(.btn), #setp')) return;
+  const b = nearBtn(e.clientX, e.clientY, touchBtns, 0.85); if (!b) return;
+  e.preventDefault(); audioInit(); fingers.set(e.pointerId, b); pressBtn(b);
 });
+addEventListener('pointermove', e => {
+  const b = fingers.get(e.pointerId); if (!b || !/left|right/.test(b.dataset.k)) return;
+  const n = nearBtn(e.clientX, e.clientY, [...b.parentElement.querySelectorAll('[data-k$=left],[data-k$=right]')], Infinity);
+  if (n && n !== b) { fingers.set(e.pointerId, n); freeBtn(b); pressBtn(n); }
+});
+['pointerup', 'pointercancel'].forEach(k => addEventListener(k, e => { audioInit(); const b = fingers.get(e.pointerId); if (b) { fingers.delete(e.pointerId); freeBtn(b); } }));
+touchBtns.forEach(b => b.addEventListener('touchstart', e => e.preventDefault(), { passive: false })); // fără lupă și selecție pe iPhone
+addEventListener('blur', freeAllBtns);
 let ptr = null; // ultima atingere/clic pe ecran, în pixeli de joc
 cv.addEventListener('pointerdown', e => {
   audioInit();
@@ -7391,11 +7455,48 @@ let last = performance.now(), accum = 0;
 // la doi jucători, maneta se împarte: Mițu în stânga, Gugu în dreapta
 const TM = document.getElementById('tmenu'), PADEL = document.getElementById('pad'), PAD2 = document.getElementById('pad2'); let tmMode = '';
 function syncTouchUI() {
-  const mode = !IS_TOUCH ? 'none' : state === 'title' && !panelOn ? 'menu' : twoP && state !== 'wardrobe' && state !== 'title' && state !== 'raceMenu' && state !== 'duelMenu' ? 'two' : 'one';
-  if (mode === tmMode) return;
-  tmMode = mode; TM.classList.toggle('on', mode === 'menu'); PAD2.classList.toggle('on', mode === 'two'); PADEL.classList.toggle('off', mode === 'menu' || mode === 'two');
-  for (const k in touch) touch[k] = false;
-  document.querySelectorAll('#pad .btn.on, #pad2 .btn.on').forEach(b => b.classList.remove('on'));
+  const nav = IS_TOUCH && !panelOn && !padUI ? navSpec() : null;
+  const mode = !IS_TOUCH || state === 'settings' ? 'none' : state === 'title' ? 'menu' : padUI ? 'none' : nav ? 'nav' : twoP ? 'two' : 'one';
+  const key = mode + (nav ? LANG + nav.map(n => n[0] + n[1]).join() : '');
+  if (key === tmMode) return;
+  tmMode = key; TM.classList.toggle('on', mode === 'menu'); PAD2.classList.toggle('on', mode === 'two'); PADEL.classList.toggle('off', mode !== 'one'); NAV.classList.toggle('on', mode === 'nav');
+  if (nav) NAV.replaceChildren(...nav.map(([label, code, cls]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.code = code; if (cls) b.className = cls; if (NAV_ARIA[label]) b.setAttribute('aria-label', NAV_ARIA[label]); return b; }));
+  if (IS_TOUCH && state !== 'settings') document.body.classList.toggle('joc', mode !== 'menu' && mode !== 'nav');
+  freeAllBtns(); fit();
+}
+// butoanele din meniuri: fiecare apasă tasta potrivită, deci meniurile merg la fel ca la tastatură
+const NAV = document.getElementById('nav'), NAV_ARIA = { '◀': 'Stânga', '▶': 'Dreapta', '▲': 'Sus', '▼': 'Jos' };
+const NAVTR = {
+  ro: { back: '↩ ÎNAPOI', menu: '↩ MENIU', play: '▶ JOACĂ', start: '▶ START', again: '▶ DIN NOU', next: '▶ MAI DEPARTE', album: '📮 ALBUM', see: 'VEZI', claim: '🎁 RIDICĂ', who: '🐱⇄🐸', done: '✔ GATA', map: '🗺 HARTA', stop: '✖ TERMINĂ', set: '⚙ SETĂRI', skip: 'SARI TOT' },
+  en: { back: '↩ BACK', menu: '↩ MENU', play: '▶ PLAY', start: '▶ START', again: '▶ AGAIN', next: '▶ NEXT', album: '📮 ALBUM', see: 'VIEW', claim: '🎁 CLAIM', who: '🐱⇄🐸', done: '✔ DONE', map: '🗺 MAP', stop: '✖ QUIT', set: '⚙ SETTINGS', skip: 'SKIP ALL' },
+  it: { back: '↩ INDIETRO', menu: '↩ MENU', play: '▶ GIOCA', start: '▶ START', again: '▶ ANCORA', next: '▶ AVANTI', album: '📮 ALBUM', see: 'VEDI', claim: '🎁 RITIRA', who: '🐱⇄🐸', done: '✔ FATTO', map: '🗺 MAPPA', stop: '✖ ESCI', set: '⚙ OPZIONI', skip: 'SALTA TUTTO' },
+};
+function navSpec() {
+  const n = NAVTR[LANG], lr = [['◀', 'ArrowLeft'], ['▶', 'ArrowRight']], ud = [['▲', 'ArrowUp'], ['▼', 'ArrowDown']];
+  const back = [n.back, 'Escape', 'back'], menu = [n.menu, 'Escape', 'back'], go = l => [l, 'Enter', 'go'];
+  switch (state) {
+    case 'map': return [back, ...lr, [n.album, 'KeyC'], go(n.play)];
+    case 'album': return [back, ...lr, ...ud, go(n.see)];
+    case 'card': return [go(n.next)];
+    case 'missions': { const m = MISSIONS[msnSel]; return [back, ...ud, ...(msn.gata[m.id] && !msn.primit[m.id] ? [go(n.claim)] : [])]; }
+    case 'raceMenu': return [back, ...lr, ...ud, go(n.start)];
+    case 'duelMenu': return [back, ...ud, go(n.start)];
+    case 'wardrobe': return [['🐱 ◀', 'KeyA'], ['🐱 ▶', 'KeyD'], [n.who, 'KeyW'], ['🐦 ◀', 'ArrowLeft'], ['🐦 ▶', 'ArrowRight'], go(n.done)];
+    case 'pause': return [[race || duel ? n.stop : n.map, 'Digit5', 'back'], [n.set, 'Digit4'], [n.next, 'KeyP', 'go']];
+    case 'story': return [[n.skip, 'Escape', 'back'], [n.next, 'Space', 'go']];
+    case 'path': case 'win': return [go(n.next)];
+    case 'over': return [menu, go(race ? n.again : n.map)];
+    case 'duelEnd': return duel && duel.list.length === 1 ? [menu, go(n.again)] : [go(n.next)];
+    case 'duelWin': return [menu, go(n.again)];
+  }
+  return null;
+}
+NAV.addEventListener('pointerdown', e => e.stopPropagation());
+NAV.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audioInit(); pressed[b.dataset.code] = true; } });
+if (IS_TOUCH) {
+  document.body.classList.add('tel');
+  addEventListener('contextmenu', e => e.preventDefault()); // apăsarea lungă (atacul super) nu deschide meniul browserului
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { freeAllBtns(); if (state === 'play') state = 'pause'; } });
 }
 TM.querySelectorAll('button').forEach(b => {
   b.addEventListener('pointerdown', e => e.stopPropagation());
@@ -7417,13 +7518,27 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 function fit() {
-  const pad = matchMedia('(pointer:coarse)').matches ? 132 : 70;
-  let s = Math.min((innerWidth - 24) / W, (innerHeight - pad) / H);
+  if (IS_TOUCH) return fitTouch();
+  let s = Math.min((innerWidth - 24) / W, (innerHeight - 70) / H);
   if (s >= 2) s = Math.floor(s);
   s = Math.max(1, s);
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
-  document.getElementById('pad').style.width = W * s + 'px';
 }
+// pe telefon jocul ia tot locul liber: culcat, în joc, tot ecranul; altfel ce rămâne deasupra butoanelor
+function fitTouch() {
+  const B = document.body, lat = innerWidth > innerHeight;
+  B.classList.toggle('lat', lat);
+  const full = lat && B.classList.contains('joc'), cs = getComputedStyle(B), px = k => parseFloat(cs[k]) || 0;
+  let w = innerWidth - px('paddingLeft') - px('paddingRight'), h = innerHeight - px('paddingTop') - px('paddingBottom');
+  if (!full) {
+    const ui = [TM, NAV, PADEL, PAD2].find(e => e.offsetHeight);
+    w -= 12; h -= (ui ? ui.offsetHeight + 12 : 0) + 20;
+  }
+  const s = Math.max(0.5, Math.min(w / W, h / H));
+  cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+}
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+addEventListener('orientationchange', () => { for (const ms of [60, 300, 800]) setTimeout(fit, ms); }); // iPhone-ul spune mărimea nouă abia după rotire
 addEventListener('resize', fit); fit(); applySettings();
 // pentru teste: ?cursa=1 pornește cursa, ?nivel=4 sare direct la un nivel, ?jucatori=2 pornește cu porumbelul
 const lvParam = +(new URLSearchParams(location.search).get('nivel') || 0);
