@@ -85,7 +85,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 .tel.lat #tmenu{grid-template-columns:repeat(7,1fr);max-width:900px;gap:6px}
 .tel.lat #tmenu .wide{grid-column:auto}
 .tel.lat #tmenu button{min-height:46px;font-size:clamp(10px,1.55vw,13px);padding:2px}
-.tel.lat.joc{padding:0;gap:0}
+.tel.lat.joc{padding:env(safe-area-inset-top) 0 0;gap:0}
 .tel.lat.joc #wrap{box-shadow:none}
 .tel.lat.joc #pad,.tel.lat.joc #pad2{position:fixed;inset:0;width:auto!important;max-width:none;align-items:flex-end;pointer-events:none;padding:0 max(10px,env(safe-area-inset-right)) max(9px,calc(env(safe-area-inset-bottom) - 8px)) max(10px,env(safe-area-inset-left))}
 .tel.lat.joc .btn{pointer-events:auto;opacity:.5;box-shadow:none;border-color:rgba(255,255,255,.75)}
@@ -98,7 +98,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;borde
 .tel.lat.joc #pad2 .pl:not(.gugu) .a,.tel.lat.joc #pad2 .pl:not(.gugu) .m{order:1}
 .tel.lat.joc #pad2 .who{display:none}
 .tel.lat.joc #pad2 .btn{border-color:#ffa94d}.tel.lat.joc #pad2 .gugu .btn{border-color:#5fe0c0}
-.tel.lat.joc .mid{position:absolute;top:18%;right:max(10px,env(safe-area-inset-right));display:block!important}
+.tel.lat.joc .mid{position:absolute;top:calc(18% + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:block!important}
 .tel.lat.joc .mid .sbtn{pointer-events:auto;opacity:.5;width:44px;height:44px;box-shadow:none;border-color:rgba(255,255,255,.6)}
 .tel.lat.joc #b_set,.tel.lat.joc #b_set2{display:none}
 /* butoanele din meniurile de pe telefon (hartă, album, misiuni, cursă, duel, accesorii, pauză, poveste) */
